@@ -25,7 +25,7 @@
 
 <p align="center">
   <a href="#key-features">Key features</a> ·
-  <a href="#whats-new-in-012">What's new</a> ·
+  <a href="#whats-new-in-0121">What's new</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#install-on-iphone-or-ipad">Install</a> ·
   <a href="docs/GUIDE.md">User guide</a> ·
@@ -41,7 +41,7 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.12](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12).** Played
+> **Pre-release, [v0.12.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12.1).** Played
 > on an iPhone Duo through Midgar and out onto the world map; the full game is expected to be
 > playable. Expect rough edges. Sideload only — not on the App Store.
 
@@ -165,32 +165,39 @@ GameFAQs, beside the game · Save anywhere · a Builder for Mac and Windows that
 
 ---
 
-## What's new in 0.12
+## What's new in 0.12.1
 
-### Updates, for the Builder and the app
+### The user guide, in the app
 
-**The Builder updates itself.** When a newer release is out, the Mac and Windows Builders say
-**Builder Update Available** when they open; **Update and Restart** downloads the new one, puts it
-in place and opens it again. Your game, Steam download and builds stay. 0.12 should be the last Builder
-to download by hand.
+**Settings › User guide** has every feature, what it does and where to find it, with a table of
+contents and a search, and works without internet. The same guide is [on GitHub](docs/GUIDE.md).
 
-**The app tells you when there's an update.** When a new version is out, FF7Recomp's main page shows
-**Builder Update Available** under Settings; a tap opens the release.
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/guide-contents.png" alt="Settings, User guide: a search field and the contents, from First start to Mods (simulator)" width="240"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/guide-search.png" alt="Searching the guide for battle tray: 14 results with the words in bold (simulator)" width="240"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/builder-update-row.png" alt="The main page with Builder Update Available - v0.12 under Settings (simulator, a newer release made up for the picture)" width="520"></p>
+### Easier targets in the battle tray
 
-### Also new
+The tray lists one side at a time, so enemy names fit in full; **Party** and **Enemies** change
+sides. **OK** is large and green, and the tray uses more of the screen's width.
 
-**What can be missed, in the side drawer.** In Single Screen Mode the drawer has Auto and Extras
-tabs outside battles: Auto lists what can be missed in this part of the story, and the drawer's
-handle glows light yellow while something can be.
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/tray-targets.png" alt="Aiming Cloud's Limit in the battle tray: Custom Sweeper A and B with full names and HP, a large green OK, Sweeper A in gold at the top left (simulator)" width="520"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/drawer-auto.png" alt="The side drawer on the Shinra Building's 70th floor: Auto and Extras tabs, Can be missed here: 3, and the list (simulator)" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/handle-glow.png" alt="The drawer's handle glowing light yellow on the left edge (simulator)" width="200"></p>
+### Limits go straight to their target
 
-**A Limit bar in the battle tray** under each party member's name, and **the guide and quit
-buttons stay up** while the tray is. [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12)
+Tapping an enemy for a Limit such as Braver or Cross-slash used to step the cursor around until it
+got there. It now goes straight there, like every other attack, and only the enemy you aim at
+lights up.
 
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/tray-limit.png" alt="The battle tray's party cards, each with a pink Limit bar under the name (simulator)" width="420"></p>
+### The side tray, on either side
+
+The side drawer is now the **side tray**, and it can open from the right: Settings › Single Screen
+Mode › Side tray › **On the right side**.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/side-tray-right.png" alt="The side tray open on the right of the world map, with the map, the party's marker and the seven buttons (simulator)" width="520"></p>
+
+### HDR highlights
+
+HDR now comes on as the game starts, and large bright areas no longer turn into a wall of white.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12.1)
 
 Earlier versions are under [Previous releases](#previous-releases).
 
@@ -449,8 +456,8 @@ when in doubt, check the tool's own docs and the entitlement warning above.
 [fixing problems](docs/GUIDE.md#help-and-problem-reports).
 
 It has a table of contents, an [A-Z index](docs/GUIDE.md#a-z-index) and a list of
-[every setting](docs/GUIDE.md#every-setting). From the next version, it's in the app too, with a search
-and without internet: **Settings › User guide**.
+[every setting](docs/GUIDE.md#every-setting). It's in the app too, with a search and without
+internet: **Settings › User guide**.
 
 ---
 
@@ -594,6 +601,32 @@ Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-an
 ## Previous releases
 
 Tap a version to see what it brought.
+
+<details>
+<summary><b>0.12</b>: Updates for the Builder and the app, what can be missed in the side drawer, Limit bars in the battle tray</summary>
+
+**The Builder updates itself.** When a newer release is out, the Mac and Windows Builders say
+**Builder Update Available** when they open; **Update and Restart** downloads the new one, puts it
+in place and opens it again. Your game, Steam download and builds stay. 0.12 should be the last Builder
+to download by hand.
+
+**The app tells you when there's an update.** When a new version is out, FF7Recomp's main page shows
+**Builder Update Available** under Settings; a tap opens the release.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/builder-update-row.png" alt="The main page with Builder Update Available - v0.12 under Settings (simulator, a newer release made up for the picture)" width="520"></p>
+
+**What can be missed, in the side drawer.** In Single Screen Mode the drawer has Auto and Extras
+tabs outside battles: Auto lists what can be missed in this part of the story, and the drawer's
+handle glows light yellow while something can be.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/drawer-auto.png" alt="The side drawer on the Shinra Building's 70th floor: Auto and Extras tabs, Can be missed here: 3, and the list (simulator)" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/handle-glow.png" alt="The drawer's handle glowing light yellow on the left edge (simulator)" width="200"></p>
+
+**A Limit bar in the battle tray** under each party member's name, and **the guide and quit
+buttons stay up** while the tray is. [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12)
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/tray-limit.png" alt="The battle tray's party cards, each with a pink Limit bar under the name (simulator)" width="420"></p>
+
+</details>
 
 <details>
 <summary><b>0.11.1</b>: Enemy HP for the whole battle, the ATB as a gold outline, a handle for the side drawer</summary>

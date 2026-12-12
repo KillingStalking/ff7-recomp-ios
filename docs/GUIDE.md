@@ -1,7 +1,7 @@
 # FF7Recomp user guide
 
 Everything FF7Recomp does on your iPhone or iPad: what each feature is, where to find it, how to use
-it and what to watch for. Written for version 0.12.
+it and what to watch for. Written for version 0.12.1.
 
 Haven't built or installed FF7Recomp yet? Start with [Get started](../README.md#get-started) and
 [Install on iPhone or iPad](../README.md#install-on-iphone-or-ipad), then come back here.
