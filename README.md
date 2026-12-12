@@ -24,6 +24,10 @@
 </p>
 
 <p align="center">
+  <b>Already have Builder 0.12 or later?</b> It <a href="#updating">updates itself</a>: no need to download it here again.
+</p>
+
+<p align="center">
   <a href="#key-features">Key features</a> ·
   <a href="#whats-new-in-0121">What's new</a> ·
   <a href="#get-started">Get started</a> ·
@@ -333,6 +337,14 @@ From [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest):
   Builder** to Applications.
 - **Windows:** `FF7Recomp-Builder-Windows-<version>.zip` (about 145 MB). Unzip it anywhere and
   open **FF7Recomp Builder.exe**.
+
+<a id="updating"></a>
+
+> [!NOTE]
+> **You only download the Builder once.** All Builder versions from **0.12** on, for Mac and Windows,
+> update themselves: when a new release is out, open the Builder and choose **Update and Restart**.
+> Then build a new IPA and install it over the old one; your saves and mods stay. With a Builder
+> older than 0.12, download the new one from Releases this one time.
 
 > [!TIP]
 > The Builder is **not notarized or signed** yet. **Mac:** the first time, right-click it →
