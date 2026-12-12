@@ -24,12 +24,14 @@
 </p>
 
 <p align="center">
-  <a href="#screenshots">Screenshots</a> ·
+  <a href="#key-features">Key features</a> ·
+  <a href="#whats-new-in-012">What's new</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#install-on-iphone-or-ipad">Install</a> ·
+  <a href="docs/GUIDE.md">User guide</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#mods">Mods</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#how-it-works">How it works</a> ·
+  <a href="#previous-releases">Previous releases</a> ·
   <a href="https://github.com/eepykith/ff7-recomp-ios/issues">Report a problem</a>
 </p>
 
@@ -42,6 +44,124 @@
 > **Pre-release, [v0.12](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12).** Played
 > on an iPhone Duo through Midgar and out onto the world map; the full game is expected to be
 > playable. Expect rough edges. Sideload only — not on the App Store.
+
+---
+
+## Key features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<p align="center"><img src="docs/screenshots/iphone18pro.png" alt="An iPhone 18 Pro held sideways, playing the start of the game: Cloud and Barret on the train platform with &quot;C'mon newcomer. Follow me.&quot; on screen; the 16:9 picture nearly edge to edge with screen glow in the narrow bars at the sides, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right"></p>
+
+**Native, not emulated**<br>
+The PC game is rebuilt for ARM64 and drawn by FFNx on Metal, in 16:9 widescreen or the original
+4:3, at a steady 60 FPS or an experimental 120. A soft screen glow can fill the bars.
+
+</td>
+<td width="50%" valign="top">
+
+<p align="center"><img src="docs/media/0.11/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: the battle tray rises on Aerith's turn, Magic and Fire are tapped, and both Kalm Fangs show Weak ×2"></p>
+
+**Battles by touch**<br>
+Full screen, a tray rises on each turn with the commands, spells and named targets to tap.
+Enemy HP sits over the battle, and targets say when they're weak to your spell.
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<p align="center"><img src="docs/media/panel-auto-enemy-details.png" alt="An iPhone Duo upright in a battle: the game on top, and below it the status panel with the Moth Slashers' level, weakness and what to steal" width="220"></p>
+
+**Made for the iPhone Duo**<br>
+The game above the fold, a live status panel or your guide below. Closed, it fills the outer
+screen. iPads held upright get the panel too.
+
+</td>
+<td width="33%" valign="top">
+
+<p align="center"><img src="docs/media/0.10/map-tab-duo.png" alt="The Map tab on the world map on an iPhone Duo, with the party's marker" width="220"></p>
+
+**A status panel with tabs**<br>
+Battle commands, enemy details as Sense tells them, materia, items, key items, and a world map
+with the party and vehicles on it.
+
+</td>
+<td width="33%" valign="top">
+
+<p align="center"><img src="docs/media/panel-missables-list.png" alt="The gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, listing what to pick up before leaving the Shinra Building" width="220"></p>
+
+**Missable warnings**<br>
+See what can still be picked up before you leave a place for good, without spoilers.
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<p align="center"><img src="docs/media/0.10/side-by-side.png" alt="Side by side on an iPhone 18 Pro (simulator): the game on the left, the status panel with its tabs and seven buttons on the right"></p>
+
+**Side by side**<br>
+Held sideways, the status panel can sit beside the game, on either side. Off, the game has
+the whole screen.
+
+</td>
+<td width="50%" valign="top">
+
+<p align="center"><img src="docs/media/0.10/crt-geom-closeup.png" alt="The game's picture through the crt-geom preset: a curved screen with rounded corners and scanlines"></p>
+
+**RetroArch shaders and HDR**<br>
+About 2,700 shader presets, from CRT-Royale to LCD grids, each with its own sliders. On HDR
+screens, spells and Mako can shine brighter than white.
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<p align="center"><img src="docs/media/0.9/setups-list.png" alt="Ready-made Setups: Remastered Lite, Chibi and Original game, each with its mods, what is left to download and Use This Setup" width="150"></p>
+
+**Mods built in**<br>
+Browse 7th Heaven's catalogs, or pick a ready-made setup such as **Remastered** and let it
+download. Profiles keep several mod lists.
+
+</td>
+<td width="33%" valign="top">
+
+<p align="center"><img src="docs/media/0.8/steam-achievements-list.png" alt="Steam Achievements: 3 of 31 on Steam, each with its icon" width="220"></p>
+
+**Steam and RetroAchievements**<br>
+Unlock Steam achievements and FF7's RetroAchievements set as you play, and share saves with the
+PC game through Steam Cloud. All opt-in.
+
+</td>
+<td width="33%" valign="top">
+
+<p align="center"><img src="docs/media/0.10/extras-tab-duo.png" alt="The Extras tab on an iPhone Duo: the four switches, the counters and the date points, Aerith in the lead" width="220"></p>
+
+**Boosters and extras**<br>
+Faster or slower, no random battles, Battle+, EXP, AP and gil multipliers, save states, and who
+you'll get on the Gold Saucer date.
+
+</td>
+</tr>
+</table>
+
+**Also:** a touch pad you can rearrange, or any Bluetooth controller · a guide reader with
+GameFAQs, beside the game · Save anywhere · a Builder for Mac and Windows that updates itself.
+
+<sub>Taken in 0.5.3 to 0.11, on an iPhone Duo and in the simulator.</sub>
 
 ---
 
@@ -72,298 +192,7 @@ buttons stay up** while the tray is. [Release notes →](https://github.com/eepy
 
 <p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/tray-limit.png" alt="The battle tray's party cards, each with a pink Limit bar under the name (simulator)" width="420"></p>
 
-## New in 0.11.1
-
-**Enemy HP for the whole battle.** Settings › Single Screen Mode › Enemy HP › Always show keeps
-the enemy HP in the top-left corner up from the start of the battle to the end: between turns,
-with the tray put away, with a controller, or with the battle tray off. Off by default.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/enemy-hp-always.png" alt="Two Custom Sweepers with their HP bars at the top left while the game's own battle menu is up and the battle tray is put away (simulator)" width="520"></p>
-
-**The ATB as a gold outline.** Each party card, in the battle tray and on the panel, draws its
-ATB gauge around its edge: the gold line runs round as it fills and closes when they're ready.
-Red still means a command is waiting, green whose turn it is.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/atb-outline.gif" alt="Cloud's card turns from red to a gold line running round its edge until it closes and Switch lights up (simulator)" width="480"></p>
-
-**A handle for the side drawer.** A small handle on the left edge shows where the drawer is; tap
-or pull it to open the drawer, and the open drawer has one to close it.
-
-**HP and MP in full in the turn header.** The panel's battle header puts the name over the Limit
-bar, with HP over MP in full beside them, as the battle tray has them.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1)
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/turn-header.png" alt="The panel's turn header: Cloud's portrait, Ex-SOLDIER's turn over the Limit bar, HP 291/302 over MP 54/56 (simulator)" width="480"></p>
-
-## New in 0.11
-
-**Single Screen Mode.** Hold the device sideways with Side by side off and the game fills the
-whole screen. Battles can now be played by touch there too, without the status panel. Its
-settings have their own section: Settings › Single Screen Mode.
-
-**The battle tray.** On each turn the battle menu rises from the bottom: the party with their HP,
-Back and Switch, and the commands, spells and targets to tap, with enemies listed by name ("Kalm
-Fang A", "Kalm Fang B") and weakness badges on them. It drops once the action is chosen, the
-on-screen pad steps aside while it's up, and it never covers the fighters. Not shown with a
-controller.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: the battle tray rises on Aerith's turn, Magic and Fire are tapped, and both Kalm Fangs show Weak ×2" width="520"></p>
-
-**Enemy HP over the battle.** While the tray is up, each enemy's name and HP bar sit over the
-battle in the top-left corner, as on FF7Recomp for Android; the one you're aiming at turns gold.
-Settings › Single Screen Mode › Enemy HP turns it off.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/enemy-hp.png" alt="Kalm Fang A, Kalm Fang B and Prowler with HP bars at the top left of the battle, Kalm Fang A in gold, the battle tray below (iPhone Duo)" width="520"></p>
-
-**The side drawer.** Swipe in from the left edge: in battle it shows each enemy's weaknesses and
-what can be stolen, dropped or morphed; outside battle, the Extras tab. The panel's seven buttons
-sit at its bottom. Swipe it back or tap the game to close it.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/side-drawer-enemies.png" alt="The side drawer in battle on an iPhone Duo: Kalm Fang weak to Fire, Ether to steal, Potion dropped, Hi-Potion from Morph; Prowler below" width="420">
-  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/side-drawer-extras.png" alt="The side drawer on the world map on an iPhone Duo: the Extras tab with the four switches, the counters and the date points" width="420">
-</p>
-
-**Portraits and whose turn it is.** The panel's battle header reads like Android's: "Cloud's
-turn" with the portrait, HP, MP and Limit bar, and the rest of the party beside it with portraits,
-ATB bars and **NEXT** on who's up after. The faces come from your own game files.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11)
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/turn-strip.png" alt="Side by side in the simulator, first battle: Ex-SOLDIER's turn with Cloud's portrait, HP, MP and Limit bar above his commands" width="640"></p>
-
-## New in 0.10
-
-**Side by side.** Hold the device sideways and the status panel sits beside the game, with its
-buttons under it (Settings › Status panel › Side by side; Swap sides puts it on the left). It's
-off by default: leave it off and the game fills the screen in landscape, with the status panel
-only when you hold the device upright.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/side-by-side.png" alt="Side by side on an iPhone 18 Pro (simulator): the game with the crt-geom shader on the left, the status panel with its tabs and seven buttons on the right" width="640"></p>
-
-**RetroArch shaders.** Settings › Display › RetroArch shader downloads libretro's slang shader pack
-(about 2,700 presets) and puts any of them on the game's picture: CRT-Royale, crt-geom, scanlines,
-LCD grids, smoothing and more. Search the list by name, and tune the preset with a slider for each
-of its settings. A preset applies the next time the game starts; heavy ones cost frame rate and
-battery. As on FF7Recomp for Android 2.0.18.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/crt-geom-closeup.png" alt="The game's picture through the crt-geom preset: a curved screen with rounded corners and scanlines" width="440">
-</p>
-<p align="center">
-  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/shader-page.png" alt="Settings, RetroArch shader: the shader pack with 2,668 presets, the crt-geom preset and Turn off" width="290">
-  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/shader-search.png" alt="The preset list searched for royale, showing CRT-Royale variants" width="290">
-  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/shader-sliders.png" alt="Sliders for crt-geom's settings, such as curvature radius and corner size" width="290">
-</p>
-
-**Map tab.** The world map, read from your game files, with a pulsing marker where the party is
-and where each vehicle was left (Highwind, buggy, Tiny Bronco, chocobo, submarine). Auto switches
-to it on the world map; before you get there it shows the party's last visit.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/map-tab-duo.png" alt="The Map tab on the world map on an iPhone Duo, with the party's marker" width="300"></p>
-
-**Extras tab.** Big switches for Speed, Slow, No battles and Battle+; a banner while a countdown
-runs; the save's counters (battles fought, escapes, enemies defeated, chocobo races won, key
-items); and the date points for Aerith, Tifa, Yuffie and Barret, with a heart on who you'll get
-on the Gold Saucer date.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/extras-tab-duo.png" alt="The Extras tab on an iPhone Duo: the four switches, the counters and the date points, Aerith in the lead" width="300"></p>
-
-**The panel's buttons, as on Android.** One row of seven with icons under the panel: Menu, Save,
-Load, Speed, Slow, No battles and Battle+. A booster that's on is outlined in gold. **Slow** (half
-or quarter speed) is new, and No battles and Battle+ no longer hide in a menu.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/panel-tour.gif" alt="Animation: the status panel goes from Auto to Map, then Extras; No battles and Battle+ are switched on and turn gold in the row of buttons" width="440"></p>
-
-**Weakness badges.** Aim a spell or item with an element and each enemy's button says how it takes
-it: **Weak ×2** in gold, Half, Immune or Absorbs. Every level of a spell counts, so Fire, Fira and
-Firaga all show it.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/weakness-badges.gif" alt="Animation on an iPhone Duo: Aerith picks Fire and all three Kalm Fangs show Weak ×2 in gold" width="300"></p>
-
-**Big target buttons.** When you aim, the side the action is meant for gets the big buttons: the
-enemies for attacks and attack magic, the party for Cure, Potion and the like. The other side
-stays small and can still be picked. As on Android 2.0.25.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/big-targets-duo.png" alt="Aiming at the last Kalm Fang on an iPhone Duo: a big enemy button, with Cloud, Aerith and Tifa small below it" width="300"></p>
-
-**A scrolling battle header.** With more than two enemies, their names and health scroll by in
-the header instead of making the panel taller.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10)
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/battle-ticker.gif" alt="Animation: three Kalm Fangs and their HP scroll across the battle header" width="440"></p>
-
-## New in 0.9.1
-
-**Direct battle taps.** Tapping a target, a command, a spell, an item or a party member on the
-status panel now goes straight there instead of stepping the game's cursor one press at a time.
-OK casts on everyone an All spell aims at; tapping one member casts on just them. Party strips have
-a gold outline when a member is ready to choose and a red one once their command is waiting to act.
-Enemies that run away, like the Prowler, leave the panel. How this compares with FF7Recomp for
-Android: [Status › Compared with FF7Recomp for Android](#compared-with-ff7recomp-for-android).
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1)
-
-## New in 0.9
-
-**Ready-made setups.** Mods › Ready-made Setups has four mod lists put together as a whole, from
-FF7Recomp for Android 2.0: **Remastered** (voices, remastered music, new models and textures,
-upscaled movies), **Remastered Lite** (about 1 GB), **Chibi** and **Original game**. Pick one and it
-becomes a profile of its own, with its mods in the right order; missing ones download and switch on
-in their places as they finish.
-
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.9/setups-use.gif" alt="Animation: using the Remastered Lite setup, which becomes a profile and starts its downloads" width="280"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.9/profiles-switch.gif" alt="Animation: switching mod profiles on the Mods page" width="280"></p>
-
-**Mod profiles.** Keep several mod lists, each with its own load order, switches and options, and
-switch between them on the Mods page: a full overhaul for one playthrough, the original look for
-another. Mods are stored once, so a profile takes no extra room.
-
-**HDR highlights.** Settings › Display › HDR highlights: on an HDR screen, spells, Mako and other
-bright, colourful light shine brighter than white; the rest of the picture stays as it was.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9)
-
-## New in 0.8
-
-**RetroAchievements.** Sign in under Settings › Achievements and FF7's RetroAchievements set
-unlocks on your account as you play (Casual). Settings lists the ones this version can unlock, with
-those you have. **A Steam achievements list** too, with icons, under the same page.
-
-<p align="center">
-  <img src="docs/media/0.8/ra-achievements-list.png" alt="Settings, Achievements: Can unlock here lists the RetroAchievements this version can track, such as Score One for the Planet and The Great Escape, with their points" width="300">
-  <img src="docs/media/0.8/steam-achievements-list.png" alt="Steam Achievements: 3 of 31 on Steam, each with its icon, a green tick on First Blood and Breaking New Ground" width="300">
-</p>
-<p align="center"><sub>RetroAchievements this version can unlock, and the Steam achievements list. Taken in 0.8</sub></p>
-
-**Screen filters.** Settings › Display › Screen filter: CRT, Scanlines or LCD grid, changed right
-away.
-
-<p align="center">
-  <img src="docs/media/0.8/screen-filter-menu.png" alt="Settings, Display: the Screen filter menu open with Off, CRT, Scanlines and LCD grid" width="360">
-  <img src="docs/media/0.8/scanlines-closeup.png" alt="Scanlines over a battle on the world map, close up" width="300">
-</p>
-<p align="center"><sub>The Screen filter menu, and Scanlines in a battle, close up. Taken in 0.8</sub></p>
-
-**A new battle panel.** In battle the Auto tab now opens the commands on each turn, laid out and
-coloured as in FF7Recomp for Android 2.0.30, so each character's buttons stay in the same places.
-The game's cursor is a gold outline through the whole battle menu, with a pointing hand you can
-turn off. Enemy details moved to their own **Enemy Info** tab. Enemies stay on the panel until they
-dissolve, and HP waits for the damage numbers. Settings is tidier: **Achievements** and **Saves**
-pages.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8)
-
-<p align="center">
-  <img src="docs/media/0.8/battle-commands-auto.gif" alt="Animation, with an external controller so the status panel fills the width: commands in Auto on the iPhone Duo; the gold cursor and the hand move through the targets and Aerith's Magic" width="300">
-  <img src="docs/media/0.8/auto-enemy-info-to-commands.gif" alt="Animation, with the on-screen pad: between turns the Auto tab shows the enemies, then Tifa's commands come up on her turn" width="300">
-</p>
-<p align="center"><sub>Left: an external controller, so the panel fills the width. Right: the on-screen pad. Taken in 0.8</sub></p>
-
-## New in 0.7
-
-**A status panel with tabs.** Upright on the iPhone Duo (or an iPad), the panel has Auto,
-Commands, Materia, Items and Key items. In battle, Auto shows each enemy as Sense would tell it:
-weaknesses, what it absorbs, steal, drops and morph, immunities and status. The battle menu moved
-to Commands, whose tab pulses gold on a character's turn. **Missable warnings**: a gold strip says
-what can still be picked up before you leave a place, without spoilers. The panel is wider too.
-
-**Engine fixes from FF7Recomp for Android 2.0.14 to 2.0.27.** No more crash when two mods change
-a field's models; long mod animations stay visible at 60 and 120 FPS; accented letters on the
-panel; sound mod fixes. **Keep normal speed** skips a few frames when the phone can't keep up, so
-the game doesn't slow down. Advanced lighting reads FFNx's lighting table at last (no shadows
-through floors), with a **Shadow detail** setting.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7)
-
-<p align="center">
-  <img src="docs/media/panel-auto-enemy-details.png" alt="iPhone Duo upright in a battle with two Moth Slashers: the Auto tab on the status panel shows Moth Slasher x2, level 13, weak to Lightning, Carbon Bangle to steal, no drops, its immunities, and the party's HP below" width="240">
-  <img src="docs/media/panel-materia-tab.png" alt="The Materia tab on Shinra Bldg. 67F: each member's equipped materia, such as Elemental, Poison, All, Ice, Lightning and Restore, with level stars and AP to the next level" width="240">
-  <img src="docs/media/panel-missables-list.png" alt="The Auto tab's gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, listing what to pick up before leaving the Shinra Building" width="240">
-</p>
-<p align="center">
-  <img src="docs/media/panel-tabs-tour.gif" alt="Animation: on Shinra Bldg. 67F the status panel goes from Auto with the party to Materia, scrolled through each member's materia, then Items in two columns with counts, and Key items" width="300">
-  <img src="docs/media/battle-auto-to-commands.gif" alt="Animation: in battle the Auto tab shows the Moth Slashers' details; on Tifa's turn the panel switches to Commands, Steal is tapped and Tifa tries to steal, then Cloud's commands come up" width="300">
-</p>
-<p align="center"><sub>Taken in 0.7</sub></p>
-
-## Recent
-
-- [**0.12**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12): **updates**: the Builder updates itself and the app tells you when there's a new version; in Single Screen Mode, what can be missed in the side drawer with a glowing handle, Limit bars in the battle tray.
-- [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1): enemy HP for the whole battle (Always show), the ATB as a gold outline round each party card, a handle for the side drawer, HP and MP in full in the turn header.
-- [**0.11**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11): Single Screen Mode: a battle tray to play battles by touch full screen, enemy HP over the battle, a side drawer; portraits and "Cloud's turn" on the panel.
-
-<details>
-<summary>Show more</summary>
-
-- [**0.10**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10): Side by side, RetroArch shaders, Map and Extras tabs, a seven-button row with Slow, weakness badges and big target buttons.
-- [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1): direct battle taps: panel taps go straight to the target, command, list entry or party member; red outline for queued commands; enemies that run away leave the panel.
-- [**0.9**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9): ready-made mod setups, mod profiles, HDR highlights.
-- [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8): RetroAchievements sign-in, screen filters, a Steam achievements list, the battle commands in Auto with an Enemy Info tab.
-- [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c): the game no longer crashes when the world map first loads after Midgar.
-- [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b): the status panel no longer lists a nameless "#3" target in the Rufus fight.
-- [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a): an enemy that takes a defeated one's place, such as the Heli Gunner in the Shinra HQ elevator, shows on the status panel.
-- [**0.6.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2): battle menu colors: enemy targets red, the party blue, Limit pink when ready.
-- [**0.6.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1): battle menu targets no longer cycle in fights with several enemies.
-- [**0.5.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6): Steam Cloud fixes: deleted saves stay deleted, no save swaps after Play; Builder sign-in fixes.
-- [**0.5.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5): FF7Recomp Builder for Windows, with the Steam sign-in code for achievements.
-- [**0.5.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4): screen glow and reflection from a small blurred copy, so 120 FPS holds with them on; Back in the guide.
-- [**0.5.3a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a): enemy health bars on the status panel match the battle screen.
-- [**0.5.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3): iPad: the whole screen upright and sideways, screen reflection; "iPad" in the app's text; welcome and Settings fixes.
-- [**0.5.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2): big mods install; a room check before downloading; clear failures; how much room each mod takes.
-- [**0.5.1a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a): Stretch to fill in 4:3 and held upright, with no black bars.
-- [**0.5.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1): Mod Trimmer; mod caches cleared after updates; skipping a field movie no longer soft-locks a scene; Midgar behind the logo on the home screen.
-- [**0.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5): a new engine, [FF7Recomp Core for Apple](https://github.com/eepykith/ff7recomp-core) 1.1, with 63 fixes and features from FF7Recomp for Android; Game boosters, Always run, hold OK to repeat, rumble, "60 FPS, battles at 30", Advanced lighting and volumes. Save states from earlier versions don't load in 0.5 and later.
-- [**0.4.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1): Steam Cloud saves, shared with the PC game or FF7Recomp devices only.
-- [**0.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4): Steam achievements with an unlock banner; home screen art from your opening movie; a welcome screen.
-
-</details>
-
-Every version is listed under [Roadmap › Shipped](#shipped).
-
----
-
-## At a glance
-
-<table>
-<tr>
-<td width="33%" valign="top">
-
-**Native, not emulated**<br>
-The PC game is translated to ARM64 ahead of time and drawn by FFNx on Metal — 60 FPS, or an
-experimental 120 on ProMotion screens.
-
-</td>
-<td width="33%" valign="top">
-
-**Your Steam copy**<br>
-The Builder for Mac downloads your game straight from Steam (or uses your install); the one for
-Windows uses your Steam install. Both check it is the 2026 re-release.
-
-</td>
-<td width="33%" valign="top">
-
-**Made for touch**<br>
-A see-through pad you can rearrange and resize, or any Bluetooth controller. Save states anywhere.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-**iPhone Duo, two screens**<br>
-Upright, the game sits on top with a live status panel or your guide below; closed, it fills the
-outer screen.
-
-</td>
-<td valign="top">
-
-**Mods built in**<br>
-Browse 7th Heaven's Qhimm and Sega catalogs, install in the background, set the load order.
-
-</td>
-<td valign="top">
-
-**Widescreen and glow**<br>
-16:9 battles, world map and wide fields; a blurred screen glow can fill the bars around the picture.
-
-</td>
-</tr>
-</table>
+Earlier versions are under [Previous releases](#previous-releases).
 
 ---
 
@@ -410,11 +239,6 @@ The pad sits at the sides and hides when a controller connects.
   <img src="docs/media/duo-fold.gif" alt="3D animation of an iPhone Duo playing in 4:3 with Stretch to fill: closed and held sideways, the game on the outer screen; it unfolds upright, turns sideways open flat with the game filling the height, turns back upright and half-folds, the game above the fold and the status panel and pad below; then it closes back onto the outer screen" width="480">
 </p>
 <p align="center">From the outer screen to open flat to <b>half-folded</b>, the game follows the Duo. Shown in 4:3 with Stretch to fill.<br><sub>Taken in 0.5.3</sub></p>
-
-| Any iPhone, landscape |
-| :---: |
-| ![An iPhone 18 Pro held sideways, playing the start of the game: Cloud and Barret on the train platform with "C'mon newcomer. Follow me." on screen; the 16:9 picture nearly edge to edge with screen glow in the narrow bars at the sides, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/iphone18pro.png) |
-| 16:9 fills an iPhone almost edge to edge; **screen glow** fills the narrow bars at the sides. Round d-pad, big **OK** / **Back**; slide without lifting; multi-touch.<br><sub>Taken in 0.5.3</sub> |
 
 <table>
 <tr>
@@ -615,13 +439,28 @@ when in doubt, check the tool's own docs and the entitlement warning above.
 
 ---
 
+## User guide
+
+**[Read the user guide →](docs/GUIDE.md)** Every feature, what it does and where to find it:
+[controls](docs/GUIDE.md#controls), the [status panel](docs/GUIDE.md#status-panel),
+[battles by touch](docs/GUIDE.md#battles-by-touch), [saving](docs/GUIDE.md#saving),
+[boosters](docs/GUIDE.md#game-boosters), [screen effects](docs/GUIDE.md#picture-and-screen-effects),
+[mods](docs/GUIDE.md#mods), [achievements](docs/GUIDE.md#achievements) and
+[fixing problems](docs/GUIDE.md#help-and-problem-reports).
+
+It has a table of contents, an [A-Z index](docs/GUIDE.md#a-z-index) and a list of
+[every setting](docs/GUIDE.md#every-setting). From the next version, it's in the app too, with a search
+and without internet: **Settings › User guide**.
+
+---
+
 ## Playing
 
 ### Controls
 
 | Input | How it works |
 | --- | --- |
-| **Touch pad** | See-through buttons: a round 8-way d-pad, big **OK** (B) and **Back** (A), with **Menu** (Y) and **Switch** (X) above. Slide across them without lifting; multi-touch. Choose which buttons show (Settings › Controls › Buttons shown) and move or resize them (Size and layout, kept for each way you hold the device). |
+| **Touch pad** | See-through buttons: a round 8-way d-pad, big **OK** (A) and **Back** (B), with **Menu** (Y) and **Switch** (X) above. Slide across them without lifting; multi-touch. Choose which buttons show (Settings › Controls › Buttons shown) and move or resize them (Size and layout, kept for each way you hold the device). |
 | **Controller** | Any Bluetooth game controller. The pad hides when one connects (Settings › Controls: hide with a controller, always or never). |
 | **Save states** | The status panel's Save / Load, or Select + L1 / Select + R1. |
 | **Guide** | 📖 beside ✕: save GameFAQs guides for offline reading, or add your own TXT / HTML / PDF. Beside the game on the Duo upright; full screen elsewhere, with the game paused. |
@@ -693,34 +532,6 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 ## Status
 
-### What works
-
-Played on an **iPhone Duo** through Midgar and out onto the world map; the full game is expected to be playable.
-
-- **The game** — field, battles, menus, movies, music and sound effects; saves and save states.
-- **Display** — 16:9 widescreen by default (battles, world map and wide fields fill the width;
-  menus stay 4:3), or 4:3 original; frame rate from original up to a steady 60, and an experimental
-  120 FPS on 120 Hz screens, or 60 with battles at 30; stretch to fill; Advanced lighting; screen
-  glow; light or dark launcher.
-- **iPhone Duo** — upright, half-folded, open and closed layouts; status panel; guide beside the
-  game; screen reflection with adjustable strength.
-- **Controls** — touch pad you can rearrange, Bluetooth controllers; Always run, hold OK to repeat
-  in battles, rumble on the Taptic Engine.
-- **Game boosters** — speed (1.5×, 2×, 3×), no random battles, Battle+, EXP/AP/Gil multipliers,
-  Save anywhere.
-- **Mods** — 7th Heaven's Qhimm and Sega catalogs; `.iro`, `.zip` and `.7z` (Google Drive too);
-  conflict warnings; options; drag to reorder; how much room each mod takes; Mod Trimmer to save storage.
-- **Steam achievements** — opt-in; unlock on your Steam account as you play, with a banner;
-  saved offline and sent later.
-- **RetroAchievements** — opt-in; sign in, unlock FF7's set as you play (Casual), and see what this
-  version can unlock.
-- **Steam Cloud saves** — opt-in; with the PC game or FF7Recomp devices only; backups before
-  anything is replaced.
-- **Help** — Share logs and Report a problem (Settings › Help), offered after a crash;
-  Performance stats for frame rate and CPU time per frame.
-- **Everyday iOS** — pauses for calls and when you leave the app; the silent switch mutes it;
-  files in the Files app.
-
 ### Compared with FF7Recomp for Android
 
 Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-android) 2.0.39
@@ -755,7 +566,7 @@ Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-an
 | **Screen and layout** | | |
 | RetroArch shader presets, and simple screen filters | ✅ | ✅ |
 | Side by side layout | ✅ | ✅ |
-| Battle by touch with the game full screen (battle tray, side drawer) | 🟢 | ❌ |
+| Battle by touch with the game full screen (battle tray, side tray) | 🟢 | ❌ |
 | Enemy names and HP over the battle | ✅ | ✅ |
 | Swap screens (the game on a second display) | ❌ | ✅ |
 | **Accounts** | | |
@@ -780,32 +591,251 @@ Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-an
 
 ---
 
-## Roadmap
+## Previous releases
 
-Planned by version; the order may change as reports come in.
+Tap a version to see what it brought.
 
-### Next
+<details>
+<summary><b>0.11.1</b>: Enemy HP for the whole battle, the ATB as a gold outline, a handle for the side drawer</summary>
 
-| Version | Plan |
-| --- | --- |
-| **Later — Mac, iCloud, MetalFX, more devices** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested on real hardware beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
-| **Toward 1.0** | Community setups (sharing your own mod lists); an external display with the device as controller and status panel; in-app install help. |
+**Enemy HP for the whole battle.** Settings › Single Screen Mode › Enemy HP › Always show keeps
+the enemy HP in the top-left corner up from the start of the battle to the end: between turns,
+with the tray put away, with a controller, or with the battle tray off. Off by default.
 
-### Shipped
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/enemy-hp-always.png" alt="Two Custom Sweepers with their HP bars at the top left while the game's own battle menu is up and the battle tray is put away (simulator)" width="520"></p>
+
+**The ATB as a gold outline.** Each party card, in the battle tray and on the panel, draws its
+ATB gauge around its edge: the gold line runs round as it fills and closes when they're ready.
+Red still means a command is waiting, green whose turn it is.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/atb-outline.gif" alt="Cloud's card turns from red to a gold line running round its edge until it closes and Switch lights up (simulator)" width="480"></p>
+
+**A handle for the side drawer.** A small handle on the left edge shows where the drawer is; tap
+or pull it to open the drawer, and the open drawer has one to close it.
+
+**HP and MP in full in the turn header.** The panel's battle header puts the name over the Limit
+bar, with HP over MP in full beside them, as the battle tray has them.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1)
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/turn-header.png" alt="The panel's turn header: Cloud's portrait, Ex-SOLDIER's turn over the Limit bar, HP 291/302 over MP 54/56 (simulator)" width="480"></p>
+
+</details>
+
+<details>
+<summary><b>0.11</b>: Single Screen Mode: the battle tray, enemy HP over the battle, the side drawer; portraits</summary>
+
+**Single Screen Mode.** Hold the device sideways with Side by side off and the game fills the
+whole screen. Battles can now be played by touch there too, without the status panel. Its
+settings have their own section: Settings › Single Screen Mode.
+
+**The battle tray.** On each turn the battle menu rises from the bottom: the party with their HP,
+Back and Switch, and the commands, spells and targets to tap, with enemies listed by name ("Kalm
+Fang A", "Kalm Fang B") and weakness badges on them. It drops once the action is chosen, the
+on-screen pad steps aside while it's up, and it never covers the fighters. Not shown with a
+controller.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: the battle tray rises on Aerith's turn, Magic and Fire are tapped, and both Kalm Fangs show Weak ×2" width="520"></p>
+
+**Enemy HP over the battle.** While the tray is up, each enemy's name and HP bar sit over the
+battle in the top-left corner, as on FF7Recomp for Android; the one you're aiming at turns gold.
+Settings › Single Screen Mode › Enemy HP turns it off.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/enemy-hp.png" alt="Kalm Fang A, Kalm Fang B and Prowler with HP bars at the top left of the battle, Kalm Fang A in gold, the battle tray below (iPhone Duo)" width="520"></p>
+
+**The side drawer.** Swipe in from the left edge: in battle it shows each enemy's weaknesses and
+what can be stolen, dropped or morphed; outside battle, the Extras tab. The panel's seven buttons
+sit at its bottom. Swipe it back or tap the game to close it.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/side-drawer-enemies.png" alt="The side drawer in battle on an iPhone Duo: Kalm Fang weak to Fire, Ether to steal, Potion dropped, Hi-Potion from Morph; Prowler below" width="420">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/side-drawer-extras.png" alt="The side drawer on the world map on an iPhone Duo: the Extras tab with the four switches, the counters and the date points" width="420">
+</p>
+
+**Portraits and whose turn it is.** The panel's battle header reads like Android's: "Cloud's
+turn" with the portrait, HP, MP and Limit bar, and the rest of the party beside it with portraits,
+ATB bars and **NEXT** on who's up after. The faces come from your own game files.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11)
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11/turn-strip.png" alt="Side by side in the simulator, first battle: Ex-SOLDIER's turn with Cloud's portrait, HP, MP and Limit bar above his commands" width="640"></p>
+
+</details>
+
+<details>
+<summary><b>0.10</b>: Side by side, RetroArch shaders, Map and Extras tabs, weakness badges</summary>
+
+**Side by side.** Hold the device sideways and the status panel sits beside the game, with its
+buttons under it (Settings › Status panel › Side by side; Swap sides puts it on the left). It's
+off by default: leave it off and the game fills the screen in landscape, with the status panel
+only when you hold the device upright.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/side-by-side.png" alt="Side by side on an iPhone 18 Pro (simulator): the game with the crt-geom shader on the left, the status panel with its tabs and seven buttons on the right" width="640"></p>
+
+**RetroArch shaders.** Settings › Display › RetroArch shader downloads libretro's slang shader pack
+(about 2,700 presets) and puts any of them on the game's picture: CRT-Royale, crt-geom, scanlines,
+LCD grids, smoothing and more. Search the list by name, and tune the preset with a slider for each
+of its settings. A preset applies the next time the game starts; heavy ones cost frame rate and
+battery. As on FF7Recomp for Android 2.0.18.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/crt-geom-closeup.png" alt="The game's picture through the crt-geom preset: a curved screen with rounded corners and scanlines" width="440">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/shader-page.png" alt="Settings, RetroArch shader: the shader pack with 2,668 presets, the crt-geom preset and Turn off" width="290">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/shader-search.png" alt="The preset list searched for royale, showing CRT-Royale variants" width="290">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/shader-sliders.png" alt="Sliders for crt-geom's settings, such as curvature radius and corner size" width="290">
+</p>
+
+**Map tab.** The world map, read from your game files, with a pulsing marker where the party is
+and where each vehicle was left (Highwind, buggy, Tiny Bronco, chocobo, submarine). Auto switches
+to it on the world map; before you get there it shows the party's last visit.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/map-tab-duo.png" alt="The Map tab on the world map on an iPhone Duo, with the party's marker" width="300"></p>
+
+**Extras tab.** Big switches for Speed, Slow, No battles and Battle+; a banner while a countdown
+runs; the save's counters (battles fought, escapes, enemies defeated, chocobo races won, key
+items); and the date points for Aerith, Tifa, Yuffie and Barret, with a heart on who you'll get
+on the Gold Saucer date.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/extras-tab-duo.png" alt="The Extras tab on an iPhone Duo: the four switches, the counters and the date points, Aerith in the lead" width="300"></p>
+
+**The panel's buttons, as on Android.** One row of seven with icons under the panel: Menu, Save,
+Load, Speed, Slow, No battles and Battle+. A booster that's on is outlined in gold. **Slow** (half
+or quarter speed) is new, and No battles and Battle+ no longer hide in a menu.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/panel-tour.gif" alt="Animation: the status panel goes from Auto to Map, then Extras; No battles and Battle+ are switched on and turn gold in the row of buttons" width="440"></p>
+
+**Weakness badges.** Aim a spell or item with an element and each enemy's button says how it takes
+it: **Weak ×2** in gold, Half, Immune or Absorbs. Every level of a spell counts, so Fire, Fira and
+Firaga all show it.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/weakness-badges.gif" alt="Animation on an iPhone Duo: Aerith picks Fire and all three Kalm Fangs show Weak ×2 in gold" width="300"></p>
+
+**Big target buttons.** When you aim, the side the action is meant for gets the big buttons: the
+enemies for attacks and attack magic, the party for Cure, Potion and the like. The other side
+stays small and can still be picked. As on Android 2.0.25.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/big-targets-duo.png" alt="Aiming at the last Kalm Fang on an iPhone Duo: a big enemy button, with Cloud, Aerith and Tifa small below it" width="300"></p>
+
+**A scrolling battle header.** With more than two enemies, their names and health scroll by in
+the header instead of making the panel taller.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10)
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/battle-ticker.gif" alt="Animation: three Kalm Fangs and their HP scroll across the battle header" width="440"></p>
+
+</details>
+
+<details>
+<summary><b>0.9.1</b>: Direct battle taps</summary>
+
+**Direct battle taps.** Tapping a target, a command, a spell, an item or a party member on the
+status panel now goes straight there instead of stepping the game's cursor one press at a time.
+OK casts on everyone an All spell aims at; tapping one member casts on just them. Party strips have
+a gold outline when a member is ready to choose and a red one once their command is waiting to act.
+Enemies that run away, like the Prowler, leave the panel. How this compares with FF7Recomp for
+Android: [Status › Compared with FF7Recomp for Android](#compared-with-ff7recomp-for-android).
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1)
+
+</details>
+
+<details>
+<summary><b>0.9</b>: Ready-made mod setups, mod profiles, HDR highlights</summary>
+
+**Ready-made setups.** Mods › Ready-made Setups has four mod lists put together as a whole, from
+FF7Recomp for Android 2.0: **Remastered** (voices, remastered music, new models and textures,
+upscaled movies), **Remastered Lite** (about 1 GB), **Chibi** and **Original game**. Pick one and it
+becomes a profile of its own, with its mods in the right order; missing ones download and switch on
+in their places as they finish.
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.9/setups-use.gif" alt="Animation: using the Remastered Lite setup, which becomes a profile and starts its downloads" width="280"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.9/profiles-switch.gif" alt="Animation: switching mod profiles on the Mods page" width="280"></p>
+
+**Mod profiles.** Keep several mod lists, each with its own load order, switches and options, and
+switch between them on the Mods page: a full overhaul for one playthrough, the original look for
+another. Mods are stored once, so a profile takes no extra room.
+
+**HDR highlights.** Settings › Display › HDR highlights: on an HDR screen, spells, Mako and other
+bright, colourful light shine brighter than white; the rest of the picture stays as it was.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9)
+
+</details>
+
+<details>
+<summary><b>0.8</b>: RetroAchievements, screen filters, a new battle panel</summary>
+
+**RetroAchievements.** Sign in under Settings › Achievements and FF7's RetroAchievements set
+unlocks on your account as you play (Casual). Settings lists the ones this version can unlock, with
+those you have. **A Steam achievements list** too, with icons, under the same page.
+
+<p align="center">
+  <img src="docs/media/0.8/ra-achievements-list.png" alt="Settings, Achievements: Can unlock here lists the RetroAchievements this version can track, such as Score One for the Planet and The Great Escape, with their points" width="300">
+  <img src="docs/media/0.8/steam-achievements-list.png" alt="Steam Achievements: 3 of 31 on Steam, each with its icon, a green tick on First Blood and Breaking New Ground" width="300">
+</p>
+<p align="center"><sub>RetroAchievements this version can unlock, and the Steam achievements list. Taken in 0.8</sub></p>
+
+**Screen filters.** Settings › Display › Screen filter: CRT, Scanlines or LCD grid, changed right
+away.
+
+<p align="center">
+  <img src="docs/media/0.8/screen-filter-menu.png" alt="Settings, Display: the Screen filter menu open with Off, CRT, Scanlines and LCD grid" width="360">
+  <img src="docs/media/0.8/scanlines-closeup.png" alt="Scanlines over a battle on the world map, close up" width="300">
+</p>
+<p align="center"><sub>The Screen filter menu, and Scanlines in a battle, close up. Taken in 0.8</sub></p>
+
+**A new battle panel.** In battle the Auto tab now opens the commands on each turn, laid out and
+coloured as in FF7Recomp for Android 2.0.30, so each character's buttons stay in the same places.
+The game's cursor is a gold outline through the whole battle menu, with a pointing hand you can
+turn off. Enemy details moved to their own **Enemy Info** tab. Enemies stay on the panel until they
+dissolve, and HP waits for the damage numbers. Settings is tidier: **Achievements** and **Saves**
+pages.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8)
+
+<p align="center">
+  <img src="docs/media/0.8/battle-commands-auto.gif" alt="Animation, with an external controller so the status panel fills the width: commands in Auto on the iPhone Duo; the gold cursor and the hand move through the targets and Aerith's Magic" width="300">
+  <img src="docs/media/0.8/auto-enemy-info-to-commands.gif" alt="Animation, with the on-screen pad: between turns the Auto tab shows the enemies, then Tifa's commands come up on her turn" width="300">
+</p>
+<p align="center"><sub>Left: an external controller, so the panel fills the width. Right: the on-screen pad. Taken in 0.8</sub></p>
+
+</details>
+
+<details>
+<summary><b>0.7</b>: A status panel with tabs, missable warnings, engine fixes (with 0.7a to 0.7c)</summary>
+
+**A status panel with tabs.** Upright on the iPhone Duo (or an iPad), the panel has Auto,
+Commands, Materia, Items and Key items. In battle, Auto shows each enemy as Sense would tell it:
+weaknesses, what it absorbs, steal, drops and morph, immunities and status. The battle menu moved
+to Commands, whose tab pulses gold on a character's turn. **Missable warnings**: a gold strip says
+what can still be picked up before you leave a place, without spoilers. The panel is wider too.
+
+**Engine fixes from FF7Recomp for Android 2.0.14 to 2.0.27.** No more crash when two mods change
+a field's models; long mod animations stay visible at 60 and 120 FPS; accented letters on the
+panel; sound mod fixes. **Keep normal speed** skips a few frames when the device can't keep up, so
+the game doesn't slow down. Advanced lighting reads FFNx's lighting table at last (no shadows
+through floors), with a **Shadow detail** setting.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7)
+
+<p align="center">
+  <img src="docs/media/panel-auto-enemy-details.png" alt="iPhone Duo upright in a battle with two Moth Slashers: the Auto tab on the status panel shows Moth Slasher x2, level 13, weak to Lightning, Carbon Bangle to steal, no drops, its immunities, and the party's HP below" width="240">
+  <img src="docs/media/panel-materia-tab.png" alt="The Materia tab on Shinra Bldg. 67F: each member's equipped materia, such as Elemental, Poison, All, Ice, Lightning and Restore, with level stars and AP to the next level" width="240">
+  <img src="docs/media/panel-missables-list.png" alt="The Auto tab's gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, listing what to pick up before leaving the Shinra Building" width="240">
+</p>
+<p align="center">
+  <img src="docs/media/panel-tabs-tour.gif" alt="Animation: on Shinra Bldg. 67F the status panel goes from Auto with the party to Materia, scrolled through each member's materia, then Items in two columns with counts, and Key items" width="300">
+  <img src="docs/media/battle-auto-to-commands.gif" alt="Animation: in battle the Auto tab shows the Moth Slashers' details; on Tifa's turn the panel switches to Commands, Steal is tapped and Tifa tries to steal, then Cloud's commands come up" width="300">
+</p>
+<p align="center"><sub>Taken in 0.7</sub></p>
+
+**Fixes after 0.7:**
+
+- [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c): the game no longer crashes when the world map first loads after Midgar.
+- [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b): the status panel no longer lists a nameless "#3" target in the Rufus fight.
+- [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a): an enemy that takes a defeated one's place, such as the Heli Gunner in the Shinra HQ elevator, shows on the status panel.
+
+</details>
+
+<details>
+<summary><b>0.6.2 and earlier</b>: battle commands on the panel, the Windows Builder, iPad, Steam Cloud, achievements and more</summary>
 
 | Version | Highlights |
 | --- | --- |
-| [**0.12**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12) | **Updates:** the Mac and Windows Builders update themselves from GitHub, and the app shows Builder Update Available on its main page; the side drawer's Auto tab with what can be missed and a glowing handle; Limit bars in the battle tray; guide and quit stay up over the tray; engine core v1.4.0 |
-| [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1) | Enemy HP for the whole battle in Single Screen Mode (Always show), the ATB as a gold outline round each party card, a grab handle for the side drawer, HP and MP in full in the panel's turn header; engine core v1.4.0 |
-| [**0.11**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11) | Single Screen Mode: a battle tray rising on each turn with named targets, enemy HP over the battle, a side drawer with enemy details and Extras; portraits and an Android-style turn header on the panel; engine core v1.4.0 |
-| [**0.10**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10) | Side by side; RetroArch shader presets; Map and Extras tabs with date points and counters; seven panel buttons as on Android with a Slow booster; weakness badges and big target buttons; a scrolling battle header; engine core v1.4.0 |
-| [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1) | Direct battle taps: targets, commands, lists and party switches go straight there; OK confirms All spells; gold and red outlines for ready and queued members; enemies that run away leave the panel; engine core v1.3.1 |
-| [**0.9**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9) | Ready-made setups (Remastered, Remastered Lite, Chibi, Original game) from Android 2.0; mod profiles; HDR highlights on HDR screens; engine core v1.3.0 |
-| [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8) | RetroAchievements sign-in and a list of what this version can unlock; Steam achievements list; screen filters (CRT, Scanlines, LCD grid); commands in Auto with Android 2.0.30's layout and colours, a cursor through the whole menu with a hand you can turn off, an Enemy Info tab; Settings › Achievements and Saves; engine core v1.2.0 with Android 2.0.36's RetroAchievements and mod fixes |
-| [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c) | No crash when the world map first loads after Midgar |
-| [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b) | The status panel skips the Rufus fight's nameless stand-in enemy ("#3"), which can't be targeted |
-| [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a) | An enemy that takes a defeated one's place (the Heli Gunner) shows on the status panel, in Commands and Auto |
-| [**0.7**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7) | Status panel tabs (Auto with enemy details in battle, Commands, Materia, Items, Key items), missable warnings, a wider panel; engine core with Android 2.0.14-2.0.27 fixes, Keep normal speed, FFNx's lighting table and Shadow detail |
 | [**0.6.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2) | Battle menu colors: enemy targets red, the party blue; Limit pink and pulsing when ready |
 | [**0.6.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1) | Battle menu targets no longer cycle in fights with several enemies (engine core with learned target moves) |
 | [**0.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6) | Battle commands on the status panel: commands, Magic, Summon, Item, Limit and targets as touch buttons that steer the game's own menu (engine core with faster touch steering) |
@@ -829,6 +859,10 @@ Planned by version; the order may change as reports come in.
 | [**0.3.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.3) | Screen reflection on the iPhone Duo |
 | [**0.3a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3a) | Widescreen; the Builder downloads the game from Steam |
 | [**0.2.x**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.2.0) | The first Builder; Get Mods; 60 and 120 FPS; Share logs; the guide reader |
+
+</details>
+
+Every release, with its notes and downloads: [Releases](https://github.com/eepykith/ff7-recomp-ios/releases).
 
 ---
 
