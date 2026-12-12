@@ -597,6 +597,7 @@ Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-an
 
 | Area | Status |
 | --- | --- |
+| Battle tray lists (0.12.1) | A long Magic, Summon, E.Skill, Item or Limit list can show below its box, and Magic leaves gaps for spells a character doesn't have. Fixed in the next version |
 | Other iPhones and iPads | Played on a real iPhone Duo only; tested in the simulator on iPhone 17, iPhone 18 Pro and Pro Max, iPad (A16) and iPad mini |
 | Narrow fields in 16:9 | Fields whose backgrounds aren't wide enough keep 4:3 with side bars; a widescreen field mod such as Cosmos Limit Break (Get Mods) fills them |
 | Save states from before 0.5 | Don't load in 0.5 (the engine says so); game saves are not affected |
