@@ -25,7 +25,7 @@ enum PanelTab: String, CaseIterable, Identifiable {
 struct PanelTabBar: View {
     @Binding var tab: PanelTab
     var alert = false
-    /// The tabs to offer (the side drawer has only Auto and Extras).
+    /// The tabs to offer (the side tray has only Auto and Extras).
     var tabs: [PanelTab] = PanelTab.allCases
     @State private var pulse = false
 

@@ -5,13 +5,24 @@ import SwiftUI
 /// someone's ATB is full (their menu opens), and drops again once their action is chosen.
 /// On the left the party (name, HP, ATB; a gold one is ready, a tap gives them the menu), then
 /// Back and Switch, then the battle commands (BattleMenuView: commands, lists, targets, through
-/// the core's battle steering). The game keeps its own speed.
+/// the core's battle steering). While a target is chosen Switch is Party / Enemies, changing
+/// which side the window lists. The game keeps its own speed.
 struct BattleTray: View {
     let state: CompanionSnapshot
     /// Its handle puts the tray away until the next turn (tap or swipe down).
     let onHide: () -> Void
     /// The screen's safe area at the tray's edges (it runs the whole width, to the bottom).
     var inset = EdgeInsets()
+    /// An iPhone Duo's outer screen with its camera in the bottom right corner: that strip's width
+    /// (inside the trailing inset). Free above the camera, where OK goes.
+    var cameraStrip: CGFloat = 0
+    /// How far up from the bottom that camera reaches, with a margin.
+    private static let cameraTop: CGFloat = 70
+
+    /// At the targets: the side the action isn't meant for is listed.
+    @State private var otherSide = false
+
+    private var aiming: Bool { state.bm.choosing && state.bm.st == 0 }
 
     /// The next party member after the one choosing whose ATB is full, as Triangle would pass to.
     private var nextReady: Int? {
@@ -42,21 +53,27 @@ struct BattleTray: View {
                             .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
                     }
                 }
-                .frame(width: (inner - keysW - 2 * gap) / 3)   // the party a third
+                // the party a third; less on an iPhone Duo's outer screen, for the enemies' names
+                .frame(width: min((inner - keysW - 2 * gap) / 3, geo.size.width < 700 ? 176 : .infinity))
 
                 // Back and Switch, between the party and the commands
                 VStack(spacing: gap) {
                     key("Back", symbol: "arrow.uturn.backward", on: state.bm.choosing) { BattleTap.back() }
                     let next = nextReady
-                    key("Switch", symbol: "arrow.left.arrow.right", on: state.bm.choosing && next != nil) {
+                    if aiming {
+                        let party = BattleMenuView.showsParty(state.bm, otherSide: otherSide)
+                        key(party ? "Enemies" : "Party", symbol: party ? "scope" : "person.3.fill",
+                            on: BattleMenuView.canChangeSides(state.bm)) { otherSide.toggle() }
+                    } else { key("Switch", symbol: "arrow.left.arrow.right", on: state.bm.choosing && next != nil) {
                         if let next { BattleTap.switchTo(slot: next) }
-                    }
+                    } }
                 }
                 .frame(width: keysW)
 
                 Group {
                     if state.bm.choosing {
-                        BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies, rowHeight: rowH, wide: true)
+                        BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies, rowHeight: rowH, wide: true,
+                                       showsParty: BattleMenuView.showsParty(state.bm, otherSide: otherSide), okOutside: cameraStrip > 0)
                     } else {
                         PanelEnemyDetails(enemies: state.enemies)
                     }
@@ -66,6 +83,14 @@ struct BattleTray: View {
             .padding(.leading, 2 + inset.leading).padding(.trailing, 2 + inset.trailing)
             .padding(.bottom, 2 + inset.bottom).padding(.top, 10)
             .frame(width: geo.size.width, height: geo.size.height)
+            .overlay(alignment: .topTrailing) {
+                if aiming && cameraStrip > 0 {
+                    BattleMenuView.okButton
+                        .frame(width: max(0, cameraStrip - 6), height: max(0, geo.size.height - 10 - Self.cameraTop))
+                        .padding(.top, 10).padding(.trailing, 5)
+                }
+            }
+            .onChange(of: aiming) { otherSide = false }
             .overlay(alignment: .top) {
                 Capsule().fill(.white.opacity(0.3)).frame(width: 44, height: 4)
                     .frame(width: 160, height: 16)
@@ -93,16 +118,18 @@ struct BattleTray: View {
     }
 }
 
-/// The side drawer: in landscape with no status panel on screen, a swipe in from the left edge
-/// slides this out over the left of the game. In battle each enemy's full name (A/B for twins)
+/// The side tray: in landscape with no status panel on screen, a swipe in from the left edge (or
+/// the right, as set) slides this out over that side of the game. In battle each enemy's full name (A/B for twins)
 /// and HP, then what Sense would tell for each kind (PanelEnemyDetails); outside battle the
-/// Extras tab. Below either, the status panel's buttons (CompanionDeck). A swipe back left, or a
+/// Extras tab. Below either, the status panel's buttons (CompanionDeck). A swipe back, or a
 /// tap on the game beside it, puts it away.
-struct SideDrawer: View {
+struct SideTray: View {
     let state: CompanionSnapshot
     let onClose: () -> Void
-    /// The screen's safe area on the left (the drawer runs from the very edge).
-    var leading: CGFloat = 0
+    /// On the right edge of the screen.
+    var right = false
+    /// The screen's safe area on its side (it runs from the very edge).
+    var inset: CGFloat = 0
     @State private var note: String?
     /// Outside battle: Auto (what can be missed here, the map on the world map) or Extras.
     @AppStorage("ff7.drawerTab") private var tab = PanelTab.auto
@@ -117,6 +144,7 @@ struct SideDrawer: View {
         let battle = state.mode == "battle"
         VStack(alignment: .leading, spacing: 8) {
             HStack {
+                if right { close }     // on the inner side, the way it goes
                 if battle {
                     Text("Enemies").font(.system(size: 17, weight: .bold))
                 } else {
@@ -130,13 +158,7 @@ struct SideDrawer: View {
                         .foregroundStyle(Color(red: 1, green: 0.88, blue: 0.38))
                         .transition(.opacity)
                 }
-                Button(action: onClose) {
-                    Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold))
-                        .frame(width: 36, height: 28)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(CompanionPanel.soft)
+                if !right { close }
             }
             if battle {   // the HP is over the battle, top left (BattleHud)
                 PanelEnemyDetails(enemies: state.enemies)
@@ -154,19 +176,32 @@ struct SideDrawer: View {
             }
         }
         .foregroundStyle(.white)
-        .padding(.leading, 10 + leading).padding(.trailing, 10).padding(.vertical, 10)
+        .padding(.leading, right ? 10 : 10 + inset).padding(.trailing, right ? 10 + inset : 10).padding(.vertical, 10)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(white: 0.04), in: UnevenRoundedRectangle(bottomLeadingRadius: 0, bottomTrailingRadius: 16, topTrailingRadius: 16))
+        .background(Color(white: 0.04), in: UnevenRoundedRectangle(
+            topLeadingRadius: right ? 16 : 0, bottomLeadingRadius: right ? 16 : 0,
+            bottomTrailingRadius: right ? 0 : 16, topTrailingRadius: right ? 0 : 16))
         .environment(\.colorScheme, .dark)
         .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded {
-            if $0.translation.width < -40 && abs($0.translation.width) > abs($0.translation.height) { onClose() }
+            if $0.translation.width * (right ? -1 : 1) < -40 && abs($0.translation.width) > abs($0.translation.height) { onClose() }
         })
         .onAppear { missOpen = stretch != nil }
         .onChange(of: stretch) { _, ms in missOpen = ms != nil }
     }
 
+    private var close: some View {
+        Button(action: onClose) {
+            Image(systemName: right ? "chevron.right" : "chevron.left").font(.system(size: 15, weight: .semibold))
+                .frame(width: 36, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(CompanionPanel.soft)
+        .accessibilityLabel("Close the side tray")
+    }
+
     /// Auto, as on the status panel: the missable strip and list while the story is in such a
-    /// stretch (open on its own here, the drawer being opened to look), the map on the world map.
+    /// stretch (open on its own here, the tray being opened to look), the map on the world map.
     @ViewBuilder
     private var auto: some View {
         if let ms = stretch {
@@ -199,7 +234,7 @@ struct BattleHud: View {
         let foes = state.enemies.filter { $0.hp > 0 }
         let names = BattleMenuView.listNames(foes)
         let t = state.bm.st == 0 ? state.bm.tgt : nil
-        let allFoes = t.map { $0.mode & 2 != 0 || $0.mode & 4 != 0 } ?? false
+        let allFoes = t?.allEnemies ?? false
         let s = picture.height / 1080
         let size = max(12, 32 * s), colW = max(120, 330 * s)
         let cols = foes.count > 3 ? 2 : 1
@@ -234,17 +269,19 @@ struct BattleHud: View {
     }
 }
 
-/// The side drawer's grab handle: a short upright bar on a dark tab, so it shows over any scene.
-struct DrawerHandle: View {
-    /// Something can be missed in this part of the story (the drawer's Auto tab lists it): the
+/// The side tray's grab handle: a short upright bar on a dark tab, so it shows over any scene.
+struct SideTrayHandle: View {
+    /// Something can be missed in this part of the story (the side tray's Auto tab lists it): the
     /// grip glows light yellow.
     var glow = false
+    /// For the right edge: rounded on its left.
+    var right = false
     @State private var pulse = false
 
     private static let yellow = Color(red: 1, green: 0.92, blue: 0.55)
 
     var body: some View {
-        UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
+        shape
             .fill(Color.black.opacity(0.45))
             .frame(width: 14, height: 64)
             .overlay(
@@ -253,12 +290,17 @@ struct DrawerHandle: View {
             )
             .overlay {
                 if glow {
-                    UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
+                    shape
                         .strokeBorder(Self.yellow.opacity(pulse ? 0.7 : 0.3), lineWidth: 1)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: right ? .trailing : .leading)
             .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
-            .accessibilityLabel(glow ? "Side drawer: something can be missed here" : "Side drawer")
+            .accessibilityLabel(glow ? "Side tray: something can be missed here" : "Side tray")
+    }
+
+    private var shape: UnevenRoundedRectangle {
+        right ? UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
+              : UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
     }
 }

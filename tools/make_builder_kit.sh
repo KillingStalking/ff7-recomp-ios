@@ -62,6 +62,7 @@ for s in $GUEST_STATE; do
 done
 
 echo "== the app's own code and its link"
+python3 "$ROOT/tools/make_user_guide.py" --check     # Settings > User guide matches docs/GUIDE.md
 bash "$ROOT/tools/stage_ffnx_runtime.sh"
 (cd "$ROOT/ios" && xcodegen generate >/dev/null)
 LOG="$DD/build.log"

@@ -247,7 +247,7 @@ struct TouchPadView: View {
     var guideOpen = false
     /// The book beside quit: the player's guides (GuideView).
     var onGuide: () -> Void = {}
-    /// The pad's buttons and d-pad step aside (the battle tray is up); quit and the guide stay.
+    /// The pad's buttons and d-pad step aside (the battle tray is up, or the side tray open); quit and the guide stay.
     var padHidden = false
     let onQuit: () -> Void
 

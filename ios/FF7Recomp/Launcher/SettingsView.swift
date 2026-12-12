@@ -15,7 +15,8 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
     @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
-    @AppStorage(GameOptions.Key.sideDrawer) private var sideDrawer = true
+    @AppStorage(GameOptions.Key.sideTray) private var sideTray = true
+    @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
     @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
     @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
@@ -36,6 +37,14 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section {
+                NavigationLink { UserGuideView() } label: {
+                    Label("User guide", systemImage: "book")
+                }
+            } footer: {
+                Text("Every feature: what it does and how to use it, with a search. Works without internet.")
+            }
+
             Section {
                 Picker("Appearance", selection: $appearance) {
                     ForEach(LauncherAppearance.allCases) { Text($0.label).tag($0) }
@@ -161,8 +170,14 @@ struct SettingsView: View {
                         }
                         .padding(.leading, 20)
                     }
-                    Toggle(isOn: $sideDrawer) {
-                        info("Side drawer", "Swipe in from the left edge for a drawer over the game. In battle it shows each enemy's weaknesses and what can be stolen or dropped; outside battle, the Extras tab. The status panel's buttons (Save, Load, Speed and the rest) sit at its bottom. Swipe it back or tap the game to close it.")
+                    Toggle(isOn: $sideTray) {
+                        info("Side tray", "Swipe in from the edge, or tap the small handle there, for a tray over the side of the game. In battle it shows each enemy's weaknesses and what can be stolen or dropped; outside battle, the Extras tab. The status panel's buttons (Save, Load, Speed and the rest) sit at its bottom. Swipe it back or tap the game to close it.")
+                    }
+                    if sideTray {
+                        Toggle(isOn: $sideTrayRight) {
+                            info("On the right side", "The side tray and its handle are at the right edge of the screen instead of the left.")
+                        }
+                        .padding(.leading, 20)
                     }
                 } header: {
                     Text("Single Screen Mode")

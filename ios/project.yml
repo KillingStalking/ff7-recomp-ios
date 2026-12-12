@@ -20,6 +20,10 @@ targets:
     platform: iOS
     sources:
       - path: FF7Recomp
+        excludes: ["Resources/UserGuide"]
+      - path: FF7Recomp/Resources/UserGuide   # Settings > User guide (tools/make_user_guide.py)
+        type: folder
+        buildPhase: resources
       - path: ../src/platform
         createIntermediateGroups: true
       - path: ../src/ios
@@ -124,6 +128,10 @@ targets:
     platform: iOS
     sources:
       - path: FF7Recomp
+        excludes: ["Resources/UserGuide"]
+      - path: FF7Recomp/Resources/UserGuide   # Settings > User guide (tools/make_user_guide.py)
+        type: folder
+        buildPhase: resources
       - path: ../src/platform
         createIntermediateGroups: true
       - path: ../src/ios

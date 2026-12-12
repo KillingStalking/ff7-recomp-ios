@@ -441,7 +441,7 @@ struct CompanionPanel: View {
     private static let gold = Color(red: 1, green: 0.82, blue: 0.29)
 
     /// The gold "Can be missed here" strip; a tap opens or closes the list (the panel's Auto tab
-    /// and the side drawer's).
+    /// and the side tray's).
     static func missStrip(_ ms: Missables.Stretch, open: Binding<Bool>) -> some View {
         let missOpen = open.wrappedValue
         return Button {
@@ -616,21 +616,24 @@ struct CompanionPanel: View {
                     .foregroundStyle(levelColor(m.mp, m.mmp, soft))
                     .lineLimit(1).minimumScaleFactor(0.7)
                 // name over HP over MP; in a short card (the battle tray) HP beside the name, MP
-                // under it (the Limit bar under the name, beside MP), or all on one line
+                // under it, or all on one line. The Limit bar is in every one of them: under the
+                // name, or beside it on the one line
+                let limitBar = limit.map { l in
+                    LimitBar(fraction: l, height: 4)
+                        .frame(height: 5)   // full is a point taller: the same room, so the layout never jumps
+                        .accessibilityLabel(l >= 1 ? "Limit ready" : "Limit \(Int(l * 100)) percent")
+                }
                 ViewThatFits(in: .vertical) {
-                    VStack(alignment: .leading, spacing: 1) { name; hp; mp }
+                    VStack(alignment: .leading, spacing: 1) { name; limitBar?.frame(maxWidth: 90); hp; mp }
+                        .padding(.vertical, limit == nil ? 0 : 4)   // four lines only with room to spare
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) { name; Spacer(minLength: 2); hp }
                         HStack(spacing: 6) {
-                            if let limit {
-                                LimitBar(fraction: limit, height: 4)
-                                    .frame(maxWidth: 90)
-                                    .accessibilityLabel(limit >= 1 ? "Limit ready" : "Limit \(Int(limit * 100)) percent")
-                            }
+                            limitBar?.frame(maxWidth: 90)
                             Spacer(minLength: 0); mp
                         }
                     }
-                    HStack(alignment: .firstTextBaseline, spacing: 6) { name; Spacer(minLength: 2); hp; mp }
+                    HStack(alignment: .firstTextBaseline, spacing: 6) { name; limitBar?.frame(maxWidth: 40); Spacer(minLength: 2); hp; mp }
                 }
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

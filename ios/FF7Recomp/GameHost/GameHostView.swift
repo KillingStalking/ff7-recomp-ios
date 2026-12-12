@@ -50,15 +50,16 @@ struct GameHostView: View {
     @State private var trayUp = false
     /// Its handle put it away for this turn; back once nobody is choosing.
     @State private var trayHidden = false
-    /// Settings › Single Screen Mode › Side drawer.
-    @AppStorage(GameOptions.Key.sideDrawer) private var sideDrawerOn = true
+    /// Settings › Single Screen Mode › Side tray, and which edge it opens from.
+    @AppStorage(GameOptions.Key.sideTray) private var sideTrayOn = true
+    @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
     /// Settings › Single Screen Mode › Enemy HP.
     @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
     /// Settings › Single Screen Mode › Enemy HP › Always show.
     @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
-    /// The side drawer, swiped in from the left edge (BattleTray.swift).
-    @State private var sideDrawer = false
-    /// The story is in a stretch with things that can be missed: the drawer's handle glows.
+    /// The side tray is out, swiped in from its edge (BattleTray.swift).
+    @State private var sideTray = false
+    /// The story is in a stretch with things that can be missed: the side tray's handle glows.
     @State private var missablesHere = false
     @AppStorage(Missables.enabledKey) private var missablesOn = true
 
@@ -83,8 +84,8 @@ struct GameHostView: View {
                 // Enemy HP all battle long (Always show): landscape, no status panel on screen;
                 // a controller or the battle tray off doesn't hide it
                 let hudAlways = battleHud && battleHudAlways && layout.panel == nil && geo.size.width > geo.size.height
-                // the side drawer: landscape with no status panel or deck on screen
-                let drawerAllowed = sideDrawerOn && layout.panel == nil && layout.deck == nil && geo.size.width > geo.size.height
+                // the side tray: landscape with no status panel or deck on screen
+                let sideTrayAllowed = sideTrayOn && layout.panel == nil && layout.deck == nil && geo.size.width > geo.size.height
                 ZStack(alignment: .topLeading) {
                     Color.black
 
@@ -184,11 +185,30 @@ struct GameHostView: View {
                         .offset(x: deck.minX, y: deck.minY)
                     }
 
+                    // with the battle tray up, the side tray and its edge stop just above it
+                    let trayTop = (fill ? 0 : layout.picture.minY) + (fill ? geo.size.height : layout.picture.height) * 342 / 480
+                    let sideTrayHeight = trayShown ? max(0, trayTop - 4) : geo.size.height
+                    let sideInset = sideTrayRight ? safe.trailing : safe.leading
+                    let inward: CGFloat = sideTrayRight ? -1 : 1     // the way a pull opens it
+                    if sideTrayAllowed && !sideTray {
+                        // a thin strip along its edge: a swipe in from it opens the side tray. Under
+                        // the pad, quit and the guide, so their buttons there still take their touches
+                        Color.clear
+                            .frame(width: sideInset + 16, height: sideTrayHeight)
+                            .contentShape(Rectangle())
+                            .gesture(DragGesture(minimumDistance: 10).onEnded {
+                                let pull = $0.translation.width * inward
+                                if pull > 30 && pull > abs($0.translation.height) { openSideTray() }
+                            })
+                            .offset(x: sideTrayRight ? geo.size.width - sideInset - 16 : 0)
+                    }
+
                     // the tray does what the pad would in the battle menu: the pad steps aside
-                    // while it's up, and quit and the guide stay
+                    // while it's up, and quit and the guide stay. So it does while the side tray
+                    // is open, which is opened for a look and comes first
                     TouchPadView(layout: layout, guideOpen: guideInPanel && layout.panel != nil, onGuide: {
                         if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
-                    }, padHidden: trayShown) { confirmQuit = true }
+                    }, padHidden: trayShown || (sideTrayAllowed && sideTray)) { confirmQuit = true }
 
                     // Enemy HP: with the battle tray up, or the whole battle with Always show
                     if (trayShown || hudAlways) && battleHud && companion.mode == "battle" {
@@ -201,57 +221,61 @@ struct GameHostView: View {
                         let drawn = fill ? CGRect(origin: .zero, size: geo.size) : layout.picture
                         let top = drawn.minY + drawn.height * 342 / 480
                         let height = max(0, geo.size.height - top)
+                        // An iPhone Duo's outer screen: its camera is either in the top left corner,
+                        // clear of the tray, which then starts at the very edge, or in the bottom
+                        // right one, where the tray keeps its OK above it. That side's screen
+                        // corners are round at the bottom then, so the left gets a margin.
+                        let outer = geo.size.height < 520 && geo.size.width < geo.size.height * 1.6
                         BattleTray(state: companion, onHide: { withAnimation(.easeIn(duration: 0.25)) { trayHidden = true } },
-                                   inset: EdgeInsets(top: 0, leading: safe.leading, bottom: safe.bottom * 0.5, trailing: safe.trailing))
+                                   inset: EdgeInsets(top: 0, leading: !outer ? safe.leading : safe.trailing > 0 ? 6 : 0,
+                                                     bottom: safe.bottom * 0.5, trailing: safe.trailing),
+                                   cameraStrip: outer ? safe.trailing : 0)
                             .frame(width: geo.size.width, height: height)
                             .offset(x: 0, y: geo.size.height - height)
                             .transition(.move(edge: .bottom))
+                            .zIndex(1)      // without one it drops behind the game as it leaves, and just vanishes
                     }
 
-                    // with the battle tray up, the drawer and its edge stop just above it
-                    let trayTop = (fill ? 0 : layout.picture.minY) + (fill ? geo.size.height : layout.picture.height) * 342 / 480
-                    let drawerHeight = trayShown ? max(0, trayTop - 4) : geo.size.height
-                    if drawerAllowed && !sideDrawer {
-                        // a thin strip at the left edge: a swipe in from it opens the side drawer
-                        Color.clear
-                            .frame(width: safe.leading + 16, height: drawerHeight)
-                            .contentShape(Rectangle())
-                            .gesture(DragGesture(minimumDistance: 10).onEnded {
-                                if $0.translation.width > 30 && $0.translation.width > abs($0.translation.height) {
-                                    withAnimation(.spring(duration: 0.3)) { sideDrawer = true }
-                                }
-                            })
-                        // and its grab handle, halfway down: a tap or a pull opens it too
-                        DrawerHandle(glow: missablesHere)
+                    if sideTrayAllowed && !sideTray {
+                        // the side tray's grab handle, halfway down its edge: a tap or a pull opens
+                        // it. At the very edge on an iPhone Duo, whose camera is in a corner (its
+                        // screens are under 1.5:1; known by shape, as the hinge may not have
+                        // reported yet); on other iPhones (1.78:1 and up) the camera can be halfway
+                        // down that edge, so it keeps clear
+                        let clear = geo.size.width < geo.size.height * 1.6 ? 0 : sideInset
+                        SideTrayHandle(glow: missablesHere, right: sideTrayRight)
                             .frame(width: 28, height: 96)
                             .contentShape(Rectangle())
-                            .onTapGesture { withAnimation(.spring(duration: 0.3)) { sideDrawer = true } }
+                            .onTapGesture { openSideTray() }
                             .gesture(DragGesture(minimumDistance: 8).onEnded {
-                                if $0.translation.width > 20 { withAnimation(.spring(duration: 0.3)) { sideDrawer = true } }
+                                if $0.translation.width * inward > 20 { openSideTray() }
                             })
-                            .offset(x: safe.leading, y: (drawerHeight - 96) / 2)
+                            .offset(x: sideTrayRight ? geo.size.width - 28 - clear : clear, y: (sideTrayHeight - 96) / 2)
                             .transition(.opacity)
+                            .zIndex(2)
                     }
-                    if drawerAllowed && sideDrawer {
+                    if sideTrayAllowed && sideTray {
                         // a tap on the game beside it puts it away
                         Color.black.opacity(0.25)
-                            .frame(width: geo.size.width, height: drawerHeight)
+                            .frame(width: geo.size.width, height: sideTrayHeight)
                             .contentShape(Rectangle())
-                            .onTapGesture { withAnimation(.easeIn(duration: 0.2)) { sideDrawer = false } }
+                            .onTapGesture { closeSideTray() }
                             .transition(.opacity)
-                        SideDrawer(state: companion,
-                                    onClose: { withAnimation(.easeIn(duration: 0.2)) { sideDrawer = false } },
-                                    leading: safe.leading)
-                            .frame(width: min(400, geo.size.width * 0.45) + safe.leading, height: drawerHeight)
-                            .overlay(alignment: .trailing) {
-                                // the same handle on its right edge: a tap or a push back closes it
-                                DrawerHandle()
+                            .zIndex(2)      // as the battle tray's: seen on the way out too
+                        let width = min(400, geo.size.width * 0.45) + sideInset
+                        SideTray(state: companion, onClose: closeSideTray, right: sideTrayRight, inset: sideInset)
+                            .frame(width: width, height: sideTrayHeight)
+                            .overlay(alignment: sideTrayRight ? .leading : .trailing) {
+                                // the same handle on its inner edge: a tap or a push back closes it
+                                SideTrayHandle(right: sideTrayRight)
                                     .frame(width: 28, height: 96)
                                     .contentShape(Rectangle())
-                                    .onTapGesture { withAnimation(.easeIn(duration: 0.2)) { sideDrawer = false } }
-                                    .offset(x: 14)
+                                    .onTapGesture { closeSideTray() }
+                                    .offset(x: 14 * inward)
                             }
-                            .transition(.move(edge: .leading))
+                            .offset(x: sideTrayRight ? geo.size.width - width : 0)
+                            .transition(.move(edge: sideTrayRight ? .trailing : .leading))
+                            .zIndex(3)
                     }
                 }
                 .task(id: trayAllowed) {
@@ -264,11 +288,22 @@ struct GameHostView: View {
                         return
                     }
                     var idleSince: Date?
+                    var padSince: Date?
                     var lastWho = -1
                     while !Task.isCancelled {
                         let s = CompanionSnapshot.read()
                         let battle = s.mode == "battle"
-                        if battle && s.bm.choosing {
+                        if !(battle && s.bm.needsPad) { padSince = nil }
+                        if battle && s.bm.needsPad {
+                            // slot reels: the tray would lie over them and hide the pad that stops
+                            // them, so it makes way until the next window it can draw
+                            idleSince = nil
+                            let since = padSince ?? Date()
+                            padSince = since
+                            if trayUp && Date().timeIntervalSince(since) > 0.1 {
+                                withAnimation(.easeIn(duration: 0.2)) { trayUp = false }
+                            }
+                        } else if battle && s.bm.choosing {
                             idleSince = nil
                             if s.bm.who != lastWho { lastWho = s.bm.who; trayHidden = false }   // put away for one turn only
                             if s != companion { companion = s }
@@ -298,9 +333,9 @@ struct GameHostView: View {
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 250_000_000)
                     }
                 }
-                .task(id: drawerAllowed && missablesOn) {
+                .task(id: sideTrayAllowed && missablesOn) {
                     // whether the story is in a missable stretch, once a second, for the handle
-                    while drawerAllowed && missablesOn && !Task.isCancelled {
+                    while sideTrayAllowed && missablesOn && !Task.isCancelled {
                         let s = CompanionSnapshot.read()
                         let here = s.mode != "battle" && Missables.at(s.gm) != nil
                         if here != missablesHere { missablesHere = here }
@@ -308,9 +343,9 @@ struct GameHostView: View {
                     }
                     missablesHere = false
                 }
-                .task(id: sideDrawer && drawerAllowed) {
-                    // the side drawer's state while it is out (live HP, statuses, switches)
-                    while sideDrawer && drawerAllowed && !Task.isCancelled {
+                .task(id: sideTray && sideTrayAllowed) {
+                    // the side tray's state while it is out (live HP, statuses, switches)
+                    while sideTray && sideTrayAllowed && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
                         if next != companion { companion = next }
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 100_000_000)
@@ -513,6 +548,9 @@ struct GameHostView: View {
         if ProcessInfo.processInfo.environment["FF7_TOUCHPAD"] == "1" { return false }
         return GCController.controllers().contains { $0.extendedGamepad != nil }
     }
+
+    private func openSideTray() { withAnimation(.spring(duration: 0.3)) { sideTray = true } }
+    private func closeSideTray() { withAnimation(.spring(duration: 0.3)) { sideTray = false } }
 
     private func allowsPortrait(_ size: CGSize) -> Bool { PlayOrientation.allowsPortrait(size, hingeOpen: hingeOpen) }
 
