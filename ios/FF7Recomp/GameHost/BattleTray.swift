@@ -75,7 +75,7 @@ struct BattleTray: View {
                         BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies, rowHeight: rowH, wide: true,
                                        showsParty: BattleMenuView.showsParty(state.bm, otherSide: otherSide), okOutside: cameraStrip > 0)
                     } else {
-                        PanelEnemyDetails(enemies: state.enemies)
+                        PanelEnemyDetails(enemies: state.enemies).clipped()   // not on into the bottom safe area
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

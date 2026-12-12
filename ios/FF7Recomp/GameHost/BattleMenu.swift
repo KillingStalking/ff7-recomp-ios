@@ -444,10 +444,13 @@ struct BattleMenuView: View {
         let cols = wide ? 4 : max(1, min(list.cols, 3))
         let grid = Array(repeating: GridItem(.flexible(), spacing: 6), count: cols)
         let cursor = list.cursor
+        // the game keeps a place for every spell, learned or not; the tray's four columns aren't the
+        // game's anyway and its rows are few, so there only what can be picked is listed
+        let shown = list.items.indices.filter { !wide || !list.items[$0].n.isEmpty }
         return ScrollViewReader { proxy in
             ScrollView {
                 LazyVGrid(columns: grid, spacing: 6) {
-                    ForEach(list.items.indices, id: \.self) { i in
+                    ForEach(shown, id: \.self) { i in
                         let e = list.items[i]
                         if e.n.isEmpty {
                             Color.clear.frame(height: 36).id(i)
@@ -484,6 +487,7 @@ struct BattleMenuView: View {
                 }
                 .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.vertical, 4)   // room for the cursor
             }
+            .clipped()      // it would go on drawing into the screen's bottom safe area, below the window
             .onAppear { proxy.scrollTo(cursor, anchor: .center) }
             .onChange(of: cursor) { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(cursor, anchor: .center) } }
         }
