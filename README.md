@@ -369,8 +369,9 @@ The Builder checks that your copy is the game as Steam sells it today, with no p
 > asking for the Steam sign-in it saved in your Mac's Keychain, so you don't scan the QR code
 > again. It holds a sign-in token, never your Steam password. Type your **Mac's login password** and choose
 > **Always Allow**. A new version of the Builder asks once more, because macOS sees it as a
-> different app. **Deny** only means you sign in to Steam again. (On Mac only: the Windows Builder
-> keeps its Steam sign-in for your Windows user, for the achievements code.)
+> different app. Up to 0.12.1 it asks as it opens, and no window shows until you answer; later
+> versions ask only when you download from Steam or get the code for your device. **Deny** only
+> means you sign in to Steam again. (On Mac only: the Windows Builder keeps its Steam sign-in for your Windows user, for the achievements code.)
 
 ### 3. Build your IPA
 

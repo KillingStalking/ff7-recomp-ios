@@ -171,6 +171,21 @@ struct KeychainAccountStore: SteamAccountStore {
         return try? JSONDecoder().decode(SteamAccount.self, from: d)
     }
 
+    /// The saved sign-in's account name, from the item's label ("... Steam sign-in (name)"). On the
+    /// Mac, load() can make macOS ask for permission and waits for the answer; this never asks.
+    /// nil: no sign-in is saved.
+    func savedName() -> String? {
+        var q = query
+        q[kSecReturnAttributes as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: AnyObject?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess else { return nil }
+        let label = (out as? [String: Any])?[kSecAttrLabel as String] as? String ?? ""
+        guard label.hasSuffix(")"), let open = label.range(of: " (", options: .backwards),
+              open.upperBound < label.index(before: label.endIndex) else { return "your account" }
+        return String(label[open.upperBound..<label.index(before: label.endIndex)])
+    }
+
     @discardableResult func save(_ a: SteamAccount) -> Bool {
         guard let d = try? JSONEncoder().encode(a) else { return false }
         SecItemDelete(query as CFDictionary)

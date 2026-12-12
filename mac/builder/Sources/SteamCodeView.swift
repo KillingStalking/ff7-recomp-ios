@@ -39,6 +39,8 @@ struct SteamCodeView: View {
             default:
                 if let code {
                     codeView(code)
+                } else if steam.accountName != nil {
+                    HStack { ProgressView().controlSize(.small); Text(SteamDownloader.readingText) }
                 } else if steam.accountName == nil {
                     Text("The Builder isn't signed in to Steam yet. You sign in once by scanning a QR code with the Steam app on your phone; you never type your Steam password into FF7Recomp.")
                         .font(.callout)
@@ -59,8 +61,7 @@ struct SteamCodeView: View {
         }
         .padding(24)
         .frame(width: 600)
-        .onAppear { code = steam.iPhoneCode() }
-        .onChange(of: steam.accountName) { code = steam.iPhoneCode() }
+        .task(id: steam.accountName) { code = await steam.iPhoneCode() }
     }
 
     private func codeView(_ code: String) -> some View {
@@ -80,7 +81,7 @@ struct SteamCodeView: View {
                     .font(.callout).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
                 if steam.signInNotSaved { KeychainNotSavedNote() }
-                Button("New Code") { self.code = steam.iPhoneCode() }
+                Button("New Code") { Task { self.code = await steam.iPhoneCode() } }
             }
         }
     }

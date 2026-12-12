@@ -34,16 +34,37 @@ final class SteamDownloader: ObservableObject {
     /// The size of the downloaded game files on disk (0: none).
     @Published private(set) var downloadedBytes: Int64 = 0
     private let store = KeychainAccountStore()
-    /// A sign-in the Keychain refused: kept here until the Builder quits, so the download and the
-    /// iPhone code still work this time (as the Windows Builder keeps one it couldn't save).
-    private var unsaved: SteamAccount?
-    /// The sign-in to use: the Keychain's, or the one it refused this session.
-    private func account() -> SteamAccount? { store.load() ?? unsaved }
+    /// The sign-in, once read or made: kept until the Builder quits, so macOS asks at most once,
+    /// and one the Keychain refused still works this time (as in the Windows Builder).
+    private var signedIn: SteamAccount?
+    private var reading: Task<SteamAccount?, Never>?
+    /// The sign-in to use. The first read can make macOS ask for permission (each new version of
+    /// the Builder is a different app to it), so it happens off the main thread and only when a
+    /// download or the iPhone's code needs it. If the player says no, they're signed out here.
+    private func account() async -> SteamAccount? {
+        if let signedIn { return signedIn }
+        guard accountName != nil else { return nil }
+        let read = reading ?? Task.detached { [store] in store.load() }
+        reading = read
+        let found = await read.value
+        guard reading == read else { return signedIn }   // signed out, or another caller was first
+        reading = nil
+        signedIn = found
+        accountName = found?.accountName
+        return found
+    }
+    private func forget() {
+        store.clear()
+        reading = nil
+        signedIn = nil
+        signInNotSaved = false
+        accountName = nil
+    }
     private var task: Task<Void, Never>?
     private var connection: SteamConnection?
 
     init() {
-        accountName = store.load()?.accountName
+        accountName = store.savedName()   // not load(): no window shows while macOS asks
         refreshSize()
     }
 
@@ -71,6 +92,8 @@ final class SteamDownloader: ObservableObject {
         downloadedBytes = 0
         state = .idle
     }
+
+    static let readingText = "Reading your Steam sign-in… If macOS asks about your keychain, answer it to go on."
 
     static func gb(_ bytes: Int64) -> String { String(format: "%.1f GB", Double(bytes) / 1e9) }
 
@@ -117,30 +140,28 @@ final class SteamDownloader: ObservableObject {
     }
 
     /// The sign-in as a code for FF7Recomp on the iPhone to scan (Settings › Steam achievements).
-    func iPhoneCode() -> String? { account().map { SteamHandoff.code(for: $0) } }
+    func iPhoneCode() async -> String? { await account().map { SteamHandoff.code(for: $0) } }
 
     func signOut() {
         stop()
-        store.clear()
-        unsaved = nil
-        signInNotSaved = false
-        accountName = nil
+        forget()
         state = .idle
     }
 
     private func run(signInOnly: Bool) async throws {
+        // before connecting: Steam drops a connection that waits while macOS asks
+        if signedIn == nil, accountName != nil { state = .connecting(Self.readingText) }
+        var account = await self.account()
+        try Task.checkCancellation()
+        state = .connecting("Connecting to Steam…")
         var c = try await SteamConnection.connect()
         connection = c
-        var account = self.account()
         if let a = account {
             state = .connecting("Signing in to Steam…")
             do {
                 try await SteamLogin.logOn(c, a)
             } catch let e as SteamLogin.LogOnError where e.needsNewSignIn {
-                store.clear()
-                unsaved = nil
-                signInNotSaved = false
-                accountName = nil
+                forget()
                 account = nil
                 c.close()
                 c = try await SteamConnection.connect()
@@ -168,7 +189,7 @@ final class SteamDownloader: ObservableObject {
                     if let url { state = .qr(url) }
                 case .approved(let a):
                     signInNotSaved = !store.save(a)
-                    unsaved = signInNotSaved ? a : nil
+                    signedIn = a
                     accountName = a.accountName
                     state = .connecting("Signing in to Steam…")
                     try await SteamLogin.logOn(c, a)
