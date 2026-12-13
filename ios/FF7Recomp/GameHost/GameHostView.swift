@@ -21,6 +21,7 @@ struct GameHostView: View {
     @State private var showStatus = true
     @State private var booted = false
     @State private var confirmQuit = false
+    @State private var reporting = false
     /// Quit is sending the saves to Steam Cloud first.
     @State private var quitting = false
     /// true while the iPhone Duo's hinge is open or half open, false while shut; nil without a hinge.
@@ -409,8 +410,11 @@ struct GameHostView: View {
                 .persistentSystemOverlays(.hidden)
         }
         .onChange(of: guideFull) { updatePause() }
+        .sheet(isPresented: $reporting) { ReportView() }
+        .onChange(of: reporting) { updatePause() }
         .confirmationDialog("Quit the game?", isPresented: $confirmQuit, titleVisibility: .visible) {
             Button("Quit", role: .destructive) { quit() }
+            Button("Report a Problem") { reporting = true }
         } message: {
             Text("FF7Recomp closes. Open it again to play. Progress since your last save is lost.")
         }
@@ -533,7 +537,7 @@ struct GameHostView: View {
 
     private func updatePause() {
         // the full-screen guide pauses the game; the guide in the panel does not (the game is in view)
-        let pause = scenePhase != .active || audioInterrupted || guideFull
+        let pause = scenePhase != .active || audioInterrupted || guideFull || reporting
         let was = ff7_platform_paused() != 0
         ff7_platform_set_paused(pause ? 1 : 0)
         if pause != was {

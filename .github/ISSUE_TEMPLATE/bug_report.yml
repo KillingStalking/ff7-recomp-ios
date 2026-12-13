@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! The logs help most: in FF7Recomp open **Settings › Share logs**, save the zip, then drag it into the Logs box below.
+        Thanks for reporting! Easiest: in FF7Recomp, **Settings › Help › Report a problem** (or ✕ › Report a Problem in the game) sends the report with the logs in it. From here: in FF7Recomp tap **Settings › Help › Share logs**, save the zip, then drag it into the Logs box below.
         Please don't attach game files or IPAs (they contain the game).
   - type: textarea
     id: what
@@ -20,13 +20,13 @@ body:
       label: Where in the game
       description: The place, battle or menu, and what you did just before (loaded a save state, left the app, a scene change...).
     validations:
-      required: true
+      required: false
   - type: input
     id: app
     attributes:
       label: FF7Recomp version
-      description: Filled in when you use Report a problem in the app (Settings).
-      placeholder: 0.2.4 (build 1)
+      description: Filled in when you use Report a problem in the app (Settings › Help).
+      placeholder: 1.0 (build 35)
   - type: input
     id: device
     attributes:
@@ -41,4 +41,4 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: Drag the FF7Recomp-logs zip from Share logs here.
+      description: Filled in when you use Report a problem in the app; or drag the FF7Recomp-logs zip from Share logs here.

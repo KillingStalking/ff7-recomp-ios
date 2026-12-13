@@ -57,6 +57,7 @@ struct LauncherHomeView: View {
     @State private var updateSheet = false
     #endif
     @State private var crashZip: URL?
+    @State private var crashReport = false
     @AppStorage("ff7.crashOffered") private var crashOffered = ""
     @Environment(\.openURL) private var openURL
     @ObservedObject private var update = BuilderUpdate.shared
@@ -163,10 +164,10 @@ struct LauncherHomeView: View {
             }
             .alert("FF7Recomp closed unexpectedly", isPresented: $crashOffer) {
                 Button("Share logs") { crashZip = try? LogBundle.makeZip() }
-                Button("Report a problem") { openURL(LogBundle.reportURL()) }
+                Button("Report a Problem") { crashReport = true }
                 Button("Not now", role: .cancel) {}
             } message: {
-                Text("The game crashed last time. Its logs say where: share them with a problem report on GitHub to help fix it.")
+                Text("The game crashed last time. Its logs say where: send a report and they go with it, to help fix it.")
             }
             .alert("Steam Cloud saves", isPresented: Binding(get: { cloud.changed != nil },
                                                              set: { if !$0 { cloud.changed = nil } })) {
@@ -174,6 +175,7 @@ struct LauncherHomeView: View {
             } message: {
                 Text(cloud.changed ?? "")
             }
+            .sheet(isPresented: $crashReport) { ReportView(afterCrash: true) }
             .sheet(item: $crashZip) { url in
                 ShareSheet(items: [url]).ignoresSafeArea()
             }

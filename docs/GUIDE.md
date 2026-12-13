@@ -1578,13 +1578,34 @@ but you can't play until the files are back, which means installing your IPA aga
 
 ### Report a problem
 
-1. Settings › Help › **Share logs**. This makes a zip with the game's logs, your device model and iOS
-   version, and your list of mods. Nothing is sent unless you share it.
-2. Save the zip to Files.
-3. Settings › Help › **Report a problem** opens the report page on GitHub.
-4. Say what you were doing, what you expected and what happened, and attach the zip.
+**Report a problem** sends a report to FF7Recomp's page on GitHub with everything needed to look
+into it. It's in three places:
 
-After a crash, the main page offers **Share logs** and **Report a problem** by itself.
+- **Settings › Help › Report a problem**
+- **In the game:** the ✕ button, then **Report a Problem**. The game pauses while you write.
+- **After a crash:** the main page asks by itself.
+
+1. Write a few words about what happened: the place or battle, and what you did just before. You
+   can leave it empty.
+2. Tap **Send Report**.
+
+The report carries the version, your device model and iOS version, your settings, your mods, and
+the game's logs. **What's sent** shows all of it before you send. It's posted publicly, with no
+names, accounts or saves in it. Turn off **Include logs** to send only your words.
+
+**The first time,** FF7Recomp asks you to sign in to GitHub (an account is free):
+
+1. Tap **Sign In to GitHub and Send**. FF7Recomp copies a code and opens GitHub.
+2. Sign in there, paste the code and approve. FF7Recomp may only open reports for you; it can't
+   do anything else on your account.
+3. Come back to FF7Recomp. The report sends by itself.
+
+After that, a report is two taps. To sign out, tap your GitHub name under the Send button.
+
+**Rather not sign in in the app?** **Open GitHub's Form Instead** fills in GitHub's report form in
+Safari; sign in there and tap Submit. **Share Logs as a Zip** (also Settings › Help › **Share logs**)
+packs the full logs to attach yourself. The logs are also in Files › On My iPhone › FF7Recomp ›
+Logs.
 
 **Is it about speed?** Turn on Settings › Help › **Performance stats** first and play for a few
 minutes. It adds the frame rate to the logs every 5 seconds.

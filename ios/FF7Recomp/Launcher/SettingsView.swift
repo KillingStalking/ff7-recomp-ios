@@ -7,6 +7,7 @@ struct SettingsView: View {
     @AppStorage(LauncherAppearance.key) private var appearance = LauncherAppearance.system
     @State private var showButtons = false
     @State private var editLayout = false
+    @State private var reporting = false
     @AppStorage("ff7.fpsStats") private var fpsStats = false
     @AppStorage("screenReflection") private var screenReflection = true
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
@@ -263,7 +264,7 @@ struct SettingsView: View {
                 Toggle(isOn: $fpsStats) {
                     info("Performance stats", "Adds the frame rate and the game's CPU time per frame to the log every 5 seconds, from the next time the game starts.")
                 }
-                Link(destination: LogBundle.reportURL()) {
+                Button { reporting = true } label: {
                     Label("Report a problem", systemImage: "exclamationmark.bubble")
                 }
             } header: {
@@ -288,6 +289,7 @@ struct SettingsView: View {
         }
         .navigationTitle("Settings")
         .sheet(isPresented: $showButtons) { ButtonsShownView() }
+        .sheet(isPresented: $reporting) { ReportView() }
         .fullScreenCover(isPresented: $editLayout) { PadLayoutEditor() }
         .confirmationDialog("Remove the game files?", isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("Remove game files", role: .destructive) { model.removeFiles() }

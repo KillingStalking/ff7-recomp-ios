@@ -2,7 +2,8 @@ import Foundation
 import UIKit
 
 /// The player's way to send us what happened: the game's logs, the device and the mods, in one
-/// zip for a GitHub issue (Settings > Share logs, or offered after a crash).
+/// zip for a GitHub issue (Settings > Share logs, or offered after a crash), and the text of a
+/// report sent from the app (ReportView, GitHubReporter).
 ///
 /// The logs also sit in the Files app's FF7Recomp folder (On My iPhone > FF7Recomp > Logs),
 /// refreshed at every launch and every share:
@@ -89,6 +90,7 @@ enum LogBundle {
     /// What the logs can't say: the app, the device, the mods in load order.
     static func info(paths: AppPaths = .standard) -> String {
         var s = "FF7Recomp \(appVersion)\n"
+        s += "Engine: \(EngineBridge.version()), game built \(builtBy)\n"
         s += "Device: \(deviceModel), \(systemVersion)\n"
         s += "Written: \(ISO8601DateFormatter().string(from: Date()))\n"
         s += "Last session crashed: \(lastSessionCrashed(paths: paths) ? "yes" : "no")\n\n"
@@ -102,7 +104,135 @@ enum LogBundle {
             if !m.options.isEmpty { line += " options: " + m.options.map { "\($0.id)=\($0.value)" }.joined(separator: ", ") }
             s += line + "\n"
         }
+        s += "\nSettings:\n" + settings().map { "  \($0.key) = \($0.value)" }.joined(separator: "\n") + "\n"
         return s
+    }
+
+    /// Where the game library came from: built in the app, or by FF7Recomp Builder on a computer.
+    static var builtBy: String {
+        #if FF7_ONDEVICE_BUILDER
+        return "on this device"
+        #else
+        return "by FF7Recomp Builder"
+        #endif
+    }
+
+    /// The player's settings (on/off, numbers, choices), sorted. Leaves out anything that names an
+    /// account (Steam, RetroAchievements), positions and layouts, and the app's own bookkeeping.
+    static func settings() -> [(key: String, value: String)] {
+        let skip = ["ff7.ra.", "ff7.steam", "ff7.guide", "ff7.padInsets", "ff7.padLayout", "ff7.crashOffered",
+                    "ff7.builderUpdate", "ff7.missablesSeen", "ff7.modCache", "ff7.gameFilesConfirmed"]
+        let extra: Set = ["screenReflection", "reflectionStrength", "screenGlow"]
+        var out: [(String, String)] = []
+        for (k, v) in UserDefaults.standard.dictionaryRepresentation() {
+            guard k.hasPrefix("ff7.") || extra.contains(k), !skip.contains(where: { k.hasPrefix($0) }) else { continue }
+            let low = k.lowercased()
+            if ["user", "account", "token", "name", "login", "password"].contains(where: low.contains) { continue }
+            switch v {
+            case let n as NSNumber: out.append((String(k.dropFirst(k.hasPrefix("ff7.") ? 4 : 0)), n.stringValue))
+            case let t as String where t.count <= 40: out.append((String(k.dropFirst(k.hasPrefix("ff7.") ? 4 : 0)), t))
+            default: continue
+            }
+        }
+        return out.sorted { $0.0 < $1.0 }
+    }
+
+    // MARK: Reports (Report a problem)
+
+    /// The end of a log file, at most `bytes`, starting at a whole line.
+    static func tail(_ url: URL, bytes: Int) -> String? {
+        guard let h = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? h.close() }
+        let size = (try? h.seekToEnd()) ?? 0
+        guard size > 0 else { return nil }
+        try? h.seek(toOffset: size > UInt64(bytes) ? size - UInt64(bytes) : 0)
+        var text = String(decoding: (try? h.readToEnd()) ?? Data(), as: UTF8.self)
+        if size > UInt64(bytes), let nl = text.firstIndex(of: "\n") { text = "…\n" + text[text.index(after: nl)...] }
+        return scrub(text).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Takes the app's own folder (and, in the simulator, the Mac's home folder, which holds the
+    /// Mac's user name) out of text that is posted publicly: "~" stands for the app's folder.
+    static func scrub(_ text: String) -> String {
+        var t = text.replacingOccurrences(of: NSHomeDirectory(), with: "~")
+        // a path from elsewhere: /Users/<name>/... (simulator, Mac) or /var/mobile/Containers/.../<UUID>
+        if let r = try? NSRegularExpression(pattern: "/Users/[^/\\s]+/") {
+            t = r.stringByReplacingMatches(in: t, range: NSRange(t.startIndex..., in: t), withTemplate: "/Users/~/")
+        }
+        return t
+    }
+
+    /// The logs a report carries, newest-relevant first, each cut to fit GitHub's 65,536-character
+    /// issue limit with room for the rest.
+    static func reportLogs(paths: AppPaths = .standard) -> [(name: String, text: String)] {
+        let crashed = lastSessionCrashed(paths: paths)
+        let r = paths.root
+        let files: [(String, URL, Int)] = [
+            ("engine.prev.log" + (crashed ? " (the session that crashed)" : " (the session before)"),
+             r.appendingPathComponent("engine.prev.log"), crashed ? 22_000 : 8_000),
+            ("engine.log (this session)", r.appendingPathComponent("engine.log"), crashed ? 6_000 : 18_000),
+            ("events.log", r.appendingPathComponent("events.log"), 4_000),
+            ("FFNx.log", paths.game.appendingPathComponent("FFNx.log"), 7_000),
+            ("build.log", r.appendingPathComponent("build/build.log"), 4_000),
+            ("compile.err", r.appendingPathComponent("build/compile.err"), 3_000),
+            ("loader.log", r.appendingPathComponent("loader.log"), 1_500),
+        ]
+        return files.compactMap { name, url, bytes in tail(url, bytes: bytes).map { (name, $0) } }
+    }
+
+    /// A title from the player's words, else from the crash, else the version and device.
+    static func reportTitle(_ what: String, paths: AppPaths = .standard) -> String {
+        let first = what.split(whereSeparator: \.isNewline).first.map(String.init)?.trimmingCharacters(in: .whitespaces) ?? ""
+        if !first.isEmpty { return first.count > 80 ? String(first.prefix(77)) + "…" : first }
+        let crashed = lastSessionCrashed(paths: paths) ? "Crash" : "Problem"
+        return "\(crashed) in FF7Recomp \(appVersion) on \(deviceModel)"
+    }
+
+    /// The issue's text, laid out as the Problem report form (.github/ISSUE_TEMPLATE/bug_report.yml).
+    static func reportBody(what: String, includeLogs: Bool, paths: AppPaths = .standard) -> String {
+        let said = what.trimmingCharacters(in: .whitespacesAndNewlines)
+        var b = "### What happened\n\n\(said.isEmpty ? "_Not described: see the logs._" : said)\n\n"
+        b += "### FF7Recomp version\n\n\(appVersion)\n\n"
+        b += "### Device and iOS version\n\n\(deviceModel), \(systemVersion)\n\n"
+        b += "### Logs\n\n"
+        guard includeLogs else { return b + "_Not included._\n\n<sub>Sent from FF7Recomp's Report a problem.</sub>\n" }
+        b += details("info.txt (version, mods, settings)", scrub(info(paths: paths)))
+        for log in reportLogs(paths: paths) { b += details(log.name, log.text) }
+        b += "<sub>Sent from FF7Recomp's Report a problem.</sub>\n"
+        return String(b.prefix(64_000))
+    }
+
+    private static func details(_ summary: String, _ text: String) -> String {
+        let fence = text.contains("```") ? "~~~~" : "```"
+        return "<details><summary>\(summary)</summary>\n\n\(fence)\n\(text)\n\(fence)\n\n</details>\n\n"
+    }
+
+    /// GitHub's Problem report form in Safari, filled in: for players who don't sign in. A link
+    /// carries about 8 KB, so the logs are info.txt and the end of the crash's log.
+    static func prefilledReportURL(what: String, paths: AppPaths = .standard) -> URL {
+        var logs = "info.txt:\n" + scrub(info(paths: paths))
+        let log = lastSessionCrashed(paths: paths) ? "engine.prev.log" : "engine.log"
+        if let t = tail(paths.root.appendingPathComponent(log), bytes: 2_500) { logs += "\n\(log), the end:\n" + t }
+        let mods = info(paths: paths).components(separatedBy: "Mods (").dropFirst().first
+            .flatMap { $0.components(separatedBy: "\n\nSettings:").first }.map { "Mods (" + $0 } ?? ""
+        func url(_ logs: String) -> URL {
+            var c = URLComponents(url: issuesURL.appendingPathComponent("new"), resolvingAgainstBaseURL: false)!
+            c.queryItems = [
+                URLQueryItem(name: "template", value: "bug_report.yml"),
+                URLQueryItem(name: "labels", value: "bug"),
+                URLQueryItem(name: "title", value: what.isEmpty ? "" : reportTitle(what, paths: paths)),
+                URLQueryItem(name: "what", value: what),
+                URLQueryItem(name: "app", value: appVersion),
+                URLQueryItem(name: "device", value: "\(deviceModel), \(systemVersion)"),
+                URLQueryItem(name: "mods", value: mods),
+                URLQueryItem(name: "logs", value: "```\n" + logs + "\n```"),
+            ]
+            return c.url!
+        }
+        // trim the logs until the whole link fits
+        var cut = logs
+        while url(cut).absoluteString.count > 7_800, cut.count > 500 { cut = String(cut.prefix(cut.count * 3 / 4)) + "\n…" }
+        return url(cut)
     }
 
     /// The Logs folder zipped (FF7Recomp-logs-<date>.zip in the temporary folder), for sharing.
@@ -121,17 +251,5 @@ enum LogBundle {
         }
         if let e = coordinatorError ?? copyError as NSError? { throw e }
         return out
-    }
-
-    /// A new GitHub issue with the version and device filled in (the player attaches the zip).
-    static func reportURL() -> URL {
-        var c = URLComponents(url: issuesURL.appendingPathComponent("new"), resolvingAgainstBaseURL: false)!
-        c.queryItems = [
-            URLQueryItem(name: "template", value: "bug_report.yml"),
-            URLQueryItem(name: "labels", value: "bug"),
-            URLQueryItem(name: "app", value: appVersion),
-            URLQueryItem(name: "device", value: "\(deviceModel), \(systemVersion)"),
-        ]
-        return c.url!
     }
 }
