@@ -12,7 +12,7 @@ import UIKit
 ///   4. sign     with the player's certificate (the .p12 SideStore signs with), so iOS loads it
 ///   5. install  in Application Support/FF7Recomp/build; the loader loads it at the next start
 /// Everything goes in `<root>/build`. A build that stopped goes on where it was: each compiled
-/// file is kept, and the lift is redone only for another kit or game program. The lifted C is
+/// file is kept (for the same kit and game program; anything else builds from the start). The lifted C is
 /// deleted as soon as it is compiled.
 @MainActor
 final class OnDeviceBuilder: ObservableObject {
@@ -50,6 +50,14 @@ final class OnDeviceBuilder: ObservableObject {
         self.paths = paths
         hasCertificate = certificates.load() != nil
         if Self.libraryInstalled(work: work), !Self.gameLoaded { state = .built }
+        // iOS pauses the build while FF7Recomp is in the background: noted in the build log
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { if self?.running == true { self?.note("app in the background: the build pauses") } }
+        }
+        nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { if self?.running == true { self?.note("app in front again") } }
+        }
     }
 
     /// A library for this app's engine is installed (the loader loads it at the next start).
@@ -63,6 +71,15 @@ final class OnDeviceBuilder: ObservableObject {
     }
 
     var running: Bool { if case .running = state { return true } else { return false } }
+
+    /// A game was built here for another version of FF7Recomp (or no longer loads): after an
+    /// update whose engine changed, the game is built again.
+    var needsRebuild: Bool {
+        let fm = FileManager.default
+        let lib = library.path
+        return !Self.gameLoaded && !Self.libraryInstalled(work: work)
+            && (fm.fileExists(atPath: lib) || fm.fileExists(atPath: lib + ".bad"))
+    }
 
     /// A line in the build log (the steps write their own; this is for how a build ended).
     private func note(_ text: String) {
@@ -198,15 +215,22 @@ private struct BuildJob: Sendable {
 
         // 1. the lift, unless this kit already lifted this exe and the files are compiled or here
         let liftStamp = "\(liftVersion) \(exeSHA)"
-        let compileStamp = liftStamp + " " + SHA256.hash(data: Data(cc1.joined(separator: "\n").utf8)).map { String(format: "%02x", $0) }.joined()
+        // what the objects in obj/ were compiled with: the kit (its headers and flags), the lift,
+        // the game program and cc1's arguments. Written when compiling starts, so a stopped build
+        // resumes only with the same; anything else compiles (and so lifts) again.
+        let compileStamp = "\(version) \(liftStamp) " + SHA256.hash(data: Data(cc1.joined(separator: "\n").utf8)).map { String(format: "%02x", $0) }.joined()
+        let compileStampURL = work.appendingPathComponent("compile.stamp")
+        if let old = try? read(compileStampURL), old != compileStamp {
+            log("compiled with another kit or settings: starting again")
+            try? fm.removeItem(at: obj)
+            try? fm.removeItem(at: work.appendingPathComponent("lift.stamp"))
+            try? fm.removeItem(at: compileStampURL)
+        }
         let sourcesFile = work.appendingPathComponent("sources.txt")
         var sources = (try? read(sourcesFile))?.split(separator: "\n").map(String.init) ?? []
         let lifted = (try? read(work.appendingPathComponent("lift.stamp"))) == liftStamp && !sources.isEmpty
             && sources.allSatisfy { fm.fileExists(atPath: obj.appendingPathComponent($0 + ".o").path)
                                     || fm.fileExists(atPath: gen.appendingPathComponent($0).path) }
-        if (try? read(work.appendingPathComponent("compile.stamp"))) != compileStamp {
-            try? fm.removeItem(at: work.appendingPathComponent("compile.stamp"))
-        }
         if !lifted {
             progress("Turning the game program into C…", 0.01)
             try? fm.removeItem(at: obj)
@@ -233,6 +257,7 @@ private struct BuildJob: Sendable {
 
         // 2. compile; clang's own messages (and LLVM's, if it gives up) go to compile.err
         try fm.createDirectory(at: obj, withIntermediateDirectories: true)
+        try compileStamp.write(to: compileStampURL, atomically: true, encoding: .utf8)
         freopen(work.appendingPathComponent("compile.err").path, "a", stderr)
         setvbuf(stderr, nil, _IONBF, 0)
         let todo = sources.filter { !fm.fileExists(atPath: obj.appendingPathComponent($0 + ".o").path) }
@@ -256,10 +281,13 @@ private struct BuildJob: Sendable {
         log("compile: \(todo.count) of \(total) files, \(workers) at a time")
         progress("Compiling the game…", 0.15 + 0.8 * Double(done) / Double(total))
         let group = DispatchGroup()
-        for _ in 0..<workers {
+        for w in 0..<workers {
             group.enter()
             Thread.detachNewThread {
                 defer { group.leave() }
+                // a few seconds apart: cc1 starting on several threads at the same moment is
+                // suspected of a hang once (2026-12-12)
+                if w > 0 { Thread.sleep(forTimeInterval: 3 * Double(w)) }
                 while true {
                     lock.lock()
                     guard failure == nil, next < todo.count else { lock.unlock(); return }
@@ -291,8 +319,19 @@ private struct BuildJob: Sendable {
         // cancelling: the workers finish the file they are on
         let cancelFlag = work.appendingPathComponent("cancel")
         try? fm.removeItem(at: cancelFlag)
+        // a stall (no file finished for 6 minutes; the biggest takes about 1): said on screen,
+        // since a stuck cc1 can't be stopped from here; reopening the app goes on where it was
+        var lastDone = done, lastChange = Date(), warned = false
         while group.wait(timeout: .now() + 0.5) == .timedOut {
             if await_(cancelled) { fm.createFile(atPath: cancelFlag.path, contents: nil) }
+            lock.lock(); let d = done; lock.unlock()
+            if d != lastDone { lastDone = d; lastChange = Date(); warned = false }
+            if !warned, Date().timeIntervalSince(lastChange) > 360 {
+                warned = true
+                log("== no file finished in 6 minutes (\(d)/\(total))")
+                progress("The build seems stuck. Close FF7Recomp and open it again: the build goes on where it stopped.",
+                         0.15 + 0.8 * Double(d) / Double(total))
+            }
         }
         let wasCancelled = fm.fileExists(atPath: cancelFlag.path)
         try? fm.removeItem(at: cancelFlag)
@@ -306,7 +345,6 @@ private struct BuildJob: Sendable {
                 throw Failure(message: "The game's state (ff7_guest_globals.c) did not compile.")
             }
         }
-        try compileStamp.write(to: work.appendingPathComponent("compile.stamp"), atomically: true, encoding: .utf8)
         try? fm.removeItem(at: gen)
 
         // 3. link, as build_ipa.py link_guest(), against this app instead of looking it up at load

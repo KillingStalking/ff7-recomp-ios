@@ -32,9 +32,13 @@ final class BuilderUpdate: ObservableObject {
 
     static let latestURL = URL(string: "https://api.github.com/repos/eepykith/ff7-recomp-ios/releases/latest")!
     static let releasesPage = URL(string: "https://github.com/eepykith/ff7-recomp-ios/releases/latest")!
+    /// The SideStore source (an AltStore-format list of FF7Recomp's releases), attached to each
+    /// release by tools/package_ondevice_app.sh: the latest release's copy is always here.
+    static let sourceURL = URL(string: "https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json")!
 
     private static let tagKey = "ff7.builderUpdate.tag"
     private static let pageKey = "ff7.builderUpdate.page"
+    private static let ipaKey = "ff7.builderUpdate.ipa"
     private static let checkedKey = "ff7.builderUpdate.checked"
     private static let interval: TimeInterval = 6 * 3600
 
@@ -44,12 +48,31 @@ final class BuilderUpdate: ObservableObject {
     /// The newer release ("0.12"), or nil when this app is the latest.
     @Published private(set) var available: String?
     @Published private(set) var page = BuilderUpdate.releasesPage
+    /// The release's app (FF7Recomp-X.ipa, the one that builds the game on the device), if it has one.
+    @Published private(set) var ipa: URL?
+
+    /// Asks SideStore to install the release's app (it updates this one: same app ID), or opens
+    /// the release page when there is no app in it or SideStore isn't here.
+    var installLink: URL {
+        guard let ipa, var c = URLComponents(string: "sidestore://install") else { return page }
+        c.queryItems = [URLQueryItem(name: "url", value: ipa.absoluteString)]
+        return c.url ?? page
+    }
+
+    /// Adds FF7Recomp's source to SideStore, which then shows FF7Recomp's updates itself.
+    static var addSourceLink: URL {
+        var c = URLComponents(string: "sidestore://source")!
+        c.queryItems = [URLQueryItem(name: "url", value: sourceURL.absoluteString)]
+        return c.url!
+    }
 
     private var checking = false
 
     private init() {
         let d = UserDefaults.standard
-        if let tag = d.string(forKey: Self.tagKey) { take(tag, page: d.string(forKey: Self.pageKey)) }
+        if let tag = d.string(forKey: Self.tagKey) {
+            take(tag, page: d.string(forKey: Self.pageKey), ipa: d.string(forKey: Self.ipaKey))
+        }
     }
 
     func check(force: Bool = false) async {
@@ -67,13 +90,16 @@ final class BuilderUpdate: ObservableObject {
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let tag = json["tag_name"] as? String else { return }
         let html = json["html_url"] as? String
+        let assets = json["assets"] as? [[String: Any]] ?? []
+        let app = assets.first { ($0["name"] as? String).map { $0.hasPrefix("FF7Recomp-") && $0.hasSuffix(".ipa") } ?? false }?["browser_download_url"] as? String
         d.set(Date().timeIntervalSince1970, forKey: Self.checkedKey)
         d.set(tag, forKey: Self.tagKey)
         d.set(html, forKey: Self.pageKey)
-        take(tag, page: html)
+        d.set(app, forKey: Self.ipaKey)
+        take(tag, page: html, ipa: app)
     }
 
-    private func take(_ tag: String, page html: String?) {
+    private func take(_ tag: String, page html: String?, ipa app: String? = nil) {
         let shown = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
         // a letter release of this version ("0.11a" over 0.11) is not offered: the app can't
         // tell it apart from its base version
@@ -82,5 +108,6 @@ final class BuilderUpdate: ObservableObject {
         let sameBase = base.count == mine.count && base == mine
         available = ReleaseVersion.newer(tag, than: current) && !sameBase ? shown : nil
         if let html, let url = URL(string: html) { page = url }
+        ipa = app.flatMap(URL.init(string:))
     }
 }

@@ -53,6 +53,9 @@ struct LauncherHomeView: View {
     @ObservedObject private var cloud: SteamCloudSaves
     /// The last session ended in a crash and we haven't offered its logs yet.
     @State private var crashOffer = false
+    #if FF7_ONDEVICE_BUILDER
+    @State private var updateSheet = false
+    #endif
     @State private var crashZip: URL?
     @AppStorage("ff7.crashOffered") private var crashOffered = ""
     @Environment(\.openURL) private var openURL
@@ -94,6 +97,31 @@ struct LauncherHomeView: View {
                         Label("Settings", systemImage: "gearshape")
                     }
 
+                    #if FF7_ONDEVICE_BUILDER
+                    // a newer FF7Recomp is out: SideStore installs it over this one
+                    if let version = update.available {
+                        Button {
+                            // SideStore installs it; any other store (FlareStore, …): the choices
+                            openURL(update.installLink) { accepted in
+                                if !accepted { updateSheet = true }
+                            }
+                        } label: {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Update Available - v\(version)")
+                                        .foregroundStyle(.primary)
+                                    Text(update.ipa == nil
+                                         ? "Tap to see what's new on GitHub."
+                                         : "Tap to install it. Your game files, saves and mods stay.")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "arrow.down.circle.fill").foregroundStyle(.green)
+                            }
+                        }
+                    }
+                    #else
                     // a newer Builder is out on GitHub: a tap opens its release
                     if let version = update.available {
                         Button {
@@ -112,6 +140,7 @@ struct LauncherHomeView: View {
                             }
                         }
                     }
+                    #endif
                 } footer: {
                     if !model.modsUnlocked {
                         Text("Mods unlock once the game files are confirmed.")
@@ -122,6 +151,9 @@ struct LauncherHomeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
             .task { await update.check() }
+            #if FF7_ONDEVICE_BUILDER
+            .sheet(isPresented: $updateSheet) { AppUpdateSheet(update: update) }
+            #endif
             .onAppear {
                 LogBundle.refreshFolder()
                 if LogBundle.lastSessionCrashed(), let id = LogBundle.crashID(), id != crashOffered {

@@ -37,6 +37,9 @@ struct OnDeviceBuildSection: View {
                     if case .failed(let message) = builder.state {
                         row("exclamationmark.triangle.fill", .orange, "The build didn't finish", message)
                         log
+                    } else if builder.needsRebuild {
+                        row("arrow.triangle.2.circlepath", .orange, "Build the game again",
+                            "FF7Recomp was updated, and the game you built is for the version before. Build it again to play: about 6 minutes. Your game files, saves and mods stay.")
                     } else {
                         row("hammer", .secondary, "Not built yet",
                             filesReady ? "Ready to build." : "The build needs the game files first.")
