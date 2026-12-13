@@ -652,7 +652,7 @@ Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-an
 | --- | --- |
 | Building on the device (1.0) | Built and played on an iPhone Duo only; iPads, and iPhones with less memory, not tried yet (they build fewer files at once, so it takes longer). Once, a build stopped compiling until FF7Recomp was opened again; it then went on where it was |
 | A new signing certificate (1.0) | Not tried yet: if your app store signs FF7Recomp with a different certificate, the game you built may not load. FF7Recomp then asks you to build again |
-| Repo in app stores (1.0) | Tried in FlareStore with a copy of the repo, not yet in SideStore or AltStore; the address on GitHub, which always points to the newest release, is new in 1.0 |
+| Repo in app stores (1.0) | Works in FlareStore from the address on GitHub; not tried yet in SideStore or AltStore |
 | Other iPhones and iPads | Played on a real iPhone Duo only; tested in the simulator on iPhone 17, iPhone 18 Pro and Pro Max, iPad (A16) and iPad mini |
 | Narrow fields in 16:9 | Fields whose backgrounds aren't wide enough keep 4:3 with side bars; a widescreen field mod such as Cosmos Limit Break (Get Mods) fills them |
 | Save states from before 0.5 | Don't load in 0.5 (the engine says so); game saves are not affected |
