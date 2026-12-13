@@ -43,6 +43,10 @@ final class AppModel: ObservableObject {
     let cloud: SteamCloudSaves
     /// RetroAchievements, Casual (opt-in: only after signing in, Settings).
     let ra: RetroAchievements
+    #if FF7_ONDEVICE_BUILDER
+    /// Building the game on the device (FF7RecompOnDevice).
+    let builder: OnDeviceBuilder
+    #endif
     let homeArt: HomeArt
     /// Play is waiting for the saves to sync with Steam Cloud.
     @Published private(set) var syncingSaves = false
@@ -76,6 +80,9 @@ final class AppModel: ObservableObject {
         steam = SteamAchievements(paths: paths)
         cloud = SteamCloudSaves(steam: steam, paths: paths)
         ra = RetroAchievements(paths: paths)
+        #if FF7_ONDEVICE_BUILDER
+        builder = OnDeviceBuilder(paths: paths)
+        #endif
         homeArt = HomeArt(paths: paths)
         route = .setup
         #if DEBUG

@@ -7,6 +7,19 @@ struct GameSetupView: View {
     @State private var pickFolder = false
     @State private var steamSignIn = false
 
+    private var continueButton: some View {
+        Button {
+            model.continueToLauncher()   // the main menu: Play, Mods, Settings
+        } label: {
+            Label("Continue", systemImage: "arrow.right")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .disabled(!model.canPlay || model.isWorking)
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -40,6 +53,10 @@ struct GameSetupView: View {
                     SteamSetupSection(steam: model.steam)
                 }
 
+                #if FF7_ONDEVICE_BUILDER
+                OnDeviceBuildSection(builder: model.builder, filesReady: model.hasFiles, exe: model.files.exe)
+
+                #else
                 if !model.hasGameCode {
                     Section {
                         buildStatus
@@ -53,6 +70,7 @@ struct GameSetupView: View {
                         Text("Game build")
                     }
                 }
+                #endif
 
                 if model.hasFiles {
                     Section {
@@ -63,16 +81,12 @@ struct GameSetupView: View {
                             Text("FINAL FANTASY VII from Steam, as Steam installs it today\(model.filesBuiltIn ? ", built into this app from your copy" : ""). Game program checked, with its data in English, French, German and Spanish. Mods are unlocked.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
-                            Button {
-                                model.play()
-                            } label: {
-                                Label("Play", systemImage: "play.fill")
-                                    .font(.headline)
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.large)
-                            .disabled(!model.canPlay || model.isWorking)
+                            #if FF7_ONDEVICE_BUILDER
+                            // built on this device: the game loads only when the app starts again
+                            RestartGate(builder: model.builder) { continueButton }
+                            #else
+                            continueButton
+                            #endif
                         }
                         .padding(.vertical, 6)
                     } footer: {

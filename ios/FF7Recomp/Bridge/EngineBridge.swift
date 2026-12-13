@@ -51,7 +51,9 @@ enum EngineBridge {
     /// The game is compiled into this app: FF7Recomp Builder on the Mac links
     /// the lifted game in (FF7RecompBundled target). The launcher alone has no game code.
     static var hasGameCode: Bool {
-#if FF7_BUNDLE_GAME
+#if FF7_ONDEVICE_BUILDER
+        OnDeviceBuilder.gameLoaded      // built on the device, or the stand-in (no game yet)
+#elseif FF7_BUNDLE_GAME
         true
 #else
         false
