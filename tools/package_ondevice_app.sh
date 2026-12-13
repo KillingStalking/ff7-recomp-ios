@@ -64,7 +64,7 @@ import datetime, json, os, plistlib, re, sys
 plist_path, ipa, version, tag, repo, notes, out = sys.argv[1:8]
 info = plistlib.load(open(plist_path, "rb"))
 raw = f"https://raw.githubusercontent.com/{repo}/main"
-about = "Final Fantasy VII, recompiled for iPhone and iPad. You need your own Steam copy: FF7Recomp downloads it from Steam and builds the game on your device (about 6 minutes), signed with your SideStore certificate."
+about = "Final Fantasy VII, recompiled for iPhone and iPad. You need your own Steam copy: FF7Recomp downloads it from Steam and builds the game on your device (about 6 minutes), signed with the certificate your app store signs FF7Recomp with."
 what = f"FF7Recomp {version}."
 if os.path.exists(notes):
     # the release notes' first paragraph
