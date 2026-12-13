@@ -10,6 +10,8 @@ import UIKit
 ///                                 (a crash report ends the session it happened in)
 ///   events.log                    leaving the app, calls, pause and resume, the audio session
 ///   FFNx.log                      FFNx's own log (game modes, graphics, music)
+///   build.log, compile.err        building the game on the device, and the compiler's messages
+///   loader.log                    which game library the app loaded at start
 ///   info.txt                      app version, device, iOS, mods in load order
 enum LogBundle {
     static let folderName = "Logs"
@@ -70,6 +72,10 @@ enum LogBundle {
             (paths.root.appendingPathComponent("engine.prev.log"), "engine.prev.log"),
             (paths.root.appendingPathComponent("events.log"), "events.log"),
             (paths.game.appendingPathComponent("FFNx.log"), "FFNx.log"),
+            // building the game on the device (FF7RecompOnDevice); missing elsewhere, then skipped
+            (paths.root.appendingPathComponent("build/build.log"), "build.log"),
+            (paths.root.appendingPathComponent("build/compile.err"), "compile.err"),
+            (paths.root.appendingPathComponent("loader.log"), "loader.log"),
         ]
         for (src, name) in sources {
             let dst = folder.appendingPathComponent(name)

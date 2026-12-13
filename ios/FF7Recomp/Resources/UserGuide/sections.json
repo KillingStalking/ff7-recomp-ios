@@ -29,7 +29,7 @@
   "level": 3,
   "chapter": "First start",
   "words": [],
-  "text": "The first time you open FF7Recomp it says Your FINAL FANTASY VII is ready. That means the game program and its data, which the Builder put in the app from your own Steam copy, were found and checked. Play starts the game straight away. Go to the Home Screen opens the main page, to look at mods and settings first."
+  "text": "FF7Recomp from the release (FF7Recomp-1.0.ipa) opens on Game setup the first time: it has no game in it yet. Follow Build the game on your device, then tap Continue to reach the main page. FF7Recomp you built with the Builder says Your FINAL FANTASY VII is ready the first time. That means the game program and its data, which the Builder put in the app from your own Steam copy, were found and checked. Play starts the game straight away. Go to the Home Screen opens the main page, to look at mods and settings first."
  },
  {
   "id": "the-main-page",
@@ -79,6 +79,79 @@
    "Pause"
   ],
   "text": "There's no pause button to look for: the game pauses by itself, with its sound, whenever you leave it. You go home, switch apps, open Control Center or lock the device: Pauses, and goes on where it was when you come back. A call comes in, or Siri or an alarm takes the sound: Pauses until it's over. Another app plays sound over the game, such as a floating video: Pauses, and goes on once that sound stops. You open the guide reader full screen: Pauses until you close it. iOS can close any app that has been in the background for a while. Save before you put the device away for longer."
+ },
+ {
+  "id": "build-the-game-on-your-device",
+  "title": "Build the game on your device",
+  "level": 2,
+  "chapter": "Build the game on your device",
+  "words": [
+   "Build on the device"
+  ],
+  "text": "FF7Recomp from the release has no game in it. It downloads your own copy from Steam and builds the game on your iPhone or iPad, the same way FF7Recomp Builder does on a computer, then signs it with your own certificate so iOS lets it run. You do this once; after an update that changes the game's engine, FF7Recomp asks you to do it again. Where: Game setup. FF7Recomp opens on it until the game is built; later it's Game files on the main page."
+ },
+ {
+  "id": "what-you-need",
+  "title": "What you need",
+  "level": 3,
+  "chapter": "Build the game on your device",
+  "words": [],
+  "text": "Your Steam account: With FINAL FANTASY VII in its library. Your signing certificate: The .p12 file your app store signs FF7Recomp with, and its password. With FlareStore it's the certificate you imported into FlareStore; with SideStore, export it from SideStore. It has to be the same certificate that installed FF7Recomp. About 5 GB free: 3.3 GB of game files, plus room to build. Wi-Fi and 10 minutes: About 3 minutes to download, about 6 to build on a recent iPhone."
+ },
+ {
+  "id": "1-download-your-game-from-steam",
+  "title": "1. Download your game from Steam",
+  "level": 3,
+  "chapter": "Build the game on your device",
+  "words": [
+   "Steam download"
+  ],
+  "text": "In Game setup, tap Download from Steam. Sign in to Steam if FF7Recomp asks, the same way as for Steam achievements: your user name and password, then Steam Guard. Keep FF7Recomp open while it downloads. It takes only the files the game needs, and checks them when they're here: Game files confirmed."
+ },
+ {
+  "id": "2-add-your-signing-certificate",
+  "title": "2. Add your signing certificate",
+  "level": 3,
+  "chapter": "Build the game on your device",
+  "words": [
+   "Certificate",
+   "P12 file"
+  ],
+  "text": "In the Game build section, tap Add Signing Certificate…. Tap Choose the .p12 File… and pick it in Files. Or first put it in FF7Recomp's own folder (Files › On My iPhone › FF7Recomp): it then shows in the list, ready to tap. Type the certificate's password and tap Add. FF7Recomp checks that it's the certificate it was installed with, then keeps it and its password in your device's Keychain. It uses them only to sign the game it builds. Remove takes them away again; the game you built keeps working."
+ },
+ {
+  "id": "3-build",
+  "title": "3. Build",
+  "level": 3,
+  "chapter": "Build the game on your device",
+  "words": [],
+  "text": "Tap Build the Game on This iPhone. Keep FF7Recomp on screen until it says Built. The screen stays on by itself. The device gets warm; plugging it in is a good idea. The bar shows each step: turning the game program into C (about a minute), compiling it (about 5 minutes, with a count of files), then linking and signing (seconds). iOS pauses FF7Recomp while it's in the background, and the build with it. Stay in FF7Recomp until it says Built."
+ },
+ {
+  "id": "4-close-ff7recomp-and-open-it-again",
+  "title": "4. Close FF7Recomp and open it again",
+  "level": 3,
+  "chapter": "Build the game on your device",
+  "words": [],
+  "text": "The game loads only when FF7Recomp starts, so the screen shows two steps: Tap Close FF7Recomp. Open FF7Recomp again from the Home Screen, then tap Continue. The main page then has Play, Mods and Settings, as after any install."
+ },
+ {
+  "id": "if-the-build-stops",
+  "title": "If the build stops",
+  "level": 3,
+  "chapter": "Build the game on your device",
+  "words": [],
+  "text": "It closed, or you left it: Open FF7Recomp and tap Build again. It goes on where it stopped: what was done is kept. \"The build seems stuck\": No file has finished for 6 minutes. Close FF7Recomp, open it again and tap Build: it goes on where it stopped. \"The lift stopped\": The first step can run once each time FF7Recomp starts. Close it, open it again and tap Build. \"This certificate isn't the one FF7Recomp was installed with\": Add the certificate your app store installed FF7Recomp with. Or install FF7Recomp again with this one. \"The password doesn't open this certificate\": Check the password: it's the one you set when the .p12 was made or exported. The build log is in Share logs (Settings › Help) if you report a problem."
+ },
+ {
+  "id": "build-again-after-an-update",
+  "title": "Build again after an update",
+  "level": 3,
+  "chapter": "Build the game on your device",
+  "words": [
+   "Rebuild"
+  ],
+  "text": "Updating FF7Recomp keeps the game you built, your game files, saves and mods. When an update changes the game's engine, the game you built no longer fits it: Game setup shows Build the game again. Tap Build as before: about 6 minutes, and no new download."
  },
  {
   "id": "ways-to-hold-your-device",
@@ -970,11 +1043,23 @@
    "New version",
    "Update"
   ],
-  "text": "The app on your device is built from your own copy of the game, so it can't update itself. You build it again with a newer Builder. Both tell you when there's something new."
+  "text": "How you update depends on how you got FF7Recomp: FF7Recomp from the release (FF7Recomp-1.0.ipa, builds the game on your device): Through your app store. See From your app store. FF7Recomp you built with the Builder: With a newer Builder. See With the Builder. Either way the main page shows Update Available or Builder Update Available with the version number when there's something new. It looks at most every six hours and needs no account."
  },
  {
-  "id": "get-the-new-version",
-  "title": "Get the new version",
+  "id": "from-your-app-store",
+  "title": "From your app store",
+  "level": 3,
+  "chapter": "Updates",
+  "words": [
+   "FlareStore",
+   "Repo",
+   "SideStore"
+  ],
+  "text": "Once: add FF7Recomp's repo. Then your app store shows each new FF7Recomp itself. In FF7Recomp: Settings › Get Updates in Your App Store. Add to SideStore: Opens SideStore, which adds the repo. Add to AltStore: Opens AltStore, which adds the repo. Copy Repo Link for FlareStore: Copies the link. In FlareStore, or any other app store, add it as a source or repo. If SideStore or AltStore isn't on your device, its button copies the link instead. The link is https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json Each update: Install the new FF7Recomp from the repo, over the one you have. Or tap Update Available on FF7Recomp's main page: with SideStore it installs straight away; with another store, Download the Update, then Open in Your App Store… (or import the file from Files › On My iPhone › FF7Recomp › Updates). Open FF7Recomp. If the update changed the game's engine, Game setup shows Build the game again: see Build again after an update. Otherwise just play. Don't delete the old app first. Installing over it keeps your game files, the game you built, saves, mods, guides and settings; deleting it deletes them all."
+ },
+ {
+  "id": "with-the-builder",
+  "title": "With the Builder",
   "level": 3,
   "chapter": "Updates",
   "words": [],

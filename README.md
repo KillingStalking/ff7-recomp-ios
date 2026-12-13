@@ -20,6 +20,7 @@
 </p>
 
 <p align="center">
+  <a href="#on-your-iphone-or-ipad"><img src="https://img.shields.io/badge/New%20in%201.0-Build%20it%20on%20your%20iPhone%20or%20iPad-2ea44f?style=for-the-badge" alt="New in 1.0: build it on your iPhone or iPad"></a>
   <a href="https://github.com/eepykith/ff7-recomp-ios/releases/latest"><img src="https://img.shields.io/badge/Download-FF7Recomp%20Builder%20for%20Mac%20or%20Windows-2ea44f?style=for-the-badge" alt="Download FF7Recomp Builder for Mac or Windows"></a>
 </p>
 
@@ -29,7 +30,7 @@
 
 <p align="center">
   <a href="#key-features">Key features</a> ·
-  <a href="#whats-new-in-0121">What's new</a> ·
+  <a href="#whats-new-in-10">What's new</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#install-on-iphone-or-ipad">Install</a> ·
   <a href="docs/GUIDE.md">User guide</a> ·
@@ -40,14 +41,15 @@
 </p>
 
 > [!IMPORTANT]
-> **No game is included.** FF7Recomp Builder, a free app for Mac or Windows, makes the game from
-> **your own copy of the 2026 Steam re-release** of FINAL FANTASY VII. iOS can't compile code on
-> the device, so your computer does it once.
+> **No game is included.** FF7Recomp makes the game from **your own copy of the 2026 Steam
+> re-release** of FINAL FANTASY VII. From 1.0 it can do that **on your iPhone or iPad**: install
+> FF7Recomp, sign in to Steam, and it downloads your game and builds it in about 6 minutes. Or use
+> FF7Recomp Builder on a Mac or Windows PC, as before.
 
 > [!NOTE]
-> **Pre-release, [v0.12.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12.1).** Played
-> on an iPhone Duo through Midgar and out onto the world map; the full game is expected to be
-> playable. Expect rough edges. Sideload only — not on the App Store.
+> **[v1.0](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.0).** Played on an iPhone Duo
+> through Midgar and out onto the world map; the full game is expected to be playable. Expect rough
+> edges. Sideload only — not on the App Store.
 
 ---
 
@@ -169,39 +171,35 @@ GameFAQs, beside the game · Save anywhere · a Builder for Mac and Windows that
 
 ---
 
-## What's new in 0.12.1
+## What's new in 1.0
 
-### The user guide, in the app
+### Build the game on your iPhone or iPad
 
-**Settings › User guide** has every feature, what it does and where to find it, with a table of
-contents and a search, and works without internet. The same guide is [on GitHub](docs/GUIDE.md).
+No computer needed any more. Install `FF7Recomp-1.0.ipa` from Releases, and FF7Recomp downloads
+your game from Steam and builds it on the device, the way the Builder does on a Mac or PC: about 6
+minutes on an iPhone Duo. It signs the game with your own certificate, so iOS lets it run. Your game
+files and the game you built stay when you update. [How it works →](#on-your-iphone-or-ipad)
 
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/guide-contents.png" alt="Settings, User guide: a search field and the contents, from First start to Mods (simulator)" width="240"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/guide-search.png" alt="Searching the guide for battle tray: 14 results with the words in bold (simulator)" width="240"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.0/download.png" alt="Game setup on an iPhone Duo: Downloading from Steam, 1.23 of 3.49 GB: 35 %" width="260"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.0/building.png" alt="Building on an iPhone Duo: Compiling the game, 36 of 69, with the files compiled so far and the memory free" width="260"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.0/built.png" alt="Built: two steps before you can play, Close FF7Recomp and open it again, with a blue Close FF7Recomp button (iPhone Duo)" width="260"></p>
 
-### Easier targets in the battle tray
+### Updates from your app store
 
-The tray lists one side at a time, so enemy names fit in full; **Party** and **Enemies** change
-sides. **OK** is large and green, and the tray uses more of the screen's width.
+Add FF7Recomp's repo to FlareStore, SideStore or another store that reads AltStore repos, and new
+versions show there. FF7Recomp's main page says **Update Available** too. When an update changes the
+game's engine, FF7Recomp asks you to build the game again; no new download.
 
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/tray-targets.png" alt="Aiming Cloud's Limit in the battle tray: Custom Sweeper A and B with full names and HP, a large green OK, Sweeper A in gold at the top left (simulator)" width="520"></p>
+### Sign in to Steam with your password
 
-### Limits go straight to their target
+Steam sign-in, for downloading and for achievements, now takes your user name and password, then
+Steam Guard: approve it in the Steam app, on the same device too, or type the code. Scanning a code
+from the Builder still works.
 
-Tapping an enemy for a Limit such as Braver or Cross-slash used to step the cursor around until it
-got there. It now goes straight there, like every other attack, and only the enemy you aim at
-lights up.
+### Fixed: long lists in the battle tray
 
-### The side tray, on either side
+Long Magic, Summon, E.Skill, Item and Limit lists stay inside their window, and spells keep the
+places they have in the game's own menu.
 
-The side drawer is now the **side tray**, and it can open from the right: Settings › Single Screen
-Mode › Side tray › **On the right side**.
-
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/side-tray-right.png" alt="The side tray open on the right of the world map, with the map, the party's marker and the seven buttons (simulator)" width="520"></p>
-
-### HDR highlights
-
-HDR now comes on as the game starts, and large bright areas no longer turn into a wall of white.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12.1)
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.0)
 
 Earlier versions are under [Previous releases](#previous-releases).
 
@@ -320,14 +318,48 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 | You need | Details |
 | --- | --- |
-| **A Mac or a Windows PC** | **Mac:** Apple silicon or Intel, macOS 14 or later, about **8 GB free** (game download, build and IPA). **No Xcode**: the Builder carries its own compiler. **Windows:** Windows 10 or 11, 64-bit, about **5 GB free** besides the game; nothing else to install. |
+| **An iPhone or iPad that builds it, or a computer** | **On the device (new in 1.0):** about **5 GB free** and your signing certificate (`.p12`); see [On your iPhone or iPad](#on-your-iphone-or-ipad). **Or a computer.** **Mac:** Apple silicon or Intel, macOS 14 or later, about **8 GB free** (game download, build and IPA). **No Xcode**: the Builder carries its own compiler. **Windows:** Windows 10 or 11, 64-bit, about **5 GB free** besides the game; nothing else to install. |
 | **FINAL FANTASY VII on Steam** | The **2026 re-release**, as Steam sells it today. The 2013 Steam version, patched or modded installs are not supported. |
 | **An iPhone or iPad** | iOS / iPadOS 17 or later. Played and tested on the iPhone Duo; see [Known gaps](#known-gaps). |
-| **A way to sideload** | [SideStore](https://sidestore.io/), [AltStore](https://altstore.io/), [Sideloadly](https://sideloadly.io/), a development profile, or similar. |
+| **A way to sideload** | [FlareStore](#flarestore), [SideStore](https://sidestore.io/), [AltStore](https://altstore.io/), [Sideloadly](https://sideloadly.io/), a development profile, or similar. To build on the device, one that signs with a certificate you can export as a `.p12`. |
 
 ---
 
 ## Get started
+
+There are two ways to make the game from your copy. Both end with the same FF7Recomp on your device.
+
+| | On your iPhone or iPad (new in 1.0) | With a computer |
+| --- | --- | --- |
+| **You install** | `FF7Recomp-1.0.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
+| **It builds** | On the device, in about 6 minutes | On the Mac or PC, in a few minutes |
+| **Updates** | From your app store's repo; sometimes it builds again | Builder › Update and Restart, build, install |
+| **You need** | Your signing certificate (`.p12`) and its password | A Mac or a Windows PC |
+
+### On your iPhone or iPad
+
+1. **Install FF7Recomp.** Download `FF7Recomp-1.0.ipa` from
+   [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest) and install it with your
+   signing tool ([see Install](#install-on-iphone-or-ipad)). Or add FF7Recomp's repo to your app
+   store and install it from there: `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
+2. **Download your game.** Open FF7Recomp: Game setup › **Download from Steam**, and sign in to Steam
+   with your user name, password and Steam Guard. It takes the game files only (about 3.3 GB).
+3. **Add your signing certificate:** **Add Signing Certificate…**, then the `.p12` your app store
+   signs with and its password. FF7Recomp needs it to sign the game it builds, so iOS lets it run.
+   It stays in your device's Keychain.
+4. **Build:** **Build the Game on This iPhone**, and keep FF7Recomp on screen until it says
+   **Built** (about 6 minutes on an iPhone Duo).
+5. **Close FF7Recomp, open it again**, tap **Continue**, then **Play**.
+
+The [user guide](docs/GUIDE.md#build-the-game-on-your-device) has every step, and what to do if a
+build stops.
+
+> [!NOTE]
+> **Have FF7Recomp from the Builder already?** Keep updating it with the Builder, or install
+> `FF7Recomp-1.0.ipa` over it: your saves, mods and settings stay, and it downloads your game files
+> and builds the game again.
+
+### With a computer
 
 ### 1. Download the Builder
 
@@ -394,8 +426,9 @@ Building the project itself from source (contributors): see [`docs/BUILDING.md`]
 
 ## Install on iPhone or iPad
 
-FF7Recomp is **sideload only** — it isn't on the App Store. You install the **IPA you built** with
-any signing tool you already trust; these are the usual ones.
+FF7Recomp is **sideload only** — it isn't on the App Store. You install `FF7Recomp-1.0.ipa` from
+Releases (it builds the game on the device), or the **IPA you built** with the Builder, with any
+signing tool you already trust; these are the usual ones.
 
 > [!WARNING]
 > When your tool **re-signs** the IPA, keep the
@@ -408,13 +441,31 @@ any signing tool you already trust; these are the usual ones.
 > when they re-sign. Re-sign with **file sharing / document browser** support turned on (the name
 > varies) and install over the top; your saves, mods and guides stay.
 
+<a id="flarestore"></a>
+
+<details>
+<summary><b>FlareStore</b></summary>
+
+1. In FlareStore, add FF7Recomp's repo (in FF7Recomp: Settings › Get Updates in Your App Store ›
+   **Copy Repo Link for FlareStore**):
+   `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
+   Or import `FF7Recomp-1.0.ipa` (or the IPA you built) from Files.
+2. Install FF7Recomp from the repo. Later versions show there too; install them over the one you
+   have.
+3. To build on the device, FF7Recomp needs the `.p12` certificate you signed in FlareStore with, and
+   its password: put the file in Files and add it in Game setup.
+
+</details>
+
 <details>
 <summary><b>SideStore</b></summary>
 
 1. Install [SideStore](https://sidestore.io/) on your device (follow their current pairing and
    refresh setup).
-2. Copy `FF7Recomp.ipa` to the device (Files, AirDrop, a cloud folder…).
-3. In SideStore → **My Apps**, install from that IPA.
+2. Copy `FF7Recomp.ipa` to the device (Files, AirDrop, a cloud folder…), or for the app that
+   builds on the device, add FF7Recomp's repo in SideStore (in FF7Recomp: Settings › Get Updates in Your
+   App Store › **Add to SideStore**).
+3. In SideStore → **My Apps**, install from that IPA, or install FF7Recomp from the repo.
 4. If SideStore shows entitlements, check that extended virtual addressing stayed on.
 5. Keep SideStore's signing refreshed as their docs describe (free Apple IDs expire after a short
    time).
@@ -426,7 +477,9 @@ any signing tool you already trust; these are the usual ones.
 
 1. Run [AltServer](https://altstore.io/) on your computer and install **AltStore** on the device.
 2. Put `FF7Recomp.ipa` in Files on the device (or open it from AltStore's import).
-3. Install the IPA in AltStore.
+3. Install the IPA in AltStore. For the app that builds on the device, you can add FF7Recomp's repo
+   instead (in FF7Recomp: Settings › Get Updates in Your App Store › **Add to AltStore**), and
+   install it and its updates from there. AltStore PAL, in the EU, can't add it.
 4. Keep extended virtual addressing when AltStore re-signs; refresh through AltServer as needed.
 
 </details>
@@ -597,7 +650,9 @@ Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-an
 
 | Area | Status |
 | --- | --- |
-| Battle tray lists (0.12.1) | A long Magic, Summon, E.Skill, Item or Limit list can show below its box, and Magic leaves gaps for spells a character doesn't have. Fixed in the next version |
+| Building on the device (1.0) | Built and played on an iPhone Duo only; iPads, and iPhones with less memory, not tried yet (they build fewer files at once, so it takes longer). Once, a build stopped compiling until FF7Recomp was opened again; it then went on where it was |
+| A new signing certificate (1.0) | Not tried yet: if your app store signs FF7Recomp with a different certificate, the game you built may not load. FF7Recomp then asks you to build again |
+| Repo in app stores (1.0) | Tried in FlareStore with a copy of the repo, not yet in SideStore or AltStore; the address on GitHub, which always points to the newest release, is new in 1.0 |
 | Other iPhones and iPads | Played on a real iPhone Duo only; tested in the simulator on iPhone 17, iPhone 18 Pro and Pro Max, iPad (A16) and iPad mini |
 | Narrow fields in 16:9 | Fields whose backgrounds aren't wide enough keep 4:3 with side bars; a widescreen field mod such as Cosmos Limit Break (Get Mods) fills them |
 | Save states from before 0.5 | Don't load in 0.5 (the engine says so); game saves are not affected |
@@ -615,6 +670,33 @@ Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-an
 ## Previous releases
 
 Tap a version to see what it brought.
+
+<details>
+<summary><b>0.12.1</b>: The user guide in the app, easier targets in the battle tray, Limits straight to their target, the side tray on either side, HDR highlights</summary>
+
+**The user guide, in the app.** **Settings › User guide** has every feature, what it does and where to find it, with a table of
+contents and a search, and works without internet. The same guide is [on GitHub](docs/GUIDE.md).
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/guide-contents.png" alt="Settings, User guide: a search field and the contents, from First start to Mods (simulator)" width="240"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/guide-search.png" alt="Searching the guide for battle tray: 14 results with the words in bold (simulator)" width="240"></p>
+
+**Easier targets in the battle tray.** The tray lists one side at a time, so enemy names fit in full; **Party** and **Enemies** change
+sides. **OK** is large and green, and the tray uses more of the screen's width.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/tray-targets.png" alt="Aiming Cloud's Limit in the battle tray: Custom Sweeper A and B with full names and HP, a large green OK, Sweeper A in gold at the top left (simulator)" width="520"></p>
+
+**Limits go straight to their target.** Tapping an enemy for a Limit such as Braver or Cross-slash used to step the cursor around until it
+got there. It now goes straight there, like every other attack, and only the enemy you aim at
+lights up.
+
+**The side tray, on either side.** The side drawer is now the **side tray**, and it can open from the right: Settings › Single Screen
+Mode › Side tray › **On the right side**.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12.1/side-tray-right.png" alt="The side tray open on the right of the world map, with the map, the party's marker and the seven buttons (simulator)" width="520"></p>
+
+**HDR highlights.** HDR now comes on as the game starts, and large bright areas no longer turn into a wall of white.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12.1)
+
+</details>
 
 <details>
 <summary><b>0.12</b>: Updates for the Builder and the app, what can be missed in the side drawer, Limit bars in the battle tray</summary>

@@ -59,9 +59,10 @@ final class BuilderUpdate: ObservableObject {
         return c.url ?? page
     }
 
-    /// Adds FF7Recomp's source to SideStore, which then shows FF7Recomp's updates itself.
-    static var addSourceLink: URL {
-        var c = URLComponents(string: "sidestore://source")!
+    /// Adds FF7Recomp's source to an app store that takes it by a link ("sidestore", "altstore"),
+    /// which then shows FF7Recomp's updates itself.
+    static func addSourceLink(_ scheme: String) -> URL {
+        var c = URLComponents(string: "\(scheme)://source")!
         c.queryItems = [URLQueryItem(name: "url", value: sourceURL.absoluteString)]
         return c.url!
     }

@@ -56,7 +56,7 @@ struct OnDeviceBuildSection: View {
         } header: {
             Text("Game build")
         } footer: {
-            Text("FF7Recomp turns your own copy of the game into code for this \(Device.name), here on the \(Device.name), as FF7Recomp Builder does on a computer. It's signed with your own certificate, the one SideStore installs FF7Recomp with, so iOS lets it run. Build again after an FF7Recomp update that asks for it.")
+            Text("FF7Recomp turns your own copy of the game into code for this \(Device.name), here on the \(Device.name), as FF7Recomp Builder does on a computer. It's signed with your own certificate, the one your app store installs FF7Recomp with, so iOS lets it run. Build again after an FF7Recomp update that asks for it.")
         }
         .sheet(isPresented: $addingCertificate) { CertificateSheet(builder: builder) }
         .confirmationDialog("Remove the signing certificate?", isPresented: $confirmForget, titleVisibility: .visible) {
@@ -144,7 +144,7 @@ private struct CertificateSheet: View {
                         Text(e).font(.footnote).foregroundStyle(.orange)
                     }
                 } footer: {
-                    Text("The certificate SideStore installs FF7Recomp with, exported from SideStore as a .p12 file. Choose it in Files, or put it in FF7Recomp's folder (Files › On My \(Device.name) › FF7Recomp). FF7Recomp keeps it and its password in this \(Device.name)'s Keychain and uses it only to sign the game it builds.")
+                    Text("The certificate your app store (FlareStore, SideStore, …) installs FF7Recomp with, as a .p12 file, and its password. Choose it in Files, or put it in FF7Recomp's folder (Files › On My \(Device.name) › FF7Recomp). FF7Recomp keeps it and its password in this \(Device.name)'s Keychain and uses it only to sign the game it builds.")
                 }
             }
             .navigationTitle("Signing Certificate")

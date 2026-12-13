@@ -3,8 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @State private var confirmRemove = false
-    @Environment(\.openURL) private var openURL
-    @State private var repoCopied = false
     @AppStorage(TouchPadMode.key) private var touchPadMode = TouchPadMode.auto
     @AppStorage(LauncherAppearance.key) private var appearance = LauncherAppearance.system
     @State private var showButtons = false
@@ -274,34 +272,21 @@ struct SettingsView: View {
 
             Section("About") {
                 LabeledContent("Version", value: model.engineVersion)
-                #if FF7_ONDEVICE_BUILDER
-                HStack {
-                    Button("Get Updates in Your App Store") {
-                        // SideStore adds the repo itself; any other store: the link to paste
-                        openURL(BuilderUpdate.addSourceLink) { accepted in
-                            if !accepted {
-                                UIPasteboard.general.url = BuilderUpdate.sourceURL
-                                repoCopied = true
-                            }
-                        }
-                    }
-                    Spacer()
-                    InfoButton(title: "Get Updates in Your App Store", text: "Adds FF7Recomp's repo to your app store, so it shows each new FF7Recomp and installs it over this one. SideStore adds it by itself; for another store (FlareStore, …) the link is copied: add it there as a source or repo. FF7Recomp also shows an update on its home screen. Your game files, saves and mods stay; when an update changes the engine, FF7Recomp asks you to build the game again.")
-                }
-                #endif
                 Text("Sideload only. You need your own Steam copy of FINAL FANTASY VII. Not affiliated with Square Enix.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            #if FF7_ONDEVICE_BUILDER
+            Section {
+                RepoButtons()
+            } header: {
+                Text("Get Updates in Your App Store")
+            } footer: {
+                Text("Adds FF7Recomp's repo to your app store, so it shows each new FF7Recomp and installs it over this one. Your game files, saves and mods stay; when an update changes the engine, FF7Recomp asks you to build the game again.")
+            }
+            #endif
         }
         .navigationTitle("Settings")
-        #if FF7_ONDEVICE_BUILDER
-        .alert("Repo link copied", isPresented: $repoCopied) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Add it in your app store as a source or repo:\n\(BuilderUpdate.sourceURL.absoluteString)")
-        }
-        #endif
         .sheet(isPresented: $showButtons) { ButtonsShownView() }
         .fullScreenCover(isPresented: $editLayout) { PadLayoutEditor() }
         .confirmationDialog("Remove the game files?", isPresented: $confirmRemove, titleVisibility: .visible) {

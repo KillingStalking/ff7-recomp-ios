@@ -1,10 +1,11 @@
 # FF7Recomp user guide
 
 Everything FF7Recomp does on your iPhone or iPad: what each feature is, where to find it, how to use
-it and what to watch for. Written for version 0.12.1.
+it and what to watch for. Written for version 1.0.
 
-Haven't built or installed FF7Recomp yet? Start with [Get started](../README.md#get-started) and
-[Install on iPhone or iPad](../README.md#install-on-iphone-or-ipad), then come back here.
+Haven't installed FF7Recomp yet? Start with [Get started](../README.md#get-started), then come back
+here. From 1.0 you can install FF7Recomp from the release and [build the game on your
+device](#build-the-game-on-your-device), with no computer.
 
 ## How to search this guide
 
@@ -29,10 +30,18 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Language](#language)
     - [Quit the game](#quit-the-game)
     - [Pause, calls and other apps](#pause-calls-and-other-apps)
-4. **[Ways to hold your device](#ways-to-hold-your-device)**
+4. **[Build the game on your device](#build-the-game-on-your-device)**
+    - [What you need](#what-you-need)
+    - [1. Download your game from Steam](#1-download-your-game-from-steam)
+    - [2. Add your signing certificate](#2-add-your-signing-certificate)
+    - [3. Build](#3-build)
+    - [4. Close FF7Recomp and open it again](#4-close-ff7recomp-and-open-it-again)
+    - [If the build stops](#if-the-build-stops)
+    - [Build again after an update](#build-again-after-an-update)
+5. **[Ways to hold your device](#ways-to-hold-your-device)**
     - [What each device shows](#what-each-device-shows)
     - [Side by side](#side-by-side)
-5. **[Controls](#controls)**
+6. **[Controls](#controls)**
     - [The touch buttons](#the-touch-buttons)
     - [Button combinations](#button-combinations)
     - [Move and resize the buttons](#move-and-resize-the-buttons)
@@ -42,7 +51,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Always run](#always-run)
     - [Hold OK to repeat in battles](#hold-ok-to-repeat-in-battles)
     - [Rumble](#rumble)
-6. **[Status panel](#status-panel)**
+7. **[Status panel](#status-panel)**
     - [The header](#the-header)
     - [Auto tab](#auto-tab)
     - [Enemy Info tab](#enemy-info-tab)
@@ -55,11 +64,11 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Missable warnings](#missable-warnings)
     - [Date points](#date-points)
     - [When the panel is empty](#when-the-panel-is-empty)
-7. **[Single Screen Mode](#single-screen-mode)**
+8. **[Single Screen Mode](#single-screen-mode)**
     - [Battle tray](#battle-tray)
     - [Enemy HP](#enemy-hp)
     - [Side tray](#side-tray)
-8. **[Battles by touch](#battles-by-touch)**
+9. **[Battles by touch](#battles-by-touch)**
     - [Choose an action](#choose-an-action)
     - [Pick a target](#pick-a-target)
     - [Change whose turn it is](#change-whose-turn-it-is)
@@ -67,7 +76,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Weakness badges](#weakness-badges)
     - [Hand cursor](#hand-cursor)
     - [What still needs the buttons](#what-still-needs-the-buttons)
-9. **[Saving](#saving)**
+10. **[Saving](#saving)**
     - [Game saves and save states](#game-saves-and-save-states)
     - [Save states](#save-states)
         - [Ten slots](#ten-slots)
@@ -77,13 +86,13 @@ everyday words for things, such as "fast forward" and "cheats".
         - [Turn it on](#turn-it-on)
         - [When it syncs](#when-it-syncs)
         - [If both sides changed](#if-both-sides-changed)
-10. **[Game boosters](#game-boosters)**
+11. **[Game boosters](#game-boosters)**
     - [Two ways to use them](#two-ways-to-use-them)
     - [Speed](#speed)
     - [No random battles](#no-random-battles)
     - [Battle+](#battle)
     - [EXP, AP and Gil](#exp-ap-and-gil)
-11. **[Picture and screen effects](#picture-and-screen-effects)**
+12. **[Picture and screen effects](#picture-and-screen-effects)**
     - [Picture: widescreen or 4:3](#picture-widescreen-or-43)
     - [Stretch to fill](#stretch-to-fill)
     - [Frame rate](#frame-rate)
@@ -96,10 +105,10 @@ everyday words for things, such as "fast forward" and "cheats".
     - [RetroArch shaders](#retroarch-shaders)
     - [Light or dark app](#light-or-dark-app)
     - [Save battery and heat](#save-battery-and-heat)
-12. **[Sound](#sound)**
+13. **[Sound](#sound)**
     - [Music and sound effect volume](#music-and-sound-effect-volume)
     - [Silent mode](#silent-mode)
-13. **[Mods](#mods)**
+14. **[Mods](#mods)**
     - [Ready-made setups](#ready-made-setups)
     - [Get mods from the catalogs](#get-mods-from-the-catalogs)
     - [Mods that need a browser](#mods-that-need-a-browser)
@@ -109,31 +118,32 @@ everyday words for things, such as "fast forward" and "cheats".
     - [A mod's options](#a-mods-options)
     - [Profiles](#profiles)
     - [Storage, trim and delete](#storage-trim-and-delete)
-14. **[Achievements](#achievements)**
+15. **[Achievements](#achievements)**
     - [Steam achievements](#steam-achievements)
         - [Sign in with your Steam account](#sign-in-with-your-steam-account)
         - [Sign in with the Builder](#sign-in-with-the-builder)
         - [Sign in with another phone](#sign-in-with-another-phone)
         - [Once you're signed in](#once-youre-signed-in)
     - [RetroAchievements](#retroachievements)
-15. **[Guide reader](#guide-reader)**
+16. **[Guide reader](#guide-reader)**
     - [Add a guide](#add-a-guide)
     - [Read it](#read-it)
-16. **[Updates](#updates)**
-    - [Get the new version](#get-the-new-version)
+17. **[Updates](#updates)**
+    - [From your app store](#from-your-app-store)
+    - [With the Builder](#with-the-builder)
     - [When the Builder can't update itself](#when-the-builder-cant-update-itself)
-17. **[Your files](#your-files)**
+18. **[Your files](#your-files)**
     - [The FF7Recomp folder](#the-ff7recomp-folder)
     - [Back up or move to another device](#back-up-or-move-to-another-device)
     - [Free up space](#free-up-space)
-18. **[Help and problem reports](#help-and-problem-reports)**
+19. **[Help and problem reports](#help-and-problem-reports)**
     - [The app and installing](#the-app-and-installing)
     - [Picture and speed](#picture-and-speed)
     - [Controls and the panel](#controls-and-the-panel)
     - [Saves, mods and sound](#saves-mods-and-sound)
     - [Report a problem](#report-a-problem)
-19. **[Every setting](#every-setting)**
-20. **[A-Z index](#a-z-index)**
+20. **[Every setting](#every-setting)**
+21. **[A-Z index](#a-z-index)**
 <!-- /contents -->
 
 ## How each feature is written up
@@ -161,7 +171,11 @@ A few words used throughout:
 
 ### The Welcome screen
 
-The first time you open FF7Recomp it says **Your FINAL FANTASY VII is ready**. That means the game
+**FF7Recomp from the release** (`FF7Recomp-1.0.ipa`) opens on **Game setup** the first time: it has
+no game in it yet. Follow [Build the game on your device](#build-the-game-on-your-device), then tap
+**Continue** to reach the main page.
+
+**FF7Recomp you built with the Builder** says **Your FINAL FANTASY VII is ready** the first time. That means the game
 program and its data, which the Builder put in the app from your own Steam copy, were found and
 checked.
 
@@ -227,6 +241,90 @@ it.
 > [!TIP]
 > iOS can close any app that has been in the background for a while. Save before you put the device
 > away for longer.
+
+---
+
+## Build the game on your device
+
+FF7Recomp from the release has no game in it. It downloads your own copy from Steam and builds the
+game on your iPhone or iPad, the same way FF7Recomp Builder does on a computer, then signs it with
+your own certificate so iOS lets it run. You do this once; after an update that changes the game's
+engine, FF7Recomp asks you to do it again.
+
+**Where:** Game setup. FF7Recomp opens on it until the game is built; later it's **Game files** on
+the main page.
+
+### What you need
+
+| | |
+| --- | --- |
+| **Your Steam account** | With FINAL FANTASY VII in its library |
+| **Your signing certificate** | The `.p12` file your app store signs FF7Recomp with, and its password. With FlareStore it's the certificate you imported into FlareStore; with SideStore, export it from SideStore. It has to be the same certificate that installed FF7Recomp. |
+| **About 5 GB free** | 3.3 GB of game files, plus room to build |
+| **Wi-Fi and 10 minutes** | About 3 minutes to download, about 6 to build on a recent iPhone |
+
+### 1. Download your game from Steam
+
+1. In Game setup, tap **Download from Steam**.
+2. Sign in to Steam if FF7Recomp asks, the same way as for [Steam achievements](#steam-achievements):
+   your user name and password, then Steam Guard.
+3. Keep FF7Recomp open while it downloads. It takes only the files the game needs, and checks them
+   when they're here: **Game files confirmed**.
+
+### 2. Add your signing certificate
+
+1. In the **Game build** section, tap **Add Signing Certificate…**
+2. Tap **Choose the .p12 File…** and pick it in Files. Or first put it in FF7Recomp's own folder
+   (Files › On My iPhone › FF7Recomp): it then shows in the list, ready to tap.
+3. Type the certificate's password and tap **Add**.
+
+FF7Recomp checks that it's the certificate it was installed with, then keeps it and its password in
+your device's Keychain. It uses them only to sign the game it builds. **Remove** takes them away
+again; the game you built keeps working.
+
+### 3. Build
+
+1. Tap **Build the Game on This iPhone**.
+2. Keep FF7Recomp on screen until it says **Built**. The screen stays on by itself. The device gets
+   warm; plugging it in is a good idea.
+
+<p align="center"><img src="media/1.0/building.png" alt="Building on an iPhone Duo: Compiling the game, 36 of 69, with the files compiled so far and the memory free" width="360"></p>
+
+The bar shows each step: turning the game program into C (about a minute), compiling it (about 5
+minutes, with a count of files), then linking and signing (seconds).
+
+> [!WARNING]
+> iOS pauses FF7Recomp while it's in the background, and the build with it. Stay in FF7Recomp until
+> it says **Built**.
+
+### 4. Close FF7Recomp and open it again
+
+The game loads only when FF7Recomp starts, so the screen shows two steps:
+
+1. Tap **Close FF7Recomp**.
+2. Open FF7Recomp again from the Home Screen, then tap **Continue**.
+
+<p align="center"><img src="media/1.0/built.png" alt="Built: two steps before you can play, Close FF7Recomp and open it again, with a blue Close FF7Recomp button (iPhone Duo)" width="360"></p>
+
+The main page then has **Play**, **Mods** and **Settings**, as after any install.
+
+### If the build stops
+
+| What you see | What to do |
+| --- | --- |
+| **It closed, or you left it** | Open FF7Recomp and tap **Build** again. It goes on where it stopped: what was done is kept. |
+| **"The build seems stuck"** | No file has finished for 6 minutes. Close FF7Recomp, open it again and tap **Build**: it goes on where it stopped. |
+| **"The lift stopped"** | The first step can run once each time FF7Recomp starts. Close it, open it again and tap **Build**. |
+| **"This certificate isn't the one FF7Recomp was installed with"** | Add the certificate your app store installed FF7Recomp with. Or install FF7Recomp again with this one. |
+| **"The password doesn't open this certificate"** | Check the password: it's the one you set when the `.p12` was made or exported. |
+
+The build log is in **Share logs** (Settings › Help) if you report a problem.
+
+### Build again after an update
+
+Updating FF7Recomp keeps the game you built, your game files, saves and mods. When an update changes
+the game's engine, the game you built no longer fits it: Game setup shows **Build the game again**.
+Tap **Build** as before: about 6 minutes, and no new download.
 
 ---
 
@@ -1337,10 +1435,45 @@ Each guide remembers where you were.
 
 ## Updates
 
-The app on your device is built from your own copy of the game, so it can't update itself. You build
-it again with a newer Builder. Both tell you when there's something new.
+How you update depends on how you got FF7Recomp:
 
-### Get the new version
+| You installed | You update |
+| --- | --- |
+| **FF7Recomp from the release** (`FF7Recomp-1.0.ipa`, builds the game on your device) | Through your app store. See [From your app store](#from-your-app-store). |
+| **FF7Recomp you built with the Builder** | With a newer Builder. See [With the Builder](#with-the-builder). |
+
+Either way the main page shows **Update Available** or **Builder Update Available** with the version
+number when there's something new. It looks at most every six hours and needs no account.
+
+### From your app store
+
+**Once: add FF7Recomp's repo.** Then your app store shows each new FF7Recomp itself.
+
+In FF7Recomp: Settings › **Get Updates in Your App Store**.
+
+| Button | What it does |
+| --- | --- |
+| **Add to SideStore** | Opens SideStore, which adds the repo |
+| **Add to AltStore** | Opens AltStore, which adds the repo |
+| **Copy Repo Link for FlareStore** | Copies the link. In FlareStore, or any other app store, add it as a source or repo. |
+
+If SideStore or AltStore isn't on your device, its button copies the link instead. The link is
+`https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
+
+**Each update:**
+
+1. Install the new FF7Recomp from the repo, over the one you have. Or tap **Update Available** on
+   FF7Recomp's main page: with SideStore it installs straight away; with another store, **Download the
+   Update**, then **Open in Your App Store…** (or import the file from Files › On My iPhone ›
+   FF7Recomp › Updates).
+2. Open FF7Recomp. If the update changed the game's engine, Game setup shows **Build the game
+   again**: see [Build again after an update](#build-again-after-an-update). Otherwise just play.
+
+> [!WARNING]
+> Don't delete the old app first. Installing over it keeps your game files, the game you built,
+> saves, mods, guides and settings; deleting it deletes them all.
+
+### With the Builder
 
 1. **The app tells you.** The main page shows **Builder Update Available** with the version number.
    Tap it to read what's new. It looks at most every six hours and needs no account.
@@ -1516,11 +1649,11 @@ In the order of the Settings page. The middle column links to the details.
 | | Look under |
 | --- | --- |
 | **A** | Absorb: [Enemy Info tab](#enemy-info-tab)<br>Accounts: [Achievements](#achievements)<br>Airship: [Map tab](#map-tab)<br>Always run: [Always run](#always-run)<br>Android: [Steam Cloud saves](#steam-cloud-saves)<br>AP multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>ATB gauge: [What the colours mean](#what-the-colours-mean)<br>Auto-repeat: [Hold OK to repeat](#hold-ok-to-repeat-in-battles) |
-| **B** | Backup: [Back up or move](#back-up-or-move-to-another-device)<br>Battery: [Save battery and heat](#save-battery-and-heat)<br>Black bars: [Stretch to fill](#stretch-to-fill), [Screen glow](#screen-glow)<br>Bluetooth: [Game controllers](#game-controllers)<br>Boosters: [Game boosters](#game-boosters)<br>Brightness: [HDR highlights](#hdr-highlights)<br>Button layout: [Move and resize the buttons](#move-and-resize-the-buttons) |
-| **C** | Calls: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>Cheats: [Game boosters](#game-boosters)<br>Cloud: [Steam Cloud saves](#steam-cloud-saves)<br>Conflicts: [Warnings between mods](#warnings-between-mods)<br>Controller: [Game controllers](#game-controllers)<br>Countdown: [Extras tab](#extras-tab)<br>Crash: [Report a problem](#report-a-problem)<br>CRT: [Screen filter](#screen-filter), [RetroArch shaders](#retroarch-shaders) |
+| **B** | Backup: [Back up or move](#back-up-or-move-to-another-device)<br>Battery: [Save battery and heat](#save-battery-and-heat)<br>Black bars: [Stretch to fill](#stretch-to-fill), [Screen glow](#screen-glow)<br>Bluetooth: [Game controllers](#game-controllers)<br>Boosters: [Game boosters](#game-boosters)<br>Brightness: [HDR highlights](#hdr-highlights)<br>Build on the device: [Build the game on your device](#build-the-game-on-your-device)<br>Button layout: [Move and resize the buttons](#move-and-resize-the-buttons) |
+| **C** | Calls: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>Certificate: [Add your signing certificate](#2-add-your-signing-certificate)<br>Cheats: [Game boosters](#game-boosters)<br>Cloud: [Steam Cloud saves](#steam-cloud-saves)<br>Conflicts: [Warnings between mods](#warnings-between-mods)<br>Controller: [Game controllers](#game-controllers)<br>Countdown: [Extras tab](#extras-tab)<br>Crash: [Report a problem](#report-a-problem)<br>CRT: [Screen filter](#screen-filter), [RetroArch shaders](#retroarch-shaders) |
 | **D** | Dark mode: [Light or dark app](#light-or-dark-app)<br>Dating: [Date points](#date-points)<br>Drawer: [Side tray](#side-tray)<br>Drops: [Enemy Info tab](#enemy-info-tab) |
 | **E** | Elements: [Weakness badges](#weakness-badges)<br>Enemy health: [Enemy HP](#enemy-hp)<br>Encounters: [No random battles](#no-random-battles)<br>Escape: [Button combinations](#button-combinations)<br>EXP multiplier: [EXP, AP and Gil](#exp-ap-and-gil) |
-| **F** | Fast forward: [Speed](#speed)<br>Files app: [Your files](#your-files)<br>Fold: [What each device shows](#what-each-device-shows)<br>FPS: [Frame rate](#frame-rate)<br>French: [Language](#language)<br>Full screen: [Single Screen Mode](#single-screen-mode) |
+| **F** | Fast forward: [Speed](#speed)<br>Files app: [Your files](#your-files)<br>FlareStore: [From your app store](#from-your-app-store)<br>Fold: [What each device shows](#what-each-device-shows)<br>FPS: [Frame rate](#frame-rate)<br>French: [Language](#language)<br>Full screen: [Single Screen Mode](#single-screen-mode) |
 | **G** | GameFAQs: [Add a guide](#add-a-guide)<br>Gamepad: [Game controllers](#game-controllers)<br>German: [Language](#language)<br>Gil multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>God mode: [Battle+](#battle)<br>Graphics: [Picture and screen effects](#picture-and-screen-effects) |
 | **H** | Haptics: [Rumble](#rumble)<br>HDR: [HDR highlights](#hdr-highlights)<br>Heat: [Save battery and heat](#save-battery-and-heat)<br>Hide buttons: [Choose which buttons show](#choose-which-buttons-show)<br>HP bars: [Enemy HP](#enemy-hp) |
 | **I** | Immunities: [Enemy Info tab](#enemy-info-tab)<br>Import: [Add your own mods](#add-your-own-mods)<br>Inventory: [Items tab](#items-tab)<br>IRO files: [Add your own mods](#add-your-own-mods) |
@@ -1529,10 +1662,10 @@ In the order of the Settings page. The middle column links to the details.
 | **M** | Map: [Map tab](#map-tab)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
 | **N** | New version: [Updates](#updates)<br>No sound: [Silent mode](#silent-mode) |
 | **O** | Offline: [Achievements](#achievements), [Guide reader](#guide-reader)<br>Options: [A mod's options](#a-mods-options) |
-| **P** | Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |
+| **P** | P12 file: [Add your signing certificate](#2-add-your-signing-certificate)<br>Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |
 | **Q** | Quick save: [Save states](#save-states)<br>Quit: [Quit the game](#quit-the-game) |
-| **R** | Random battles: [No random battles](#no-random-battles)<br>Reflection: [Screen reflection](#screen-reflection)<br>Remaster: [Ready-made setups](#ready-made-setups)<br>Rotate: [What each device shows](#what-each-device-shows)<br>Row: [Choose an action](#choose-an-action)<br>Run: [Always run](#always-run) |
-| **S** | Scanlines: [Screen filter](#screen-filter)<br>Second screen: [Status panel](#status-panel)<br>Sense: [Enemy Info tab](#enemy-info-tab)<br>Shaders: [RetroArch shaders](#retroarch-shaders)<br>Shadows: [Advanced lighting](#advanced-lighting)<br>Slot reels: [What still needs the buttons](#what-still-needs-the-buttons)<br>Slots: [Ten slots](#ten-slots)<br>Slow motion: [The seven buttons](#the-seven-buttons)<br>Spanish: [Language](#language)<br>Steal: [Enemy Info tab](#enemy-info-tab)<br>Storage: [Storage, trim and delete](#storage-trim-and-delete), [Free up space](#free-up-space)<br>Sync: [Steam Cloud saves](#steam-cloud-saves) |
+| **R** | Random battles: [No random battles](#no-random-battles)<br>Rebuild: [Build again after an update](#build-again-after-an-update)<br>Reflection: [Screen reflection](#screen-reflection)<br>Remaster: [Ready-made setups](#ready-made-setups)<br>Repo: [From your app store](#from-your-app-store)<br>Rotate: [What each device shows](#what-each-device-shows)<br>Row: [Choose an action](#choose-an-action)<br>Run: [Always run](#always-run) |
+| **S** | Scanlines: [Screen filter](#screen-filter)<br>Second screen: [Status panel](#status-panel)<br>Sense: [Enemy Info tab](#enemy-info-tab)<br>Shaders: [RetroArch shaders](#retroarch-shaders)<br>Shadows: [Advanced lighting](#advanced-lighting)<br>SideStore: [From your app store](#from-your-app-store)<br>Slot reels: [What still needs the buttons](#what-still-needs-the-buttons)<br>Slots: [Ten slots](#ten-slots)<br>Slow motion: [The seven buttons](#the-seven-buttons)<br>Spanish: [Language](#language)<br>Steal: [Enemy Info tab](#enemy-info-tab)<br>Steam download: [Download your game from Steam](#1-download-your-game-from-steam)<br>Storage: [Storage, trim and delete](#storage-trim-and-delete), [Free up space](#free-up-space)<br>Sync: [Steam Cloud saves](#steam-cloud-saves) |
 | **T** | Targets: [Pick a target](#pick-a-target)<br>Textures: [Mods](#mods)<br>Timer: [Extras tab](#extras-tab)<br>Touch controls: [The touch buttons](#the-touch-buttons)<br>Trophies: [Achievements](#achievements) |
 | **U** | Update: [Updates](#updates) |
 | **V** | Vehicles: [Map tab](#map-tab)<br>Vibration: [Rumble](#rumble)<br>Voice acting: [Ready-made setups](#ready-made-setups)<br>Volume: [Music and sound effect volume](#music-and-sound-effect-volume) |

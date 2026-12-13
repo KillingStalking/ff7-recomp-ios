@@ -208,6 +208,37 @@ certutil -hashfile C:\ff7w\libff7_guest.dylib SHA256
 shasum -a 256 "$HOME/Library/Caches/FF7Recomp Builder/work/libff7_guest.dylib"   # the Mac Builder's
 ```
 
+## 7. Make the app that builds the game on the device
+
+From 1.0 each release also carries `FF7Recomp-X.ipa`, the `FF7RecompOnDevice` target: the launcher
+and engine with clang, lld and Python inside, and no game. It downloads the player's game from
+Steam, lifts it with the kit's lifter, compiles and links it on the device, and signs the library
+with the player's own certificate (`src/ios_builder`). The kit is the Builder's, so step 6 comes
+first.
+
+```bash
+bash tools/build_ios_toolchain.sh               # once: clang, lld, Capstone, Python for iOS -> build-ios-toolchain (about 40 minutes)
+bash tools/make_builder_kit.sh                  # as in step 6
+bash tools/package_ondevice_app.sh 1.0          # -> build-builder/release/FF7Recomp-1.0.ipa and FF7Recomp-source.json
+```
+
+- **The IPA** is unsigned; the player's app store signs it. The packager refuses if it holds
+  lifted code, game files or the game's functions.
+- **`FF7Recomp-source.json`** is FF7Recomp's repo for app stores (AltStore's source format). Players
+  add `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
+  once; GitHub sends that address to the newest release's copy, so each release needs one.
+- **The kit's `VERSION`** goes in the app. A game built on the device for another `VERSION` isn't
+  loaded, and Game setup asks the player to build again; a new `LIFT_VERSION` means a new lift too.
+
+At release, upload both files with the Builder zips:
+
+```bash
+gh release create v1.0 build-builder/release/FF7Recomp-Builder-Mac-1.0.zip \
+  build-builder/release/FF7Recomp-Builder-Windows-1.0.zip \
+  build-builder/release/FF7Recomp-1.0.ipa build-builder/release/FF7Recomp-source.json \
+  --notes-file docs/releases/v1.0.md
+```
+
 ## How it fits together
 
 - **Based guest memory.** The game's 32-bit memory lives in a 4 GB-aligned window at

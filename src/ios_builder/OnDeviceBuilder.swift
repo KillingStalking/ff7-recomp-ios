@@ -115,7 +115,7 @@ final class OnDeviceBuilder: ObservableObject {
                 certificateError = "The \(Device.name)'s Keychain didn't keep the certificate. Try again."
             }
         case 1:
-            certificateError = "This certificate isn't the one FF7Recomp was installed with. Use the certificate SideStore installed FF7Recomp with, or reinstall FF7Recomp with this one."
+            certificateError = "This certificate isn't the one FF7Recomp was installed with. Use the certificate your app store installed FF7Recomp with, or reinstall FF7Recomp with this one."
         default:
             certificateError = String(cString: err)
         }

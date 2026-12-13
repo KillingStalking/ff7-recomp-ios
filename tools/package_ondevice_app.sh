@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# The release's FF7Recomp app for SideStore: FF7RecompOnDevice (it builds the game on the device
-# from the player's own files; no game code in it), and FF7Recomp's SideStore source, which lists
-# it. Both go on the release next to the Builder zips:
+# The release's FF7Recomp app: FF7RecompOnDevice (it builds the game on the device from the
+# player's own files; no game code in it), and FF7Recomp's repo for app stores (AltStore's
+# source format, read by SideStore, FlareStore and others), which lists it. Both go on the release next to the Builder zips:
 #   build-builder/release/FF7Recomp-X.ipa
 #   build-builder/release/FF7Recomp-source.json
 # The app finds the source at releases/latest/download/FF7Recomp-source.json, and the IPA in the

@@ -11,7 +11,6 @@ struct AppUpdateSheet: View {
     @State private var progress: Double?
     @State private var saved: URL?
     @State private var failed: String?
-    @State private var copied = false
     @State private var task: URLSessionDownloadTask?
     @State private var observation: NSKeyValueObservation?
 
@@ -45,12 +44,7 @@ struct AppUpdateSheet: View {
                 }
 
                 Section {
-                    Button {
-                        UIPasteboard.general.url = BuilderUpdate.sourceURL
-                        copied = true
-                    } label: {
-                        Label(copied ? "Repo Link Copied" : "Copy the Repo Link", systemImage: copied ? "checkmark" : "doc.on.doc")
-                    }
+                    RepoButtons()
                     Text(BuilderUpdate.sourceURL.absoluteString)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
