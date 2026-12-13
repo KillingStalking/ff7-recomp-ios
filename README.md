@@ -72,7 +72,7 @@ The PC game is rebuilt for ARM64 and drawn by FFNx on Metal, in 16:9 widescreen 
 </td>
 <td width="50%" valign="top">
 
-<p align="center"><img src="docs/media/0.11/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: the battle tray rises on Aerith's turn, Magic and Fire are tapped, and both Kalm Fangs show Weak ×2"></p>
+<p align="center"><img src="docs/media/1.0/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: on Tifa's turn the battle tray lists her spells in the game's own columns, Blizzard and then Devil Ride B are tapped, and Tifa casts it"></p>
 
 **Battles by touch**<br>
 Full screen, a tray rises on each turn with the commands, spells and named targets to tap.
@@ -86,10 +86,11 @@ Enemy HP sits over the battle, and targets say when they're weak to your spell.
 <tr>
 <td width="33%" valign="top">
 
-<p align="center"><img src="docs/media/panel-auto-enemy-details.png" alt="An iPhone Duo upright in a battle: the game on top, and below it the status panel with the Moth Slashers' level, weakness and what to steal" width="220"></p>
+<p align="center"><img src="docs/media/1.0/companion-battle.gif" alt="Animation on an iPhone Duo upright: the game on top, and below it the status panel on Tifa's turn; Magic opens her spells, a target is tapped, then E.Skill and Matra Magic" width="220"></p>
 
 **Made for the iPhone Duo**<br>
-The game above the fold, a live status panel or your guide below. Closed, it fills the outer
+The game above the fold, a live status panel or your guide below: in battle, tap commands,
+spells and targets right on it. Closed, it fills the outer
 screen. iPads held upright get the panel too.
 
 </td>
