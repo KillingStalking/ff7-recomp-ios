@@ -111,8 +111,9 @@ struct BattleMenuView: View {
     /// The command buttons' height: the battle tray (BattleTray.swift) makes them smaller to
     /// fit below the fighters.
     var rowHeight: CGFloat = 38
-    /// The battle tray's layout: across a whole screen and short, so lists go in four columns and
-    /// every target in one row (the commands keep their usual layout, at the tray's row height).
+    /// The battle tray's layout: across a whole screen and short, so items go in four columns and
+    /// every target in one row (spells keep the game's places, and the commands
+    /// their usual layout, at the tray's row height).
     var wide = false
 
     /// Settings › Status panel: the hand beside the game's cursor (the gold outline stays).
@@ -440,20 +441,44 @@ struct BattleMenuView: View {
 
     // ---- lists -------------------------------------------------------------------------------
 
+    @ViewBuilder
     private func entries(_ list: BattleMenuState.List) -> some View {
-        let cols = wide ? 4 : max(1, min(list.cols, 3))
+        // Magic, Summon and E.Skill have fixed places in the game: the tray shows them as the game's
+        // own window does, its columns and its gaps, scrolled where it is. The game shows four rows;
+        // the tray shows as many of them as can still be tapped (three on most screens). Items and
+        // Limits have no such places, so they go in four columns, only the ones that can be picked.
+        if wide && (menu.st == 4 || menu.st == 6 || menu.st == 7) && list.shown > 0 {
+            GeometryReader { g in
+                let gap: CGFloat = 4, room = g.size.height - 8 + gap      // less the margins
+                let rows = max(1, min(list.shown, Int(room / (22 + gap))))
+                entryGrid(list, cols: max(1, min(list.cols, 4)), packed: false,
+                          rowH: min(52, room / CGFloat(rows) - gap), gap: gap, gameRows: rows)
+            }
+        } else {
+            entryGrid(list, cols: wide ? 4 : max(1, min(list.cols, 3)), packed: wide, rowH: 32)
+        }
+    }
+
+    /// `packed` leaves out the empty places; `gameRows` (the rows that fit) keeps the game's
+    /// first row on top, or the first that still shows the cursor.
+    private func entryGrid(_ list: BattleMenuState.List, cols: Int, packed: Bool, rowH: CGFloat, gap: CGFloat = 6,
+                           gameRows: Int? = nil) -> some View {
+        let asGame = gameRows != nil
         let grid = Array(repeating: GridItem(.flexible(), spacing: 6), count: cols)
         let cursor = list.cursor
-        // the game keeps a place for every spell, learned or not; the tray's four columns aren't the
-        // game's anyway and its rows are few, so there only what can be picked is listed
-        let shown = list.items.indices.filter { !wide || !list.items[$0].n.isEmpty }
+        let shown = list.items.indices.filter { !packed || !list.items[$0].n.isEmpty }
+        let goal = gameRows.map { (list.top + max(0, list.row - $0 + 1)) * max(1, list.cols) } ?? cursor
+        let anchor: UnitPoint = asGame ? .top : .center
         return ScrollViewReader { proxy in
             ScrollView {
-                LazyVGrid(columns: grid, spacing: 6) {
+                LazyVGrid(columns: grid, spacing: gap) {
                     ForEach(shown, id: \.self) { i in
                         let e = list.items[i]
                         if e.n.isEmpty {
-                            Color.clear.frame(height: 36).id(i)
+                            // the game's cursor goes over its empty places too
+                            Color.clear.frame(height: asGame ? rowH : 36)
+                                .battleCursor(asGame && i == cursor, radius: 7, hand: hand)
+                                .id(i)
                         } else {
                             Button {
                                 // a tap jumps straight to aiming (direct taps), so the game's cursor
@@ -475,7 +500,7 @@ struct BattleMenuView: View {
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(e.g == 1 ? Self.grey : .white)
                                 .padding(.horizontal, 8)
-                                .frame(maxWidth: .infinity, minHeight: 32)
+                                .frame(maxWidth: .infinity, minHeight: rowH)
                                 .ff7Window(highlight: i == cursor ? Self.cursorTint : nil)
                                 .battleCursor(i == cursor, radius: 7, hand: hand)
                             }
@@ -485,11 +510,12 @@ struct BattleMenuView: View {
                         }
                     }
                 }
-                .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.vertical, 4)   // room for the cursor
+                .padding(.leading, hand ? 14 : 4).padding(.trailing, 4)   // room for the cursor
             }
+            .contentMargins(.vertical, 4, for: .scrollContent)      // and above and below, wherever it is scrolled
             .clipped()      // it would go on drawing into the screen's bottom safe area, below the window
-            .onAppear { proxy.scrollTo(cursor, anchor: .center) }
-            .onChange(of: cursor) { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(cursor, anchor: .center) } }
+            .onAppear { proxy.scrollTo(goal, anchor: anchor) }
+            .onChange(of: cursor) { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(goal, anchor: anchor) } }
         }
     }
 
