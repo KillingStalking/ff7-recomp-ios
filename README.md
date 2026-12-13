@@ -450,6 +450,14 @@ signing tool you already trust; these are the usual ones.
 <details>
 <summary><b>FlareStore</b></summary>
 
+**What is FlareStore?** [FlareStore](https://flarestore.app/) is a set of iOS signing and sideloading
+tools: a certificate store, a Web Signer that signs IPAs in your browser, and the FlareStore app, which
+installs apps from repos. You don't need a Mac or Xcode, and it works on iPhone and iPad. You register
+your device's UDID once, get a signing certificate, and install signed apps straight to the device.
+
+New to FlareStore? Sign up with [this referral link](https://flarestore.vip/r/eepykith) to support
+FF7Recomp's developer.
+
 1. In FlareStore, add FF7Recomp's repo (in FF7Recomp: Settings › Get Updates in Your App Store ›
    **Copy Repo Link for FlareStore**):
    `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
