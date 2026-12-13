@@ -25,6 +25,12 @@
 </p>
 
 <p align="center">
+  <a href="https://eepykith.github.io/ff7-recomp-ios/add.html?store=sidestore"><img src="https://img.shields.io/badge/Add%20to-SideStore-8b5cf6?style=for-the-badge" alt="Add to SideStore"></a>
+  <a href="https://eepykith.github.io/ff7-recomp-ios/add.html?store=altstore"><img src="https://img.shields.io/badge/Add%20to-AltStore-018084?style=for-the-badge" alt="Add to AltStore"></a>
+  <a href="#flarestore"><img src="https://img.shields.io/badge/FlareStore-Copy%20the%20repo%20link-111111?style=for-the-badge" alt="FlareStore: copy the repo link"></a>
+</p>
+
+<p align="center">
   <b>Already have Builder 0.12 or later?</b> It <a href="#updating">updates itself</a>: no need to download it here again.
 </p>
 
