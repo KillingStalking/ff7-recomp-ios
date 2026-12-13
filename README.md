@@ -14,14 +14,12 @@
   <a href="https://github.com/eepykith/ff7-recomp-ios/releases/latest"><img src="https://img.shields.io/github/v/release/eepykith/ff7-recomp-ios?include_prereleases&label=release&color=2ea44f" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="GPL-3.0"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-17%2B%20·%20sideload-111111" alt="iOS and iPadOS 17 or later, sideload"></a>
-  <a href="#get-started"><img src="https://img.shields.io/badge/Mac%20Builder-Apple%20silicon%20·%20Intel%20·%20no%20Xcode-111111" alt="Mac Builder: Apple silicon and Intel, no Xcode"></a>
-  <a href="#get-started"><img src="https://img.shields.io/badge/Windows%20Builder-Windows%2010%20%2F%2011%20·%2064--bit-111111" alt="Windows Builder: Windows 10 and 11, 64-bit"></a>
   <a href="https://playported.com/ports/2882-final-fantasy-vii/"><img src="https://playported.com/badge.svg" alt="Listed on PlayPorted"></a>
 </p>
 
 <p align="center">
   <a href="#on-your-iphone-or-ipad"><img src="https://img.shields.io/badge/New%20in%201.0-Build%20it%20on%20your%20iPhone%20or%20iPad-2ea44f?style=for-the-badge" alt="New in 1.0: build it on your iPhone or iPad"></a>
-  <a href="https://github.com/eepykith/ff7-recomp-ios/releases/latest"><img src="https://img.shields.io/badge/Download-FF7Recomp%20Builder%20for%20Mac%20or%20Windows-2ea44f?style=for-the-badge" alt="Download FF7Recomp Builder for Mac or Windows"></a>
+  <a href="https://github.com/eepykith/ff7-recomp-ios/releases/latest"><img src="https://img.shields.io/github/v/release/eepykith/ff7-recomp-ios?style=for-the-badge&label=Download%20latest%20release&color=2ea44f" alt="Download the latest release"></a>
 </p>
 
 <p align="center">
