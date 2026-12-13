@@ -4,8 +4,9 @@ import Security
 import UIKit
 #endif
 
-/// The player's Steam sign-in: a QR code approved in the Steam mobile app (no password is typed
-/// here), as SteamKit2's QrAuthSession does. Steam answers with a refresh token, kept in the
+/// The player's Steam sign-in: a QR code approved in the Steam mobile app, as SteamKit2's
+/// QrAuthSession does, or the account's user name and password with Steam Guard
+/// (beginCredentials). Steam answers with a refresh token, kept in the
 /// Keychain; logons after that use it. Shared by the Builder (the Steam download) and the iOS app
 /// (Steam achievements), each with its own sign-in.
 struct SteamAccount: Codable, Equatable {
@@ -76,6 +77,101 @@ enum SteamLogin {
             return .approved(SteamAccount(accountName: name, refreshToken: token))
         }
         return .waiting(newChallengeURL: newURL)
+    }
+
+    // MARK: user name and password
+
+    /// A sign-in begun with the account's user name and password (as the Steam client and
+    /// SteamKit2's CredentialsAuthSession do): the password goes to Steam only, encrypted with
+    /// Steam's own RSA key, and is never kept. Then Steam Guard, as the account has it set up.
+    struct CredentialsSession {
+        var poll: QRSession            // the same polling as the QR sign-in (no challenge URL)
+        let steamID: UInt64
+        /// Steam Guard: what Steam accepts (EAuthSessionGuardType): 1 nothing more, 2 a code
+        /// from email, 3 a code from the Steam app, 4 approving in the Steam app, 5 a link in email.
+        let guardTypes: [Int32]
+        /// The email domain Steam sent the code to (guard type 2's message), if any.
+        let emailHint: String?
+    }
+
+    static func beginCredentials(_ c: SteamConnection, account: String, password: String) async throws -> CredentialsSession {
+        var k = ProtoWriter()
+        k.string(1, account)
+        let key = try await c.service("Authentication.GetPasswordRSAPublicKey#1", k, authed: false)
+        guard let mod = key.string(1), let exp = key.string(2), let stamp = key.uint(3) else {
+            throw SteamConnection.Failure.timeout("Steam's sign-in key")
+        }
+        let encrypted = try rsaEncrypt(Data(password.utf8), modulusHex: mod, exponentHex: exp)
+        var details = ProtoWriter()
+        details.string(1, deviceName)
+        details.uint(2, platformSteamClient)
+        details.int32(3, osType)
+        var req = ProtoWriter()
+        req.string(1, deviceName)
+        req.string(2, account)
+        req.string(3, encrypted.base64EncodedString())
+        req.uint(4, stamp)
+        req.bool(5, true)                    // remember_login
+        req.uint(6, platformSteamClient)
+        req.uint(7, UInt64(1))               // k_ESessionPersistence_Persistent
+        req.string(8, "Client")
+        req.message(9, details)
+        let r = try await c.service("Authentication.BeginAuthSessionViaCredentials#1", req, authed: false)
+        guard let id = r.uint(1), let request = r.data(2) else {
+            throw SteamConnection.Failure.timeout("the sign-in")
+        }
+        let allowed = r.messages(4)
+        return CredentialsSession(
+            poll: QRSession(clientID: id, requestID: request, interval: Double(r.float(3) ?? 5), challengeURL: ""),
+            steamID: r.uint(5) ?? 0,
+            guardTypes: allowed.compactMap { $0.int32(1) },
+            emailHint: allowed.first(where: { $0.int32(1) == 2 })?.string(2))
+    }
+
+    /// A Steam Guard code typed by the player: 2 from email, 3 from the Steam app.
+    static func submitGuardCode(_ c: SteamConnection, _ s: CredentialsSession, code: String, type: Int32) async throws {
+        var req = ProtoWriter()
+        req.uint(1, s.poll.clientID)
+        req.fixed64(2, s.steamID)
+        req.string(3, code)
+        req.int32(4, type)
+        _ = try await c.service("Authentication.UpdateAuthSessionWithSteamGuardCode#1", req, authed: false)
+    }
+
+    /// RSA PKCS#1 v1.5 with Steam's key (hex modulus and exponent).
+    private static func rsaEncrypt(_ data: Data, modulusHex: String, exponentHex: String) throws -> Data {
+        func bytes(_ hex: String) -> [UInt8] {
+            var out: [UInt8] = [], chars = Array(hex.utf8)
+            if chars.count % 2 == 1 { chars.insert(UInt8(ascii: "0"), at: 0) }
+            var i = 0
+            while i + 1 < chars.count {
+                out.append(UInt8(String(decoding: chars[i...i + 1], as: UTF8.self), radix: 16) ?? 0)
+                i += 2
+            }
+            return out
+        }
+        func der(_ tag: UInt8, _ body: [UInt8]) -> [UInt8] {
+            var len: [UInt8]
+            if body.count < 0x80 { len = [UInt8(body.count)] } else {
+                var n = body.count, b: [UInt8] = []
+                while n > 0 { b.insert(UInt8(n & 0xFF), at: 0); n >>= 8 }
+                len = [0x80 | UInt8(b.count)] + b
+            }
+            return [tag] + len + body
+        }
+        func integer(_ b: [UInt8]) -> [UInt8] {
+            var v = Array(b.drop(while: { $0 == 0 }))
+            if v.isEmpty || v[0] & 0x80 != 0 { v.insert(0, at: 0) }
+            return der(0x02, v)
+        }
+        let pkcs1 = der(0x30, integer(bytes(modulusHex)) + integer(bytes(exponentHex)))
+        let attrs: [CFString: Any] = [kSecAttrKeyType: kSecAttrKeyTypeRSA, kSecAttrKeyClass: kSecAttrKeyClassPublic]
+        var err: Unmanaged<CFError>?
+        guard let key = SecKeyCreateWithData(Data(pkcs1) as CFData, attrs as CFDictionary, &err),
+              let out = SecKeyCreateEncryptedData(key, .rsaEncryptionPKCS1, data as CFData, &err) else {
+            throw SteamConnection.Failure.timeout("encrypting the password with Steam's key")
+        }
+        return out as Data
     }
 
     enum LogOnError: Error, CustomStringConvertible {

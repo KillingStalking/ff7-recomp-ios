@@ -14,6 +14,8 @@ settings:
     CLANG_ENABLE_MODULES: YES
     CLANG_ENABLE_OBJC_ARC: YES
     ENABLE_BITCODE: NO
+    # Download from Steam: the Builder's zstd decoder (mac/builder/Vendor)
+    GCC_PREPROCESSOR_DEFINITIONS: ["$(inherited)", "ZSTD_DISABLE_ASM=1", "ZSTD_MULTITHREAD=0"]
 targets:
   FF7Recomp:
     type: application
@@ -28,9 +30,11 @@ targets:
         createIntermediateGroups: true
       - path: ../src/ios
         createIntermediateGroups: true
-      # Steam achievements: the Builder's Steam connection and sign-in (not its game download)
+      # Steam: the Builder's connection, sign-in and game download (achievements, cloud saves,
+      # Download from Steam)
       - path: ../mac/builder/Sources/Steam
-        excludes: ["SteamGameDownload.swift"]
+      - path: ../mac/builder/Vendor        # its chunk decoders: zstd, and LZMA from the core's copy
+        excludes: ["zstd/LICENSE", "lzma/LzmaDec.c"]
       - path: ../src/ios_mods          # unpacking mod downloads (zip; 7z below)
         createIntermediateGroups: true
         excludes: ["ff7_ios_modinfo.cpp"]   # needs the core's mod layer (full app only)
@@ -83,6 +87,7 @@ targets:
           - "$(SRCROOT)/../src/ios"
           - "$(SRCROOT)/../src/ios_mods"
           - "$(SRCROOT)/../external/ff7-recomp-core/external/deps/lzma"
+          - "$(SRCROOT)/../mac/builder/Vendor/zstd"
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
     info:
@@ -136,9 +141,11 @@ targets:
         createIntermediateGroups: true
       - path: ../src/ios
         createIntermediateGroups: true
-      # Steam achievements: the Builder's Steam connection and sign-in (not its game download)
+      # Steam: the Builder's connection, sign-in and game download (achievements, cloud saves,
+      # Download from Steam)
       - path: ../mac/builder/Sources/Steam
-        excludes: ["SteamGameDownload.swift"]
+      - path: ../mac/builder/Vendor        # its chunk decoders: zstd, and LZMA from the core's copy
+        excludes: ["zstd/LICENSE", "lzma/LzmaDec.c"]
       - path: ../src/ios_mods          # unpacking mod downloads (zip; 7z below)
         createIntermediateGroups: true
       # .7z mod downloads: the core's un7z.c and the LZMA SDK's 7z reader (external/,
@@ -194,6 +201,7 @@ targets:
           - "$(SRCROOT)/../src/ios"
           - "$(SRCROOT)/../src/ios_mods"
           - "$(SRCROOT)/../external/ff7-recomp-core/external/deps/lzma"
+          - "$(SRCROOT)/../mac/builder/Vendor/zstd"
           - "$(SRCROOT)/../external/ff7-recomp-core/src/mods"
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO

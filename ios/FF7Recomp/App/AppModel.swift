@@ -47,6 +47,7 @@ final class AppModel: ObservableObject {
     /// Play is waiting for the saves to sync with Steam Cloud.
     @Published private(set) var syncingSaves = false
     private var cancelFlag = CancelFlag()
+    private var downloadTask: Task<Void, Never>?
 
     var engineVersion: String { EngineBridge.version() }
     /// The game is compiled into this app (the Mac build).
@@ -132,7 +133,67 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func cancelJob() { cancelFlag.set() }
+    func cancelJob() {
+        cancelFlag.set()
+        downloadTask?.cancel()
+    }
+
+    /// Download from Steam (SteamGameFiles.swift): the game files the signed-in Steam account owns,
+    /// with the screen kept on. Stop, or leaving the app, ends it; downloading again goes on
+    /// where it was.
+    func downloadFromSteam() {
+        guard job == nil else { return }
+        message = nil
+        job = Job(title: "Downloading from Steam", detail: "Connecting to Steam…", fraction: nil)
+        UIApplication.shared.isIdleTimerDisabled = true
+        let staging = paths.root.appendingPathComponent("steam-download", isDirectory: true)
+        let files = files, steam = steam
+        EventLog.write("[steam] game download: start")
+        downloadTask = Task { [weak self] in
+            var failure: String?
+            do {
+                try GameFiles.checkRoomForSteamDownload(staging: staging)
+                let c = try await steam.session()
+                defer { c.close() }
+                try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+                var backup = URLResourceValues()
+                backup.isExcludedFromBackup = true
+                var folder = staging
+                try? folder.setResourceValues(backup)
+                let d = SteamGameDownload(connection: c, destination: staging)
+                d.include = GameFiles.steamWants
+                var last = Date.distantPast
+                try await d.run { p in
+                    let now = Date()
+                    guard now.timeIntervalSince(last) > 0.25 || p.phase == "Done" else { return }
+                    last = now
+                    Task { @MainActor [weak self] in
+                        guard self?.job != nil else { return }
+                        if p.total > 0 {
+                            self?.job?.detail = String(format: "%.2f of %.2f GB", Double(p.done) / 1e9, Double(p.total) / 1e9)
+                            self?.job?.fraction = Double(p.done) / Double(p.total)
+                        } else {
+                            self?.job?.detail = p.phase
+                        }
+                    }
+                }
+                self?.job = Job(title: "Putting the game files in place", detail: "", fraction: nil)
+                try await Task.detached(priority: .userInitiated) { try files.adoptSteamDownload(from: staging) }.value
+                EventLog.write("[steam] game download: done")
+            } catch is CancellationError {
+                failure = "Stopped. Download again to go on where it was."
+            } catch {
+                failure = Task.isCancelled ? "Stopped. Download again to go on where it was." : SteamAchievements.describe(error)
+                EventLog.write("[steam] game download: \(SteamAchievements.describe(error))")
+            }
+            UIApplication.shared.isIdleTimerDisabled = false
+            guard let self else { return }
+            self.downloadTask = nil
+            self.job = nil
+            self.message = failure
+            self.refresh()
+        }
+    }
 
     func removeFiles() {
         do { try files.remove() } catch { message = error.localizedDescription }

@@ -111,6 +111,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Storage, trim and delete](#storage-trim-and-delete)
 14. **[Achievements](#achievements)**
     - [Steam achievements](#steam-achievements)
+        - [Sign in with your Steam account](#sign-in-with-your-steam-account)
         - [Sign in with the Builder](#sign-in-with-the-builder)
         - [Sign in with another phone](#sign-in-with-another-phone)
         - [Once you're signed in](#once-youre-signed-in)
@@ -1231,14 +1232,23 @@ wait on your device and are sent later; **Waiting to be sent** shows how many.
 
 ### Steam achievements
 
-You never type your Steam password into FF7Recomp. Use one of these two ways.
+On your device: Settings › Achievements › **Sign In to Steam…** Then use one of these three ways.
+
+#### Sign in with your Steam account
+
+1. Type your Steam user name and password, then tap **Sign In**.
+2. Do what Steam Guard asks, as when you sign in on a new PC: approve the sign-in in the Steam app
+   (it can be on this device), or type the code from the Steam app or from Steam's email.
+
+Your password goes only to Steam, encrypted with Steam's own key. FF7Recomp doesn't keep it: like the
+Steam app, it keeps only Steam's sign-in, in your device's Keychain.
 
 #### Sign in with the Builder
 
 1. On your computer, open FF7Recomp Builder and choose **Steam Cloud Sync and Achievements Login…** If
    the Builder isn't signed in to Steam yet, it helps you do that first.
 2. It shows a code that works for 10 minutes. **New Code** makes a fresh one.
-3. On your device: Settings › Achievements › **Scan the Code from the Builder…**
+3. On your device, in **Sign In to Steam…**: **Scan the Code from the Builder…**
 4. Allow the camera and point it at the code.
 
 > [!WARNING]
@@ -1246,7 +1256,7 @@ You never type your Steam password into FF7Recomp. Use one of these two ways.
 
 #### Sign in with another phone
 
-1. On your device: Settings › Achievements › **Sign In with Another Phone…** A QR code appears.
+1. On your device, in **Sign In to Steam…**: **Sign In with Another Phone…** A QR code appears.
 2. On the other phone, open the Steam app › **Steam Guard** › **Scan a QR code**.
 3. Scan the code and approve FF7Recomp.
 

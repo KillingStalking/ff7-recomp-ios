@@ -61,6 +61,9 @@ final class SteamGameDownload: @unchecked Sendable {
 
     let connection: SteamConnection
     let destination: URL
+    /// Which depot files to fetch: the Builder's (`wanted`) unless set; the iOS app also leaves
+    /// out the languages the game does not use.
+    var include: (String) -> Bool = SteamGameDownload.wanted
     private let urls: URLSession
     private var keys: [UInt32: Data] = [:]
     private var servers: [Server] = []
@@ -109,7 +112,7 @@ final class SteamGameDownload: @unchecked Sendable {
             guard let key = keys[depot] else { continue }
             let code = try await manifestRequestCode(depot: depot, manifest: manifest)
             let files = try await manifestFiles(depot: depot, manifest: manifest, code: code, key: key)
-            wants += files.filter { Self.wanted($0.path) }
+            wants += files.filter { include($0.path) }
         }
         guard wants.contains(where: { $0.path.lowercased() == "ff7/resources/ff7_1.02/ff7_en" }) else { throw Failure.noExe }
         wants.sort { $0.path < $1.path }

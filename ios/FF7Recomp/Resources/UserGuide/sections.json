@@ -890,7 +890,15 @@
   "level": 3,
   "chapter": "Achievements",
   "words": [],
-  "text": "You never type your Steam password into FF7Recomp. Use one of these two ways."
+  "text": "On your device: Settings › Achievements › Sign In to Steam… Then use one of these three ways."
+ },
+ {
+  "id": "sign-in-with-your-steam-account",
+  "title": "Sign in with your Steam account",
+  "level": 4,
+  "chapter": "Achievements",
+  "words": [],
+  "text": "Type your Steam user name and password, then tap Sign In. Do what Steam Guard asks, as when you sign in on a new PC: approve the sign-in in the Steam app (it can be on this device), or type the code from the Steam app or from Steam's email. Your password goes only to Steam, encrypted with Steam's own key. FF7Recomp doesn't keep it: like the Steam app, it keeps only Steam's sign-in, in your device's Keychain."
  },
  {
   "id": "sign-in-with-the-builder",
@@ -898,7 +906,7 @@
   "level": 4,
   "chapter": "Achievements",
   "words": [],
-  "text": "On your computer, open FF7Recomp Builder and choose Steam Cloud Sync and Achievements Login… If the Builder isn't signed in to Steam yet, it helps you do that first. It shows a code that works for 10 minutes. New Code makes a fresh one. On your device: Settings › Achievements › Scan the Code from the Builder…. Allow the camera and point it at the code. The code carries your Steam sign-in. Don't photograph it or show it to anyone."
+  "text": "On your computer, open FF7Recomp Builder and choose Steam Cloud Sync and Achievements Login… If the Builder isn't signed in to Steam yet, it helps you do that first. It shows a code that works for 10 minutes. New Code makes a fresh one. On your device, in Sign In to Steam…: Scan the Code from the Builder…. Allow the camera and point it at the code. The code carries your Steam sign-in. Don't photograph it or show it to anyone."
  },
  {
   "id": "sign-in-with-another-phone",
@@ -906,7 +914,7 @@
   "level": 4,
   "chapter": "Achievements",
   "words": [],
-  "text": "On your device: Settings › Achievements › Sign In with Another Phone… A QR code appears. On the other phone, open the Steam app › Steam Guard › Scan a QR code. Scan the code and approve FF7Recomp."
+  "text": "On your device, in Sign In to Steam…: Sign In with Another Phone… A QR code appears. On the other phone, open the Steam app › Steam Guard › Scan a QR code. Scan the code and approve FF7Recomp."
  },
  {
   "id": "once-youre-signed-in",

@@ -5,6 +5,7 @@ import SwiftUI
 struct GameSetupView: View {
     @ObservedObject var model: AppModel
     @State private var pickFolder = false
+    @State private var steamSignIn = false
 
     var body: some View {
         NavigationStack {
@@ -15,7 +16,12 @@ struct GameSetupView: View {
                         EmptyView()
                     } else if let job = model.job {
                         JobRow(job: job) { model.cancelJob() }
-                    } else {
+                    } else if !model.hasFiles {
+                        Button {
+                            if model.steam.signedIn { model.downloadFromSteam() } else { steamSignIn = true }
+                        } label: {
+                            Label("Download from Steam", systemImage: "arrow.down.circle")
+                        }
                         Button {
                             pickFolder = true
                         } label: {
@@ -26,8 +32,12 @@ struct GameSetupView: View {
                     Text("Game files")
                 } footer: {
                     if !model.filesBuiltIn {
-                    Text("FF7Recomp needs the game files from your own Steam copy. Copy the FINAL FANTASY VII install folder to this \(Device.name) (Files app: On My \(Device.name), a USB drive or iCloud Drive) and pick it here: the folder as Steam installs it today (\"FINAL FANTASY VII Steam Edition\", the one with ff7 inside). No patch or older version is needed; patched game files are not supported.")
+                    Text("FF7Recomp needs the game files from your own Steam copy. Download from Steam fetches them with your Steam account (about 3.3 GB; Wi-Fi recommended, and keep FF7Recomp open: if it stops, download again to go on where it was). Or copy the FINAL FANTASY VII install folder to this \(Device.name) (Files app: On My \(Device.name), a USB drive or iCloud Drive) and pick it here: the folder as Steam installs it today (\"FINAL FANTASY VII Steam Edition\", the one with ff7 inside). No patch or older version is needed; patched game files are not supported.")
                     }
+                }
+
+                if !model.filesBuiltIn {
+                    SteamSetupSection(steam: model.steam)
                 }
 
                 if !model.hasGameCode {
@@ -88,6 +98,9 @@ struct GameSetupView: View {
                           allowsMultipleSelection: false) { result in
                 model.importFolder(result)
             }
+            .sheet(isPresented: $steamSignIn) {
+                SteamSignInSheet(steam: model.steam) { model.downloadFromSteam() }
+            }
             .alert("Game files", isPresented: Binding(get: { model.message != nil },
                                                       set: { if !$0 { model.message = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -120,6 +133,34 @@ struct GameSetupView: View {
         } else {
             StatusRow(symbol: "desktopcomputer", tint: .secondary, title: "Not built yet",
                       detail: model.hasFiles ? "Ready for the Mac build." : "The Mac build needs the game files first.")
+        }
+    }
+}
+
+/// The Steam account Download from Steam uses: who is signed in, Sign Out, or Sign In.
+private struct SteamSetupSection: View {
+    @ObservedObject var steam: SteamAchievements
+    @State private var signingIn = false
+    @State private var confirmSignOut = false
+
+    var body: some View {
+        Section {
+            if let name = steam.accountName {
+                LabeledContent("Signed in as", value: name)
+                Button("Sign Out of Steam", role: .destructive) { confirmSignOut = true }
+            } else {
+                Button("Sign In to Steam…") { signingIn = true }
+            }
+        } header: {
+            Text("Steam")
+        } footer: {
+            Text("Download from Steam and Steam achievements use this account.")
+        }
+        .sheet(isPresented: $signingIn) { SteamSignInSheet(steam: steam) }
+        .confirmationDialog("Sign out of Steam?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+            Button("Sign out", role: .destructive) { steam.signOut() }
+        } message: {
+            Text("Downloading from Steam and Steam achievements need you to sign in again.")
         }
     }
 }

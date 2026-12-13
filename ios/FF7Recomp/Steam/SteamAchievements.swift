@@ -24,6 +24,16 @@ final class SteamAchievements: ObservableObject {
         case idle
         case qr(String)            // the sign-in challenge (s.team/q/…): a QR code, or open it in Steam
         case working(String)
+        case steamGuard(SteamGuard)   // the password was right: Steam Guard's step
+    }
+
+    /// What Steam Guard asks for after the user name and password.
+    struct SteamGuard: Equatable {
+        var approveInApp = false       // a sign-in request in the Steam app (this device's too)
+        var appCode = false            // the code the Steam app shows (Steam Guard)
+        var emailCode = false          // a code Steam emailed
+        var emailLink = false          // a link Steam emailed
+        var emailHint: String?
     }
 
     @Published private(set) var phase: Phase = .idle
@@ -43,6 +53,9 @@ final class SteamAchievements: ObservableObject {
     private let store = KeychainAccountStore(service: "FF7Recomp Steam sign-in")
     private static let appKey = "ff7.steam.appid"
     private var signInTask: Task<Void, Never>?
+    /// The sign-in waiting for Steam Guard, and its connection (submitGuardCode).
+    private var guardSession: SteamLogin.CredentialsSession?
+    private var guardConnection: SteamConnection?
     private var syncing = false
 
     init(paths: AppPaths = .standard) {
@@ -113,6 +126,87 @@ final class SteamAchievements: ObservableObject {
             }
             phase = .idle
             refreshCounts()
+        }
+    }
+
+    /// Signs in with the Steam account's user name and password, then Steam Guard: approving
+    /// in the Steam app (on this device too) or typing a code. The password goes to Steam only,
+    /// encrypted with Steam's key, and is not kept; the Keychain keeps Steam's sign-in token.
+    func signIn(user: String, password: String) {
+        guard signInTask == nil else { return }
+        error = nil
+        phase = .working("Signing in to Steam…")
+        signInTask = Task {
+            defer {
+                signInTask = nil
+                guardSession = nil
+                guardConnection = nil
+            }
+            do {
+                var c = try await SteamConnection.connect()
+                defer { c.close() }
+                let s = try await SteamLogin.beginCredentials(c, account: user, password: password)
+                EventLog.write("[steam] sign-in: password accepted, Steam Guard \(s.guardTypes)")
+                guardSession = s
+                guardConnection = c
+                if !s.guardTypes.contains(1) {
+                    phase = .steamGuard(SteamGuard(approveInApp: s.guardTypes.contains(4),
+                                                   appCode: s.guardTypes.contains(3),
+                                                   emailCode: s.guardTypes.contains(2),
+                                                   emailLink: s.guardTypes.contains(5),
+                                                   emailHint: s.emailHint))
+                }
+                var poll = s.poll
+                var account: SteamAccount?
+                var drops = 0
+                while account == nil {
+                    try await Task.sleep(nanoseconds: UInt64(max(1, poll.interval) * 1e9))
+                    do {
+                        if case .approved(let a) = try await SteamLogin.poll(c, &poll) { account = a }
+                        drops = 0
+                    } catch let e as SteamConnection.Failure {
+                        // as with the QR code: iOS drops the connection while the player is in
+                        // the Steam app or their email; the sign-in lives on at Steam
+                        if case .result = e { throw e }
+                        drops += 1
+                        guard drops <= 5 else { throw e }
+                        c.close()
+                        c = try await SteamConnection.connect()
+                        guardConnection = c
+                    }
+                }
+                guard let account else { return }
+                EventLog.write("[steam] sign-in approved")
+                try await finishSignIn(c, account)
+            } catch is CancellationError {
+            } catch SteamConnection.Failure.result(_, let r) where r == 5 || r == 18 {
+                self.error = "Steam didn't accept that user name and password."
+            } catch {
+                self.error = Self.describe(error)
+                EventLog.write("[steam] sign-in: \(Self.describe(error))")
+            }
+            phase = .idle
+            refreshCounts()
+        }
+    }
+
+    /// A Steam Guard code: from email when that is what Steam asked for, else from the Steam app.
+    func submitGuardCode(_ code: String) {
+        guard let c = guardConnection, let s = guardSession, case .steamGuard(let g) = phase else { return }
+        let text = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard !text.isEmpty else { return }
+        error = nil
+        let type: Int32 = g.appCode ? 3 : 2
+        phase = .working("Checking the code…")
+        Task {
+            do {
+                try await SteamLogin.submitGuardCode(c, s, code: text, type: type)
+                if case .working = phase { phase = .working("Signing in to Steam…") }
+            } catch {
+                self.error = "Steam didn't accept that code. Check it and try again."
+                EventLog.write("[steam] Steam Guard code: \(Self.describe(error))")
+                if signInTask != nil, case .working = phase { phase = .steamGuard(g) }
+            }
         }
     }
 
