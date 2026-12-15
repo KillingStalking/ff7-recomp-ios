@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var editLayout = false
     @State private var reporting = false
     @AppStorage("ff7.fpsStats") private var fpsStats = false
+    @AppStorage(ResumeState.key) private var resumeState = true
     @AppStorage("screenReflection") private var screenReflection = true
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
     @AppStorage("screenGlow") private var screenGlow = false
@@ -242,8 +243,11 @@ struct SettingsView: View {
 
             Section {
                 NavigationLink("Game boosters") { GameBoostersView() }
+                Toggle(isOn: $resumeState) {
+                    info("Pick up where you left off", "When FF7Recomp leaves the screen (Home, the app switcher, locking the \(Device.name)), the game makes a save state. If iOS closes the app while it's away, Play offers to continue from there. Quitting from the game's ✕ deletes it.")
+                }
             } footer: {
-                Text("Speed, random battles, Battle+, EXP, AP and Gil after battle, and Save anywhere.")
+                Text("Boosters: speed, random battles, Battle+, EXP, AP and Gil after battle, and Save anywhere.")
             }
 
             Section {

@@ -78,7 +78,7 @@
    "Calls",
    "Pause"
   ],
-  "text": "There's no pause button to look for: the game pauses by itself, with its sound, whenever you leave it. You go home, switch apps, open Control Center or lock the device: Pauses, and goes on where it was when you come back. A call comes in, or Siri or an alarm takes the sound: Pauses until it's over. Another app plays sound over the game, such as a floating video: Pauses, and goes on once that sound stops. You open the guide reader full screen: Pauses until you close it. iOS can close any app that has been in the background for a while. Save before you put the device away for longer."
+  "text": "There's no pause button to look for: the game pauses by itself, with its sound, whenever you leave it. You go home, switch apps, open Control Center or lock the device: Pauses, and goes on where it was when you come back. A call comes in, or Siri or an alarm takes the sound: Pauses until it's over. Another app plays sound over the game, such as a floating video: Pauses, and goes on once that sound stops. You open the guide reader full screen: Pauses until you close it. iOS can close any app that has been in the background for a while. FF7Recomp keeps your place when it leaves the screen, and Play offers to pick up where you left off."
  },
  {
   "id": "build-the-game-on-your-device",
@@ -580,12 +580,20 @@
   "text": "Select + Right goes to the next slot and Select + Left to the previous one. Small text at the bottom left of the game shows the slot's number, the place, the play time and when it was saved, or that it's empty. From then on, Save and Load use that slot, also after you restart the app. Saving replaces what was in the slot."
  },
  {
+  "id": "pick-up-where-you-left-off",
+  "title": "Pick up where you left off",
+  "level": 4,
+  "chapter": "Saving",
+  "words": [],
+  "text": "iOS can close FF7Recomp while it's in the background, for example when another app needs the memory. Without this, everything since your last save point would be lost. Where: Settings › Pick up where you left off (on unless you turn it off). When it saves: each time FF7Recomp leaves the screen: going Home, opening the app switcher, locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten, and shows no message. It doesn't save on the title screen or while a movie is playing. Next time you tap Play: if that save is there, you're asked Continue where you left off?, with the place, the play time and when it was saved. Continue: The game starts and goes straight back to where you were. Start Normally: The game starts as usual, and that save is deleted. Quitting with ✕ › Quit deletes it too, because you chose to stop. If the app closes unexpectedly, the save from the last time it left the screen is still offered."
+ },
+ {
   "id": "when-a-state-cant-be-saved-or-loaded",
   "title": "When a state can't be saved or loaded",
   "level": 4,
   "chapter": "Saving",
   "words": [],
-  "text": "A movie is playing, or the game is between scenes: Wait a moment and save again. The title screen is up: Start or continue any game first, then load the state. Saved with other graphics settings: Set Picture and Frame rate back to what they were when you saved, then load it. From an older version, or made by another version: It can't be loaded any more. Use a game save. Empty slot: Go to the right slot with Select + Left or Right."
+  "text": "A movie is playing, or the game is between scenes: Wait a moment and save again. The title screen is up: Start or continue any game first, then load the state. Saved with other graphics settings: Set Picture and Frame rate back to what they were when you saved, then load it. From an older version, or made by another version of FF7Recomp: It can't be loaded in this version. Use a game save, then save the state again. States made from version 1.1 on usually keep working after updates. Empty slot: Go to the right slot with Select + Left or Right."
  },
  {
   "id": "save-anywhere",

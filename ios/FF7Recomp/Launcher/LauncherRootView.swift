@@ -169,6 +169,14 @@ struct LauncherHomeView: View {
             .sheet(item: $whatsNew, onDismiss: WhatsNew.markSeen) { item in
                 WhatsNewView(version: item.version, points: item.points)
             }
+            .alert("Continue where you left off?", isPresented: Binding(get: { model.resumeOffer != nil },
+                                                                         set: { if !$0 { model.resumeOffer = nil } }),
+                   presenting: model.resumeOffer) { _ in
+                Button("Continue") { model.answerResume(true) }
+                Button("Start Normally", role: .destructive) { model.answerResume(false) }
+            } message: { info in
+                Text("\(info.location.isEmpty ? "Your game" : info.location) · \(info.playTime) played · \(info.savedAt.formatted(.relative(presentation: .named))). FF7Recomp kept your place when it last left the screen. Start Normally deletes it.")
+            }
             .alert("FF7Recomp closed unexpectedly", isPresented: $crashOffer) {
                 Button("Share logs") { crashZip = try? LogBundle.makeZip() }
                 Button("Report a Problem") { crashReport = true }

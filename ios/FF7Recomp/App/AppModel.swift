@@ -26,6 +26,10 @@ final class AppModel: ObservableObject {
     @Published var message: String?
     /// The play view is up (LauncherHomeView pushes GameHostView while this is true).
     @Published var playing = false
+    /// Play found a state from when the game last left the screen (ResumeState): the launcher
+    /// asks whether to pick up there, then answerResume(_:) goes on with Play.
+    @Published var resumeOffer: ResumeState.Info?
+    private var resumeChoice: Bool?
     /// The game's frame rate: FFNx's ff7_fps_limiter, written into FFNx.toml at Play.
     @Published var frameRate: FrameRate = (UserDefaults.standard.object(forKey: FrameRate.key) as? Int).flatMap(FrameRate.init(rawValue:)) ?? .standard {
         didSet { UserDefaults.standard.set(frameRate.rawValue, forKey: FrameRate.key) }
@@ -290,6 +294,11 @@ final class AppModel: ObservableObject {
         guard canPlay else { route = .setup; return }
         if Self.previewLauncher { continueToLauncher(); return }
         guard !syncingSaves else { return }
+        if resumeChoice == nil {
+            if ResumeState.enabled, let info = ResumeState.info(paths) { resumeOffer = info; return }
+            ResumeState.discard(paths)   // none, or one this app can't use (from before an update)
+            resumeChoice = false
+        }
         if cloud.active || ra.signedIn {
             syncingSaves = true
             Task {
@@ -306,8 +315,19 @@ final class AppModel: ObservableObject {
         startGame()
     }
 
+    /// The launcher's answer to "Continue where you left off?": Continue picks up there, Start
+    /// Normally deletes the state. Either way Play goes on.
+    func answerResume(_ resume: Bool) {
+        resumeOffer = nil
+        resumeChoice = resume
+        if !resume { ResumeState.discard(paths) }
+        play()
+    }
+
     private func startGame() {
         CloudSync.gameStarted.set()   // a sync still running from here on leaves the saves alone
+        ResumeState.prepareLaunch(paths, resume: resumeChoice == true)
+        resumeChoice = nil
         UserFolders.prepare(paths: paths)
         files.installRuntime()
         files.setFrameRate(frameRate)

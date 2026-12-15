@@ -24,6 +24,10 @@ struct GameHostView: View {
     @State private var reporting = false
     /// Quit is sending the saves to Steam Cloud first.
     @State private var quitting = false
+    /// The game runs on, still on screen (the scene is inactive), until the resume state is
+    /// taken at its next frame (ResumeState); at most half a second.
+    @State private var resumeHold = false
+    @State private var lastResumeSave = Date.distantPast
     /// true while the iPhone Duo's hinge is open or half open, false while shut; nil without a hinge.
     @State private var hingeOpen: Bool?
     @AppStorage("screenReflection") private var screenReflection = true
@@ -472,9 +476,12 @@ struct GameHostView: View {
         }
         // Leaving the app, the app switcher, Control Center, a call: the game stops at its next
         // frame with its sound, and goes on where it was when FF7Recomp is back in front.
-        .onChange(of: scenePhase) {
+        .onChange(of: scenePhase) { oldPhase, _ in
             EventLog.write("scene \(scenePhase)")
             if scenePhase == .active { reclaimAudio() }
+            // leaving the screen: the resume state first, while the game may still draw
+            if oldPhase == .active && scenePhase == .inactive { saveResumeState() }
+            if scenePhase == .background { finishResumeState() }
             // the game is paused (it stops at its next frame): send its saves to Steam Cloud
             // while iOS gives the app a little time
             if scenePhase == .background, Self.savesSync {
@@ -536,7 +543,8 @@ struct GameHostView: View {
 
     private func updatePause() {
         // the full-screen guide pauses the game; the guide in the panel does not (the game is in view)
-        let pause = scenePhase != .active || audioInterrupted || guideFull || reporting
+        let away = scenePhase == .background || (scenePhase == .inactive && !resumeHold)
+        let pause = away || audioInterrupted || guideFull || reporting
         let was = ff7_platform_paused() != 0
         ff7_platform_set_paused(pause ? 1 : 0)
         if pause != was {
@@ -569,7 +577,46 @@ struct GameHostView: View {
     /// quit, after a crash report in the engine log). The game is paused first (it stops at a
     /// frame boundary, sound off), the logs are flushed, and the process ends without cleanup.
     /// Quit: the game pauses, its saves go to Steam Cloud (when on; at most 15 s), then it ends.
+    /// Pick up where you left off (ResumeState): a save state as the app leaves the screen. Not
+    /// while the game is already stopped (a call, the guide, a report: it could not reach its
+    /// next frame), nor twice within 15 s (Control Center pulled down and up again).
+    private func saveResumeState() {
+        guard ResumeState.enabled, booted, !quitting, !resumeHold, ff7_platform_paused() == 0,
+              ["field", "world", "battle", "menu"].contains(CompanionSnapshot.read().mode),   // a game going, not the title
+              Date().timeIntervalSince(lastResumeSave) > 15 else { return }
+        lastResumeSave = Date()
+        ff7_ios_resume_save()
+        guard ff7_ios_savestate_status() == 2 else { return }
+        resumeHold = true
+        Task {
+            var waited = 0
+            while waited < 50 && ff7_ios_savestate_status() == 2 && scenePhase == .inactive {
+                try? await Task.sleep(for: .milliseconds(10))
+                waited += 1
+            }
+            resumeHold = false
+            EventLog.write("resume state \(ff7_ios_savestate_status() == 2 ? "not taken yet" : "taken")")
+            updatePause()
+        }
+    }
+
+    /// In the background the game is stopped; the state taken is still being written: iOS
+    /// gives the app a little time for it.
+    private func finishResumeState() {
+        guard ff7_ios_savestate_status() == 1 else { return }
+        let id = UIApplication.shared.beginBackgroundTask(withName: "Resume state")
+        Task.detached {
+            var waited = 0
+            while waited < 200 && ff7_ios_savestate_status() == 1 {
+                try? await Task.sleep(for: .milliseconds(50))
+                waited += 1
+            }
+            await UIApplication.shared.endBackgroundTask(id)
+        }
+    }
+
     private func quit() {
+        ResumeState.discard(.standard)   // the player chose to stop: no "Continue where you left off?"
         guard Self.savesSync else { Self.quitGame(); return }
         quitting = true
         ff7_platform_set_paused(1)

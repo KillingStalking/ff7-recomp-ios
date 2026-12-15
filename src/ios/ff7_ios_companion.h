@@ -32,6 +32,15 @@ void ff7_ios_set_sharpen(int level);
  * length, minus the length needed when out is too small, or 0 when there is none. */
 int ff7_ios_areamap_geometry(char *out, int cap);
 
+/* Pick up where you left off: a save state in the slot "resume" (savestates/resume.ff7s, no
+ * on-screen notes), taken at the game's next frame. Status: 2 waiting for that frame, 1 being
+ * written, 0 done (or none asked for; an older engine without the status never saves). */
+void ff7_ios_resume_save(void);
+int ff7_ios_savestate_status(void);
+/* The engine's build as a state records it ("" without one): a state from another build can
+ * stop the game when it loads, so the app offers only its own. */
+const char *ff7_ios_savestate_build(void);
+
 #ifdef __cplusplus
 }
 #endif

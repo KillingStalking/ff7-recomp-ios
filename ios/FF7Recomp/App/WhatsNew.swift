@@ -28,6 +28,8 @@ enum WhatsNew {
                   detail: "The world map follows the party up close. Tap it for the whole world."),
             Point(symbol: "camera.filters", tint: .purple, title: "Sharpen",
                   detail: "Settings › Display › Sharpen makes small details crisper, without halos."),
+            Point(symbol: "arrow.uturn.backward.circle.fill", tint: .green, title: "Pick up where you left off",
+                  detail: "If iOS closes FF7Recomp while it's in the background, Play offers to continue right where you were."),
         ],
     ]
 

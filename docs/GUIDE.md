@@ -81,6 +81,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Game saves and save states](#game-saves-and-save-states)
     - [Save states](#save-states)
         - [Ten slots](#ten-slots)
+        - [Pick up where you left off](#pick-up-where-you-left-off)
         - [When a state can't be saved or loaded](#when-a-state-cant-be-saved-or-loaded)
     - [Save anywhere](#save-anywhere)
     - [Steam Cloud saves](#steam-cloud-saves)
@@ -245,8 +246,8 @@ it.
 | You open the guide reader full screen | Pauses until you close it |
 
 > [!TIP]
-> iOS can close any app that has been in the background for a while. Save before you put the device
-> away for longer.
+> iOS can close any app that has been in the background for a while. FF7Recomp keeps your place
+> when it leaves the screen, and Play offers to [pick up where you left off](#pick-up-where-you-left-off).
 
 ---
 
@@ -904,6 +905,26 @@ bottom left of the game shows the slot's number, the place, the play time and wh
 that it's empty. From then on, Save and Load use that slot, also after you restart the app. Saving
 replaces what was in the slot.
 
+#### Pick up where you left off
+
+iOS can close FF7Recomp while it's in the background, for example when another app needs the memory.
+Without this, everything since your last save point would be lost.
+
+- **Where:** Settings › **Pick up where you left off** (on unless you turn it off)
+- **When it saves:** each time FF7Recomp leaves the screen: going Home, opening the app switcher,
+  locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten,
+  and shows no message. It doesn't save on the title screen or while a movie is playing.
+- **Next time you tap Play:** if that save is there, you're asked **Continue where you left off?**,
+  with the place, the play time and when it was saved.
+
+| Button | What happens |
+| --- | --- |
+| **Continue** | The game starts and goes straight back to where you were |
+| **Start Normally** | The game starts as usual, and that save is deleted |
+
+Quitting with **✕ › Quit** deletes it too, because you chose to stop. If the app closes
+unexpectedly, the save from the last time it left the screen is still offered.
+
 #### When a state can't be saved or loaded
 
 | Message or situation | What to do |
@@ -911,7 +932,7 @@ replaces what was in the slot.
 | **A movie is playing**, or **the game is between scenes** | Wait a moment and save again |
 | **The title screen is up** | Start or continue any game first, then load the state |
 | **Saved with other graphics settings** | Set Picture and Frame rate back to what they were when you saved, then load it |
-| **From an older version**, or **made by another version** | It can't be loaded any more. Use a game save. |
+| **From an older version**, or **made by another version of FF7Recomp** | It can't be loaded in this version. Use a game save, then save the state again. States made from version 1.1 on usually keep working after updates. |
 | **Empty slot** | Go to the right slot with Select + Left or Right |
 
 ### Save anywhere
