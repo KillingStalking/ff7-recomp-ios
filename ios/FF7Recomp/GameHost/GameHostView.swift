@@ -49,7 +49,7 @@ struct GameHostView: View {
     @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
     /// In battle: the battle tray is up.
     @State private var trayUp = false
-    /// Its handle put it away for this turn; back once nobody is choosing.
+    /// Its handle put it away for this turn; back on the next one.
     @State private var trayHidden = false
     /// Settings › Single Screen Mode › Side tray, and which edge it opens from.
     @AppStorage(GameOptions.Key.sideTray) private var sideTrayOn = true
@@ -280,15 +280,16 @@ struct GameHostView: View {
                     }
                 }
                 .task(id: trayAllowed) {
-                    // the battle tray: up while someone's ATB is full and their menu is open,
-                    // down once the action is chosen (after a moment with nobody choosing, so it
-                    // stays put when one turn hands over to the next). The panel's state twenty
-                    // times a second in battle, four times outside it (to see one start).
+                    // the battle tray: up the whole battle, so it doesn't keep rising and dropping
+                    // between turns (the party's outlines show whose turn it is, whose ATB fills
+                    // and who has a command waiting). It makes way for the pad only while someone
+                    // is in a window it doesn't draw (slot reels, ...), and drops when the battle
+                    // ends. The panel's state twenty times a second in battle, four times outside
+                    // it (to see one start).
                     guard trayAllowed else {
                         trayUp = false
                         return
                     }
-                    var idleSince: Date?
                     var padSince: Date?
                     var lastWho = -1
                     while !Task.isCancelled {
@@ -296,35 +297,33 @@ struct GameHostView: View {
                         let battle = s.mode == "battle"
                         if !(battle && s.bm.needsPad) { padSince = nil }
                         if battle && s.bm.needsPad {
-                            // slot reels: the tray would lie over them and hide the pad that stops
-                            // them, so it makes way until the next window it can draw
-                            idleSince = nil
+                            // slot reels and the like: the tray would lie over them and hide the
+                            // pad that stops them, so it makes way until that window closes
                             let since = padSince ?? Date()
                             padSince = since
                             if trayUp && Date().timeIntervalSince(since) > 0.1 {
                                 withAnimation(.easeIn(duration: 0.2)) { trayUp = false }
                             }
-                        } else if battle && s.bm.choosing {
-                            idleSince = nil
-                            if s.bm.who != lastWho { lastWho = s.bm.who; trayHidden = false }   // put away for one turn only
+                        } else if battle {
+                            // put away with its handle: for this turn only, back on the next one
+                            if s.bm.choosing {
+                                if s.bm.who != lastWho { lastWho = s.bm.who; trayHidden = false }
+                            } else {
+                                lastWho = -1
+                            }
                             if s != companion { companion = s }
                             if !trayUp { withAnimation(.spring(duration: 0.3)) { trayUp = true } }
                         } else if trayUp {
-                            let since = idleSince ?? Date()
-                            idleSince = since
-                            if !battle || Date().timeIntervalSince(since) > 0.35 {
-                                withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
-                                trayHidden = false
-                                idleSince = nil
-                                lastWho = -1
-                            } else if s != companion { companion = s }
+                            withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
+                            trayHidden = false
+                            lastWho = -1
                         }
                         try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
                     }
                 }
                 .task(id: hudAlways) {
-                    // Enemy HP with Always show: the battle's state between turns too, when the
-                    // battle tray (which reads it only while someone is choosing) is down. Twenty
+                    // Enemy HP with Always show: the battle's state when the battle tray isn't
+                    // reading it (switched off, a controller, put away for the slot reels). Twenty
                     // times a second in battle, four outside it (to see one start).
                     while hudAlways && !Task.isCancelled {
                         let next = CompanionSnapshot.read()

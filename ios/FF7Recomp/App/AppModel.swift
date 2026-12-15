@@ -19,6 +19,8 @@ final class AppModel: ObservableObject {
     }
 
     @Published var route: Route
+    /// The setup screen's Continue after a first build on this device: the welcome screen next.
+    @Published private(set) var welcomeAfterBuild = false
     @Published private(set) var filesState: GameFiles.State = .missing
     @Published private(set) var job: Job?
     @Published var message: String?
@@ -118,7 +120,7 @@ final class AppModel: ObservableObject {
         #endif
     }
 
-    private static let confirmedKey = "ff7.gameFilesConfirmed"
+    nonisolated private static let confirmedKey = "ff7.gameFilesConfirmed"
 
     func refresh() {
         if filesBuiltIn { files.useBundledGame() }
@@ -241,14 +243,39 @@ final class AppModel: ObservableObject {
 
     func continueToLauncher() {
         guard canPlay else { return }
-        UserDefaults.standard.set(true, forKey: Self.confirmedKey)
+        confirmFiles()
         route = .home
     }
 
-    /// The first launch of a Builder IPA: the welcome screen instead of the game files' status.
-    var showsWelcome: Bool {
-        filesBuiltIn && canPlay && !UserDefaults.standard.bool(forKey: Self.confirmedKey)
+    /// The setup screen's Continue (or Done): the welcome screen the first time the game was built
+    /// on this device, else the main menu. Someone who had FF7Recomp before (it was installed
+    /// over theirs) goes straight on; What's New greets them there.
+    func finishSetup() {
+        #if FF7_ONDEVICE_BUILDER
+        if canPlay && !UserDefaults.standard.bool(forKey: Self.confirmedKey) {
+            welcomeAfterBuild = true
+            return
+        }
+        #endif
+        continueToLauncher()
     }
+
+    /// The first launch of a Builder IPA, or the first Continue after building on this device:
+    /// the welcome screen instead of the game files' status.
+    var showsWelcome: Bool {
+        (filesBuiltIn || welcomeAfterBuild) && canPlay && !UserDefaults.standard.bool(forKey: Self.confirmedKey)
+    }
+
+    /// The game files are confirmed: from now on the app opens on the main menu. The first time
+    /// (a new install), this version's What's New counts as seen; the welcome said it all.
+    private func confirmFiles() {
+        if !UserDefaults.standard.bool(forKey: Self.confirmedKey) { WhatsNew.markSeen() }
+        UserDefaults.standard.set(true, forKey: Self.confirmedKey)
+        welcomeAfterBuild = false
+    }
+
+    /// Has the setup been confirmed (this install, or one it was installed over).
+    nonisolated static var filesConfirmed: Bool { UserDefaults.standard.bool(forKey: confirmedKey) }
 
     func showSetup() {
         refresh()
@@ -290,7 +317,7 @@ final class AppModel: ObservableObject {
         files.setAspect(aspect)
         files.setSteamAchievements(steam.active)
         AspectMode.playing = aspect
-        UserDefaults.standard.set(true, forKey: Self.confirmedKey)
+        confirmFiles()
         route = .home
         playing = true
     }

@@ -548,7 +548,9 @@ struct BattleMenuView: View {
             .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.vertical, 4)   // room for the cursor
           }
           // a target covering a whole side (or everyone): the hand is already there
-          cell("OK", on: false, small: true) { BattleTap.confirm() }
+          // green, like the tray's OK
+          Self.okButton
+            .frame(height: 38)
             .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.bottom, 2)
         }
     }

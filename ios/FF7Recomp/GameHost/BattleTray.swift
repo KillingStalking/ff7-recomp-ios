@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The battle tray: in landscape with Side by side off (no status panel on screen), a low panel
-/// rises by itself over the game's own bottom windows, up to just below the fighters, when
-/// someone's ATB is full (their menu opens), and drops again once their action is chosen.
+/// rises by itself over the game's own bottom windows, up to just below the fighters, when a
+/// battle starts and stays up until it ends (it makes way for windows it doesn't draw, such as
+/// slot reels). Between turns the right side shows the enemies' details.
 /// On the left the party (name, HP, ATB; a gold one is ready, a tap gives them the menu), then
 /// Back and Switch, then the battle commands (BattleMenuView: commands, lists, targets, through
 /// the core's battle steering). While a target is chosen Switch is Party / Enemies, changing

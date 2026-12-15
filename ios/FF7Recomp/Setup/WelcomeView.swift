@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The first launch of an IPA the Builder made: the game is already in it, so instead of the
-/// game files' status this says what is ready and where things are, with Play.
+/// The first launch of an IPA the Builder made, or the first Continue after building the game on
+/// this device: instead of the game files' status this says what is ready and where things are,
+/// with Play.
 struct WelcomeView: View {
     @ObservedObject var model: AppModel
 
@@ -30,7 +31,7 @@ struct WelcomeView: View {
                         point("puzzlepiece.extension.fill", .purple, "Mods are unlocked",
                               "Mods › Get Mods downloads 7th Heaven mods; your own .iro files go in the Files app › FF7Recomp › Mods.")
                         point("trophy.fill", Color(red: 0.85, green: 0.65, blue: 0.15), "Steam achievements, if you like",
-                              "Settings › Achievements signs in to Steam with a code from FF7Recomp Builder; your achievements then unlock on Steam.")
+                              "Settings › Achievements › Sign In to Steam…; your achievements then unlock on Steam.")
                         point("folder.fill", .orange, "Your saves are yours",
                               "Saves, save states and mods are in the Files app › On My \(Device.name) › FF7Recomp, ready to back up.")
 
@@ -69,17 +70,6 @@ struct WelcomeView: View {
     @State private var titleOpacity = 1.0
 
     private func point(_ symbol: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.title2)
-                .foregroundStyle(tint)
-                .frame(width: 30)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline)
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
+        FeatureRow(symbol: symbol, tint: tint, title: title, detail: detail)
     }
 }

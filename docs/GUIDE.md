@@ -173,14 +173,18 @@ A few words used throughout:
 
 **FF7Recomp from the release** (`FF7Recomp-1.0.ipa`) opens on **Game setup** the first time: it has
 no game in it yet. Follow [Build the game on your device](#build-the-game-on-your-device), then tap
-**Continue** to reach the main page.
+**Continue**: it says **Your FINAL FANTASY VII is ready**.
 
-**FF7Recomp you built with the Builder** says **Your FINAL FANTASY VII is ready** the first time. That means the game
-program and its data, which the Builder put in the app from your own Steam copy, were found and
-checked.
+**FF7Recomp you built with the Builder** says **Your FINAL FANTASY VII is ready** the first time.
+
+Either way, that means the game program and its data, built from your own Steam copy, were found
+and checked.
 
 - **Play** starts the game straight away.
 - **Go to the Home Screen** opens the main page, to look at mods and settings first.
+
+If you installed FF7Recomp over one you had, you've seen all this before: the main page opens
+instead, with **What's New**.
 
 ### The main page
 
@@ -667,15 +671,15 @@ game in place of the status panel: the battle tray, Enemy HP and the side tray.
 
 ### Battle tray
 
-A low panel that rises from the bottom on each of your turns, with everything you need to fight by
-tapping.
+A low panel along the bottom that stays up for the whole battle, with everything you need to fight
+by tapping.
 
 - **Where:** Settings › Single Screen Mode › **Battle tray**
 - **Starts as:** On
 
 | In the tray | What it does |
 | --- | --- |
-| **The party**, on the left | Name, HP, MP, Limit and ATB of each member. Tap one with a full gold outline to give them the turn. |
+| **The party**, on the left | Name, HP, MP, Limit and ATB of each member. The outline shows where each one is: a pulsing **green** glow for whose turn it is, **gold** filling up as the ATB charges, **red** once a command is chosen and waiting. Tap one with a full gold outline to give them the turn. |
 | **Back** | Goes back one step |
 | **Switch** | Passes the turn to the next party member who's ready |
 | **Party** / **Enemies**, in Switch's place while you pick a target | Changes which side is listed |
@@ -683,10 +687,12 @@ tapping.
 
 How it behaves:
 
-- It comes up when someone's ATB is full and drops once the action is chosen.
+- It comes up when the battle starts and stays up until it ends, so it doesn't rise and drop between
+  turns. While nobody is choosing, the right side shows what you know about the enemies.
 - It covers the game's own battle windows, never the fighters.
 - The touch pad steps aside while it's up. 📖 and ✕ stay.
-- It makes way by itself for [slot reels](#what-still-needs-the-buttons), which you stop with OK.
+- It makes way by itself for [slot reels](#what-still-needs-the-buttons) and any other window it can't
+  show, and the touch pad comes back. It returns once that window closes.
 - **To put it away for this turn,** tap or swipe down the small bar at its top. It's back on the next
   turn.
 - It doesn't come up while a controller is connected.
@@ -833,7 +839,7 @@ A few windows aren't drawn as touch buttons, such as the slot reels of Tifa's an
 | How you play | What happens |
 | --- | --- |
 | **With the status panel** | The panel says **Choose this one with the pad**. The reels are in the game's picture. |
-| **With the battle tray** | The tray goes down, so you can see the reels, and the touch pad comes back. The tray returns for the next choice. |
+| **With the battle tray** | The tray goes down, so you can see the reels, and the touch pad comes back. The tray returns once the reels are done. |
 
 Press **OK** to stop each reel, then **OK** once more to go on.
 
@@ -1468,6 +1474,8 @@ If SideStore or AltStore isn't on your device, its button copies the link instea
    FF7Recomp › Updates).
 2. Open FF7Recomp. If the update changed the game's engine, Game setup shows **Build the game
    again**: see [Build again after an update](#build-again-after-an-update). Otherwise just play.
+3. The first time after an update, the main page shows **What's New** in that version. **Continue**
+   closes it, and it doesn't show again until the next update.
 
 > [!WARNING]
 > Don't delete the old app first. Installing over it keeps your game files, the game you built,

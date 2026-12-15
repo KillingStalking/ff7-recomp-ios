@@ -9,7 +9,7 @@ struct GameSetupView: View {
 
     private var continueButton: some View {
         Button {
-            model.continueToLauncher()   // the main menu: Play, Mods, Settings
+            model.finishSetup()   // the welcome after a first build here, else the main menu
         } label: {
             Label("Continue", systemImage: "arrow.right")
                 .font(.headline)
@@ -104,7 +104,7 @@ struct GameSetupView: View {
             .toolbar {
                 if model.canPlay, !model.isWorking {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Done") { model.continueToLauncher() }
+                        Button("Done") { model.finishSetup() }
                     }
                 }
             }

@@ -1,0 +1,121 @@
+import SwiftUI
+
+/// What's New: after an update (FF7Recomp installed over an older one), the main menu shows once
+/// what this version brings. A new install gets the welcome screen instead and never this.
+///
+/// Each release adds its own entry to `notes`, keyed by CFBundleShortVersionString; a version
+/// with no entry shows nothing.
+enum WhatsNew {
+    struct Point: Identifiable {
+        let symbol: String
+        let tint: Color
+        let title: String
+        let detail: String
+        var id: String { title }
+    }
+
+    static let notes: [String: [Point]] = [
+        "1.1": [
+            Point(symbol: "exclamationmark.bubble.fill", tint: .red, title: "Report a problem in two taps",
+                  detail: "Settings › Help › Report a Problem, or ✕ during the game. Sign in to GitHub once; after that, what you write and the logs are sent straight away."),
+            Point(symbol: "rectangle.bottomhalf.inset.filled", tint: .accentColor, title: "The battle tray stays up",
+                  detail: "It no longer rises and drops between turns. The outlines show whose turn it is (green), whose ATB is filling (gold) and who has a command waiting (red)."),
+            Point(symbol: "checkmark.circle.fill", tint: .green, title: "A green OK on the status panel",
+                  detail: "Picking a target on the status panel has the same large green OK as the battle tray."),
+        ],
+    ]
+
+    /// The last version whose What's New was shown (or skipped, on a new install).
+    static let seenKey = "ff7.whatsNewSeen"
+
+    static var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
+
+    /// This version's points, when they haven't been shown yet and the app was set up before
+    /// (an update). -FF7WhatsNew (debug builds) shows the newest entry every time.
+    static var pending: (version: String, points: [Point])? {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-FF7WhatsNew"),
+           let newest = notes.keys.max(by: { $0.compare($1, options: .numeric) == .orderedAscending }),
+           let points = notes[newest] {
+            return (newest, points)
+        }
+        #endif
+        guard AppModel.filesConfirmed,
+              UserDefaults.standard.string(forKey: seenKey) != version,
+              let points = notes[version] else { return nil }
+        return (version, points)
+    }
+
+    static func markSeen() {
+        UserDefaults.standard.set(version, forKey: seenKey)
+    }
+}
+
+/// The What's New sheet over the main menu.
+struct WhatsNewView: View {
+    let version: String
+    let points: [WhatsNew.Point]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text("What's New in \(version)")
+                        .font(.largeTitle.bold())
+                        .padding(.top, 36)
+                    ForEach(points) { p in
+                        FeatureRow(symbol: p.symbol, tint: p.tint, title: p.title, detail: p.detail)
+                    }
+                    Link(destination: URL(string: "https://github.com/eepykith/ff7-recomp-ios/releases/tag/v\(version)")!) {
+                        Label("All the release notes", systemImage: "arrow.up.right.square")
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 24)
+                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    dismiss()
+                } label: {
+                    Text("Continue")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 12)
+                .frame(maxWidth: 640)
+            }
+        }
+    }
+}
+
+/// A point on the welcome or What's New screen: a coloured symbol, a title and a line or two.
+struct FeatureRow: View {
+    let symbol: String
+    let tint: Color
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: symbol)
+                .font(.title2)
+                .foregroundStyle(tint)
+                .frame(width: 30)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.headline)
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}

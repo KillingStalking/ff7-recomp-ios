@@ -58,6 +58,8 @@ struct LauncherHomeView: View {
     #endif
     @State private var crashZip: URL?
     @State private var crashReport = false
+    /// After an update: what this version brings, once (WhatsNew.swift).
+    @State private var whatsNew: WhatsNewItem?
     @AppStorage("ff7.crashOffered") private var crashOffered = ""
     @Environment(\.openURL) private var openURL
     @ObservedObject private var update = BuilderUpdate.shared
@@ -160,7 +162,12 @@ struct LauncherHomeView: View {
                 if LogBundle.lastSessionCrashed(), let id = LogBundle.crashID(), id != crashOffered {
                     crashOffered = id
                     crashOffer = true
+                } else if !model.playing, let next = WhatsNew.pending {
+                    whatsNew = WhatsNewItem(version: next.version, points: next.points)
                 }
+            }
+            .sheet(item: $whatsNew, onDismiss: WhatsNew.markSeen) { item in
+                WhatsNewView(version: item.version, points: item.points)
             }
             .alert("FF7Recomp closed unexpectedly", isPresented: $crashOffer) {
                 Button("Share logs") { crashZip = try? LogBundle.makeZip() }
@@ -188,4 +195,11 @@ struct LauncherHomeView: View {
 
 #Preview {
     LauncherRootView()
+}
+
+/// What's New, as the sheet's item.
+private struct WhatsNewItem: Identifiable {
+    let version: String
+    let points: [WhatsNew.Point]
+    var id: String { version }
 }
