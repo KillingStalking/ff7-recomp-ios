@@ -214,6 +214,8 @@ struct SideTray: View {
         if stretch == nil || !missOpen {
             if state.mode == "world" {
                 PanelWorldMap(state: state)
+            } else if state.mode == "field" && AreaMapModel.shared.shows(state) {
+                PanelAreaMap(state: state)
             } else if stretch == nil {
                 PanelNote(text: "Nothing can be missed in this part of the story. When something can, it's listed here.")
             } else {

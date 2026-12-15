@@ -24,6 +24,8 @@ enum GameOptions {
         static let autofire = "ff7.autofire"
         static let rumble = "ff7.rumble"
         static let screenFilter = "ff7.screenFilter"
+        /// Settings > Display > Sharpen: 0 off .. 10 (FFNx's sharpen, the post shaders)
+        static let sharpen = "ff7.sharpen"
         static let hdr = "ff7.hdr"
         static let lighting = "ff7.lighting"
         static let lightingOffInBattle = "ff7.lightingOffInBattle"
@@ -94,6 +96,7 @@ enum GameOptions {
         return [
             "enable_lighting": lighting ? "true" : "false",
             "screen_filter": "\(ScreenFilter.applied.rawValue)",
+            "sharpen": "\(sharpen)",
             // HDR highlights: a half-float drawable and the post shaders' highlight boost (the
             // core's FFNx-edr patch); FF7MetalView follows the engine into extended range
             "enable_edr": d.bool(forKey: Key.hdr) ? "true" : "false",
@@ -108,6 +111,12 @@ enum GameOptions {
     static var shadowDetail: Int {
         let v = d.integer(forKey: Key.shadowDetail)
         return [1024, 2048, 4096].contains(v) ? v : 4096
+    }
+
+    /// Settings > Display > Sharpen (0 off .. 10): contrast-adaptive sharpening in the post
+    /// shaders; off while a RetroArch shader is on, which draws the whole picture itself.
+    static var sharpen: Int {
+        RetroArchShaders.presetChosen ? 0 : max(0, min(10, d.integer(forKey: Key.sharpen)))
     }
 
     /// 16:9 stretched to fill the screen's width and height (landscape).

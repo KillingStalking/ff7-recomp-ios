@@ -59,6 +59,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Items tab](#items-tab)
     - [Key Items tab](#key-items-tab)
     - [Map tab](#map-tab)
+        - [Area map](#area-map)
     - [Extras tab](#extras-tab)
     - [The seven buttons](#the-seven-buttons)
     - [Missable warnings](#missable-warnings)
@@ -102,6 +103,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Screen glow](#screen-glow)
     - [Screen reflection](#screen-reflection)
     - [Screen filter](#screen-filter)
+    - [Sharpen](#sharpen)
     - [RetroArch shaders](#retroarch-shaders)
     - [Light or dark app](#light-or-dark-app)
     - [Save battery and heat](#save-battery-and-heat)
@@ -540,8 +542,8 @@ Shows what's useful at the moment. Leave it here if you don't want to change tab
 
 | When | What it shows |
 | --- | --- |
-| **In the field** | Each party member's level, HP, MP and Limit gauge, with the Limit level |
-| **On the world map** | The [map](#map-tab) |
+| **In the field** | The [area map](#area-map) of where you are |
+| **On the world map** | The [world map](#map-tab) |
 | **In battle, on your turn** | The commands, lists and targets to tap. See [Battles by touch](#battles-by-touch). |
 | **In battle, between turns** | The [enemies' details](#enemy-info-tab), with the party above them |
 | **Where something can be missed** | The gold [missable strip](#missable-warnings) at the top |
@@ -588,11 +590,34 @@ The key items you've found, in the game's own order.
 
 ### Map tab
 
-The world map, with a marker for the party and one for each vehicle the game has put on it: Buggy,
+In a town, building or dungeon, and in the menu you open there, the tab shows the
+[area map](#area-map). Everywhere else it shows the world map.
+
+The world map has a marker for the party and one for each vehicle the game has put on it: Buggy,
 Tiny Bronco, Highwind, Submarine and a chocobo. Ultimate Weapon is marked too while it's out there. A
 key under the map says which is which.
 
+**Close-up:** the world map starts as a close-up about seven map squares wide that follows the
+party. A gold cone shows the way you last moved. Tap the map to see the whole world, and tap again
+for the close-up. FF7Recomp remembers which one you chose.
+
 Away from the world map, your marker reads **You (last visit)**: the place you last stood on it.
+
+#### Area map
+
+A map of the place you're in, drawn when you enter it from the game's own data for that place.
+
+| On the map | What it is |
+| --- | --- |
+| **Blue floor, white lines** | Where you can walk, and the walls |
+| **Red dot with a white arrow** | You. The gold cone is the way you face, and gold dots show the path you just walked. |
+| **Grey dots** | The other people here |
+| **Gold bars** | Exits, each labelled with where it leads |
+| **Chest, green orb, gold coin** | An item, a materia or gil you can pick up here |
+| **Crystal** | A save point |
+
+The place's name shows big as you arrive, then moves to the corner. Moving to a new place eases
+the map over to it.
 
 <p align="center"><img src="media/0.10/map-tab-duo.png" alt="The Map tab on an iPhone Duo, with the party's marker" width="300"></p>
 
@@ -733,7 +758,7 @@ What's in it:
 | When | What you see |
 | --- | --- |
 | **In battle** | The [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities |
-| **Outside battle, Auto** | [What can be missed here](#missable-warnings), and the map while you're on the world map |
+| **Outside battle, Auto** | [What can be missed here](#missable-warnings), and the map: the [area map](#area-map) in the field, the world map on the world map |
 | **Outside battle, Extras** | The same as the panel's [Extras tab](#extras-tab) |
 | **Always, at the bottom** | [The seven buttons](#the-seven-buttons). This is where Save, Load and Speed are in Single Screen Mode. |
 
@@ -1098,6 +1123,17 @@ A light retro look over the picture.
 | **LCD grid** | An outline around each of the game's pixels, like a handheld's screen |
 
 You can't choose one while a RetroArch shader is on, because the shader draws the whole picture.
+
+### Sharpen
+
+Makes small details and text crisper, without the bright halos that ordinary sharpening leaves
+around edges. It costs the device almost nothing.
+
+- **Where:** Settings › Display › **Sharpen**
+- **Starts as:** Off
+- **Range:** Off, then 10% to 100%. Changes right away.
+
+It's off while a RetroArch shader is on, because the shader draws the whole picture.
 
 ### RetroArch shaders
 
@@ -1677,7 +1713,7 @@ In the order of the Settings page. The middle column links to the details.
 
 | | Look under |
 | --- | --- |
-| **A** | Absorb: [Enemy Info tab](#enemy-info-tab)<br>Accounts: [Achievements](#achievements)<br>Airship: [Map tab](#map-tab)<br>Always run: [Always run](#always-run)<br>Android: [Steam Cloud saves](#steam-cloud-saves)<br>AP multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>ATB gauge: [What the colours mean](#what-the-colours-mean)<br>Auto-repeat: [Hold OK to repeat](#hold-ok-to-repeat-in-battles) |
+| **A** | Absorb: [Enemy Info tab](#enemy-info-tab)<br>Accounts: [Achievements](#achievements)<br>Airship: [Map tab](#map-tab)<br>Area map: [Area map](#area-map)<br>Always run: [Always run](#always-run)<br>Android: [Steam Cloud saves](#steam-cloud-saves)<br>AP multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>ATB gauge: [What the colours mean](#what-the-colours-mean)<br>Auto-repeat: [Hold OK to repeat](#hold-ok-to-repeat-in-battles) |
 | **B** | Backup: [Back up or move](#back-up-or-move-to-another-device)<br>Battery: [Save battery and heat](#save-battery-and-heat)<br>Black bars: [Stretch to fill](#stretch-to-fill), [Screen glow](#screen-glow)<br>Bluetooth: [Game controllers](#game-controllers)<br>Boosters: [Game boosters](#game-boosters)<br>Brightness: [HDR highlights](#hdr-highlights)<br>Build on the device: [Build the game on your device](#build-the-game-on-your-device)<br>Button layout: [Move and resize the buttons](#move-and-resize-the-buttons) |
 | **C** | Calls: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>Certificate: [Add your signing certificate](#2-add-your-signing-certificate)<br>Cheats: [Game boosters](#game-boosters)<br>Cloud: [Steam Cloud saves](#steam-cloud-saves)<br>Conflicts: [Warnings between mods](#warnings-between-mods)<br>Controller: [Game controllers](#game-controllers)<br>Countdown: [Extras tab](#extras-tab)<br>Crash: [Report a problem](#report-a-problem)<br>CRT: [Screen filter](#screen-filter), [RetroArch shaders](#retroarch-shaders) |
 | **D** | Dark mode: [Light or dark app](#light-or-dark-app)<br>Dating: [Date points](#date-points)<br>Drawer: [Side tray](#side-tray)<br>Drops: [Enemy Info tab](#enemy-info-tab) |
@@ -1688,13 +1724,13 @@ In the order of the Settings page. The middle column links to the details.
 | **I** | Immunities: [Enemy Info tab](#enemy-info-tab)<br>Import: [Add your own mods](#add-your-own-mods)<br>Inventory: [Items tab](#items-tab)<br>IRO files: [Add your own mods](#add-your-own-mods) |
 | **K** | Key items: [Key Items tab](#key-items-tab) |
 | **L** | Landscape: [What each device shows](#what-each-device-shows)<br>LCD: [Screen filter](#screen-filter)<br>Lighting: [Advanced lighting](#advanced-lighting)<br>Limit Breaks: [What the colours mean](#what-the-colours-mean)<br>Load order: [Switch on and put in order](#switch-on-and-put-in-order)<br>Logs: [Report a problem](#report-a-problem) |
-| **M** | Map: [Map tab](#map-tab)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
+| **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
 | **N** | New version: [Updates](#updates)<br>No sound: [Silent mode](#silent-mode) |
 | **O** | Offline: [Achievements](#achievements), [Guide reader](#guide-reader)<br>Options: [A mod's options](#a-mods-options) |
 | **P** | P12 file: [Add your signing certificate](#2-add-your-signing-certificate)<br>Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |
 | **Q** | Quick save: [Save states](#save-states)<br>Quit: [Quit the game](#quit-the-game) |
 | **R** | Random battles: [No random battles](#no-random-battles)<br>Rebuild: [Build again after an update](#build-again-after-an-update)<br>Reflection: [Screen reflection](#screen-reflection)<br>Remaster: [Ready-made setups](#ready-made-setups)<br>Repo: [From your app store](#from-your-app-store)<br>Rotate: [What each device shows](#what-each-device-shows)<br>Row: [Choose an action](#choose-an-action)<br>Run: [Always run](#always-run) |
-| **S** | Scanlines: [Screen filter](#screen-filter)<br>Second screen: [Status panel](#status-panel)<br>Sense: [Enemy Info tab](#enemy-info-tab)<br>Shaders: [RetroArch shaders](#retroarch-shaders)<br>Shadows: [Advanced lighting](#advanced-lighting)<br>SideStore: [From your app store](#from-your-app-store)<br>Slot reels: [What still needs the buttons](#what-still-needs-the-buttons)<br>Slots: [Ten slots](#ten-slots)<br>Slow motion: [The seven buttons](#the-seven-buttons)<br>Spanish: [Language](#language)<br>Steal: [Enemy Info tab](#enemy-info-tab)<br>Steam download: [Download your game from Steam](#1-download-your-game-from-steam)<br>Storage: [Storage, trim and delete](#storage-trim-and-delete), [Free up space](#free-up-space)<br>Sync: [Steam Cloud saves](#steam-cloud-saves) |
+| **S** | Scanlines: [Screen filter](#screen-filter)<br>Second screen: [Status panel](#status-panel)<br>Sense: [Enemy Info tab](#enemy-info-tab)<br>Shaders: [RetroArch shaders](#retroarch-shaders)<br>Shadows: [Advanced lighting](#advanced-lighting)<br>Sharpen: [Sharpen](#sharpen)<br>SideStore: [From your app store](#from-your-app-store)<br>Slot reels: [What still needs the buttons](#what-still-needs-the-buttons)<br>Slots: [Ten slots](#ten-slots)<br>Slow motion: [The seven buttons](#the-seven-buttons)<br>Spanish: [Language](#language)<br>Steal: [Enemy Info tab](#enemy-info-tab)<br>Steam download: [Download your game from Steam](#1-download-your-game-from-steam)<br>Storage: [Storage, trim and delete](#storage-trim-and-delete), [Free up space](#free-up-space)<br>Sync: [Steam Cloud saves](#steam-cloud-saves) |
 | **T** | Targets: [Pick a target](#pick-a-target)<br>Textures: [Mods](#mods)<br>Timer: [Extras tab](#extras-tab)<br>Touch controls: [The touch buttons](#the-touch-buttons)<br>Trophies: [Achievements](#achievements) |
 | **U** | Update: [Updates](#updates) |
 | **V** | Vehicles: [Map tab](#map-tab)<br>Vibration: [Rumble](#rumble)<br>Voice acting: [Ready-made setups](#ready-made-setups)<br>Volume: [Music and sound effect volume](#music-and-sound-effect-volume) |

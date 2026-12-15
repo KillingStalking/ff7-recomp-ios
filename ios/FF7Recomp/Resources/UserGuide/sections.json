@@ -308,7 +308,7 @@
   "level": 3,
   "chapter": "Status panel",
   "words": [],
-  "text": "Shows what's useful at the moment. Leave it here if you don't want to change tabs. In the field: Each party member's level, HP, MP and Limit gauge, with the Limit level. On the world map: The map. In battle, on your turn: The commands, lists and targets to tap. See Battles by touch. In battle, between turns: The enemies' details, with the party above them. Where something can be missed: The gold missable strip at the top. If another tab is open when your turn comes, the Auto tab pulses gold."
+  "text": "Shows what's useful at the moment. Leave it here if you don't want to change tabs. In the field: The area map of where you are. On the world map: The world map. In battle, on your turn: The commands, lists and targets to tap. See Battles by touch. In battle, between turns: The enemies' details, with the party above them. Where something can be missed: The gold missable strip at the top. If another tab is open when your turn comes, the Auto tab pulses gold."
  },
  {
   "id": "enemy-info-tab",
@@ -365,7 +365,18 @@
    "Vehicles",
    "World map"
   ],
-  "text": "The world map, with a marker for the party and one for each vehicle the game has put on it: Buggy, Tiny Bronco, Highwind, Submarine and a chocobo. Ultimate Weapon is marked too while it's out there. A key under the map says which is which. Away from the world map, your marker reads You (last visit): the place you last stood on it."
+  "text": "In a town, building or dungeon, and in the menu you open there, the tab shows the area map. Everywhere else it shows the world map. The world map has a marker for the party and one for each vehicle the game has put on it: Buggy, Tiny Bronco, Highwind, Submarine and a chocobo. Ultimate Weapon is marked too while it's out there. A key under the map says which is which. Close-up: the world map starts as a close-up about seven map squares wide that follows the party. A gold cone shows the way you last moved. Tap the map to see the whole world, and tap again for the close-up. FF7Recomp remembers which one you chose. Away from the world map, your marker reads You (last visit): the place you last stood on it."
+ },
+ {
+  "id": "area-map",
+  "title": "Area map",
+  "level": 4,
+  "chapter": "Status panel",
+  "words": [
+   "Area map",
+   "Map"
+  ],
+  "text": "A map of the place you're in, drawn when you enter it from the game's own data for that place. Blue floor, white lines: Where you can walk, and the walls. Red dot with a white arrow: You. The gold cone is the way you face, and gold dots show the path you just walked. Grey dots: The other people here. Gold bars: Exits, each labelled with where it leads. Chest, green orb, gold coin: An item, a materia or gil you can pick up here. Crystal: A save point. The place's name shows big as you arrive, then moves to the corner. Moving to a new place eases the map over to it."
  },
  {
   "id": "extras-tab",
@@ -454,7 +465,7 @@
   "words": [
    "Drawer"
   ],
-  "text": "A tray over one side of the game, with what the status panel would show. Up to version 0.12 it was called the side drawer. Where: Settings › Single Screen Mode › Side tray. Starts as: On. On the right side, set in under it, moves the tray and its handle from the left edge to the right one. It starts as Off. Open it: Swipe in from the screen's edge, or tap or pull the small handle halfway down it. Close it: Swipe it back, tap or push its handle, tap its arrow (‹ or ›), or tap the game beside it. What's in it: In battle: The enemies' details: weaknesses, what to steal, drops, morph and immunities. Outside battle, Auto: What can be missed here, and the map while you're on the world map. Outside battle, Extras: The same as the panel's Extras tab. Always, at the bottom: The seven buttons. This is where Save, Load and Speed are in Single Screen Mode. While the tray is open it comes first: the on-screen pad hides until you close it, and a tap on the game beside it closes it rather than pressing anything. The game itself goes on. The handle glows light yellow while something can be missed where you are:"
+  "text": "A tray over one side of the game, with what the status panel would show. Up to version 0.12 it was called the side drawer. Where: Settings › Single Screen Mode › Side tray. Starts as: On. On the right side, set in under it, moves the tray and its handle from the left edge to the right one. It starts as Off. Open it: Swipe in from the screen's edge, or tap or pull the small handle halfway down it. Close it: Swipe it back, tap or push its handle, tap its arrow (‹ or ›), or tap the game beside it. What's in it: In battle: The enemies' details: weaknesses, what to steal, drops, morph and immunities. Outside battle, Auto: What can be missed here, and the map: the area map in the field, the world map on the world map. Outside battle, Extras: The same as the panel's Extras tab. Always, at the bottom: The seven buttons. This is where Save, Load and Speed are in Single Screen Mode. While the tray is open it comes first: the on-screen pad hides until you close it, and a tap on the game beside it closes it rather than pressing anything. The game itself goes on. The handle glows light yellow while something can be missed where you are:"
  },
  {
   "id": "battles-by-touch",
@@ -784,6 +795,16 @@
    "Scanlines"
   ],
   "text": "A light retro look over the picture. Where: Settings › Display › Screen filter. Starts as: Off. CRT: Scanlines, a fine colour mask and darker corners, like an old TV. Scanlines: The lines alone. LCD grid: An outline around each of the game's pixels, like a handheld's screen. You can't choose one while a RetroArch shader is on, because the shader draws the whole picture."
+ },
+ {
+  "id": "sharpen",
+  "title": "Sharpen",
+  "level": 3,
+  "chapter": "Picture and screen effects",
+  "words": [
+   "Sharpen"
+  ],
+  "text": "Makes small details and text crisper, without the bright halos that ordinary sharpening leaves around edges. It costs the device almost nothing. Where: Settings › Display › Sharpen. Starts as: Off. Range: Off, then 10% to 100%. Changes right away. It's off while a RetroArch shader is on, because the shader draws the whole picture."
  },
  {
   "id": "retroarch-shaders",

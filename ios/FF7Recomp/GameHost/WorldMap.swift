@@ -17,6 +17,9 @@ final class WorldMap: ObservableObject {
     nonisolated static let worldW = 9 * 4 * 8192, worldH = 7 * 4 * 8192
 
     @Published private(set) var image: UIImage?
+    /// The map drawn from the world mesh (32 px a mesh): the close-up's picture, sharper than
+    /// the game's own 216 x 168 one.
+    @Published private(set) var sharp: UIImage?
     @Published private(set) var missing = false
     private var asked = false
 
@@ -27,9 +30,11 @@ final class WorldMap: ObservableObject {
         let game = AppPaths.standard.game
         let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         Task.detached(priority: .utility) {
-            let img = WorldMap.fromGame(game) ?? WorldMap.drawn(game: game, cache: cache)
+            let drawn = WorldMap.drawn(game: game, cache: cache)
+            let img = WorldMap.fromGame(game) ?? drawn
             await MainActor.run {
                 self.image = img
+                self.sharp = drawn
                 self.missing = img == nil
             }
         }
@@ -93,10 +98,10 @@ final class WorldMap: ObservableObject {
 
     // ---- drawn from the world mesh ------------------------------------------------------------
 
-    nonisolated private static let px = 16                    // pixels per mesh
-    nonisolated private static let W = 9 * 4 * px, H = 7 * 4 * px  // 576 x 448
+    nonisolated private static let px = 32                    // pixels per mesh (sharp in the close-up)
+    nonisolated private static let W = 9 * 4 * px, H = 7 * 4 * px  // 1152 x 896
     nonisolated private static let block = 0xB800
-    nonisolated private static let version = 1                // bump to redraw cached maps
+    nonisolated private static let version = 2                // bump to redraw cached maps
 
     nonisolated private static func drawn(game: URL, cache: URL) -> UIImage? {
         let png = cache.appendingPathComponent("worldmap-\(version).png")
@@ -246,43 +251,80 @@ private extension UnsafeRawBufferPointer {
 }
 
 /// The world map with where the party and its vehicles are (from the savemap when the party is
-/// not on the world map now), as Android's bottom screen draws it.
+/// not on the world map now), as Android's bottom screen draws it. A close-up about 7 meshes wide
+/// follows the party, with a cone the way it last moved; a tap switches to the whole world and
+/// back, remembered (Android 2.0.44).
 struct PanelWorldMap: View {
     let state: CompanionSnapshot
     @ObservedObject private var map = WorldMap.shared
+    @AppStorage("ff7.worldClose") private var closeUp = true
+    /// The close-up's centre (world units), easing after the party.
+    @State private var centre: CGPoint?
+    /// The way the party faces: the way it last moved (radians, x east, z south).
+    @State private var lastAt: CGPoint?
+    @State private var heading: CGFloat?
 
     // the map trimmed of its open-sea border (the land spans 5..95.5% across, 3..97.5% down)
     private static let cx0: CGFloat = 0.05, cx1: CGFloat = 0.955, cz0: CGFloat = 0.03, cz1: CGFloat = 0.975
+    private static let mesh: CGFloat = 8192
 
     var body: some View {
         Group {
             if let img = map.image {
                 GeometryReader { geo in
-                    let fit = fitRect(in: geo.size)
+                    let close = closeUp && state.you != nil
+                    let view = viewRect(geo.size, close: close)
+                    let fit = close ? CGRect(origin: .zero, size: geo.size) : fitRect(in: geo.size)
+                    let kx = fit.width / view.width, kz = fit.height / view.height
+                    let pic = close ? (map.sharp ?? img) : img
                     ZStack(alignment: .topLeading) {
-                        Image(uiImage: img)
+                        Image(uiImage: pic)
                             .resizable()
-                            .interpolation(.medium)
-                            .frame(width: fit.width / (Self.cx1 - Self.cx0), height: fit.height / (Self.cz1 - Self.cz0))
-                            .offset(x: -fit.width / (Self.cx1 - Self.cx0) * Self.cx0,
-                                    y: -fit.height / (Self.cz1 - Self.cz0) * Self.cz0)
+                            .interpolation(close ? .high : .medium)
+                            .frame(width: CGFloat(WorldMap.worldW) * kx, height: CGFloat(WorldMap.worldH) * kz)
+                            .offset(x: -view.minX * kx, y: -view.minY * kz)
                             .frame(width: fit.width, height: fit.height, alignment: .topLeading)
                             .clipped()
                             .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                        if close, let you = state.you, let h = heading {
+                            Cone(heading: h)
+                                .fill(RadialGradient(colors: [Color(red: 0.96, green: 0.78, blue: 0.29).opacity(0.44), .clear],
+                                                     center: .center, startRadius: 0, endRadius: 40))
+                                .frame(width: 80, height: 80)
+                                .position(point(you.x, you.z, view, kx, kz))
+                        }
                         ForEach(Array(state.veh.enumerated()), id: \.offset) { _, v in
-                            Text(Self.emoji(v.kind))
-                                .font(.system(size: 13))
-                                .frame(width: 24, height: 24)
-                                .background(Circle().fill(Color(red: 0.06, green: 0.09, blue: 0.19).opacity(0.7)))
-                                .position(point(v.x, v.z, fit.size))
+                            let p = point(v.x, v.z, view, kx, kz)
+                            if CGRect(origin: .zero, size: fit.size).contains(p) {
+                                Text(Self.emoji(v.kind))
+                                    .font(.system(size: 13))
+                                    .frame(width: 24, height: 24)
+                                    .background(Circle().fill(Color(red: 0.06, green: 0.09, blue: 0.19).opacity(0.7)))
+                                    .position(p)
+                            }
                         }
                         if let you = state.you {
                             YouMarker(live: state.wx != nil)
-                                .position(point(you.x, you.z, fit.size))
+                                .position(point(you.x, you.z, view, kx, kz))
                         }
                         legend.padding(6).frame(width: fit.width, height: fit.height, alignment: .bottomLeading)
+                        if state.you != nil {
+                            Text(close ? "Tap: whole world" : "Tap: close-up")
+                                .font(.system(size: 11, weight: .semibold))
+                                .padding(.horizontal, 8).padding(.vertical, 4)
+                                .background(Capsule().fill(Color(red: 0.06, green: 0.09, blue: 0.19).opacity(0.7)))
+                                .padding(6)
+                                .frame(width: fit.width, height: fit.height, alignment: .topTrailing)
+                        }
                     }
                     .frame(width: fit.width, height: fit.height)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        guard state.you != nil else { return }
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        closeUp.toggle()
+                        centre = nil
+                    }
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
                 }
             } else {
@@ -291,7 +333,48 @@ struct PanelWorldMap: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { map.load() }
+        .onAppear { map.load(); follow() }
+        .onChange(of: state.wx) { follow() }
+        .onChange(of: state.wz) { follow() }
+    }
+
+    /// The world units in view: the close-up around the eased centre, or the trimmed world.
+    private func viewRect(_ size: CGSize, close: Bool) -> CGRect {
+        let W = CGFloat(WorldMap.worldW), H = CGFloat(WorldMap.worldH)
+        guard close, let you = state.you else {
+            return CGRect(x: Self.cx0 * W, y: Self.cz0 * H, width: (Self.cx1 - Self.cx0) * W, height: (Self.cz1 - Self.cz0) * H)
+        }
+        let vw = 7 * Self.mesh, vh = min(vw * size.height / max(1, size.width), H)
+        let c = centre ?? target(CGPoint(x: you.x, y: you.z), vw, vh)
+        return CGRect(x: c.x - vw / 2, y: c.y - vh / 2, width: vw, height: vh)
+    }
+
+    /// The close-up's centre for the party: never past the world's edge.
+    private func target(_ p: CGPoint, _ vw: CGFloat, _ vh: CGFloat) -> CGPoint {
+        let W = CGFloat(WorldMap.worldW), H = CGFloat(WorldMap.worldH)
+        return CGPoint(x: max(vw / 2, min(W - vw / 2, p.x)), y: max(vh / 2, min(H - vh / 2, p.y)))
+    }
+
+    /// Each move on the world map: the centre eases after the party (a jump snaps), and the
+    /// facing follows the way it moved.
+    private func follow() {
+        guard let you = state.you else { return }
+        let p = CGPoint(x: you.x, y: you.z)
+        if state.wx != nil {
+            if let l = lastAt, hypot(p.x - l.x, p.y - l.y) > 300 {
+                heading = atan2(p.y - l.y, p.x - l.x)
+                lastAt = p
+            } else if lastAt.map({ hypot(p.x - $0.x, p.y - $0.y) > 8 * Self.mesh }) ?? true {
+                lastAt = p
+            }
+        }
+        let vw = 7 * Self.mesh, vh = min(vw * 0.6, CGFloat(WorldMap.worldH))
+        let t = target(p, vw, vh)
+        if let c = centre, hypot(t.x - c.x, t.y - c.y) <= 4 * Self.mesh {
+            withAnimation(.easeOut(duration: 0.3)) { centre = t }
+        } else {
+            centre = t
+        }
     }
 
     private func fitRect(in size: CGSize) -> CGRect {
@@ -301,9 +384,8 @@ struct PanelWorldMap: View {
         return CGRect(x: 0, y: 0, width: max(w, 1), height: max(h, 1))
     }
 
-    private func point(_ x: Int, _ z: Int, _ size: CGSize) -> CGPoint {
-        CGPoint(x: size.width * (CGFloat(x) / CGFloat(WorldMap.worldW) - Self.cx0) / (Self.cx1 - Self.cx0),
-                y: size.height * (CGFloat(z) / CGFloat(WorldMap.worldH) - Self.cz0) / (Self.cz1 - Self.cz0))
+    private func point(_ x: Int, _ z: Int, _ view: CGRect, _ kx: CGFloat, _ kz: CGFloat) -> CGPoint {
+        CGPoint(x: (CGFloat(x) - view.minX) * kx, y: (CGFloat(z) - view.minY) * kz)
     }
 
     private var legend: some View {
@@ -347,6 +429,22 @@ struct PanelWorldMap: View {
         case "ultima": return "Ultimate Weapon"
         default: return kind.capitalized
         }
+    }
+}
+
+/// The way the party faces on the close-up: a 64° wedge from the centre.
+private struct Cone: Shape {
+    let heading: CGFloat
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let c = CGPoint(x: r.midX, y: r.midY), R = r.width / 2
+        p.move(to: c)
+        for j in -8...8 {
+            let a = heading + CGFloat(j) * 4 * .pi / 180
+            p.addLine(to: CGPoint(x: c.x + cos(a) * R, y: c.y + sin(a) * R))
+        }
+        p.closeSubpath()
+        return p
     }
 }
 

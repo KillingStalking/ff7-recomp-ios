@@ -62,6 +62,14 @@ struct CompanionSnapshot: Decodable, Equatable {
     var wx: Int?, wz: Int?
     var wlead: [Int] = []
     var veh: [Vehicle] = []
+    /// The live area map in a field (AreaMap.swift; the core's areamap.cpp): its revision, the
+    /// player [x, z, degrees] and the other characters [[x, z], ...].
+    var map: AreaLive?
+    struct AreaLive: Decodable, Equatable {
+        var rev = 0
+        var p: [Int]?
+        var a: [[Int]]?
+    }
     struct Vehicle: Decodable, Equatable {
         var kind = "", x = 0, z = 0
         init(from decoder: Decoder) throws {
@@ -114,7 +122,9 @@ struct CompanionSnapshot: Decodable, Equatable {
         let n = ff7_ios_companion_json(&buffer, Int32(buffer.count))
         guard n > 0 else { return .empty }
         let data = Data(bytes: buffer, count: Int(n))
-        return (try? JSONDecoder().decode(CompanionSnapshot.self, from: data)) ?? .empty
+        let s = (try? JSONDecoder().decode(CompanionSnapshot.self, from: data)) ?? .empty
+        AreaMapModel.shared.note(s)
+        return s
     }
 }
 
@@ -263,7 +273,8 @@ struct CompanionPanel: View {
             case .materia: PanelMateria(party: state.party)
             case .items: PanelItems(items: state.inv)
             case .keys: PanelKeyItems(keys: state.keys)
-            case .map: PanelWorldMap(state: state)
+            case .map:
+                if AreaMapModel.shared.shows(state) { PanelAreaMap(state: state) } else { PanelWorldMap(state: state) }
             case .extras: PanelExtras(state: state)
             }
         }
@@ -302,6 +313,8 @@ struct CompanionPanel: View {
                 Self.missList(ms, open: $missOpen)
             } else if state.mode == "world" {
                 PanelWorldMap(state: state)
+            } else if state.mode == "field" && AreaMapModel.shared.shows(state) {
+                PanelAreaMap(state: state)
             } else {
                 ForEach(0..<3, id: \.self) { i in
                     member(i < state.party.count ? state.party[i] : nil)

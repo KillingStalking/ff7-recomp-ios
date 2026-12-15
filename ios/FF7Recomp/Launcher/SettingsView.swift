@@ -21,6 +21,7 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
     @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
+    @AppStorage(GameOptions.Key.sharpen) private var sharpen = 0
     @ObservedObject private var shaders = RetroArchShaders.shared
     @AppStorage(GameOptions.Key.hdr) private var hdr = false
     @AppStorage(GameOptions.Key.lighting) private var lighting = false
@@ -100,6 +101,16 @@ struct SettingsView: View {
                 }
                 .disabled(!shaders.preset.isEmpty)
                 .onChange(of: screenFilter) { _, f in ff7_ios_set_screen_filter(Int32(f.rawValue)) }
+                VStack(alignment: .leading, spacing: 4) {
+                    LabeledContent {
+                        Text(sharpen == 0 ? "Off" : "\(sharpen * 10)%").monospacedDigit()
+                    } label: {
+                        info("Sharpen", "Makes small details and text crisper without bright halos around edges, for hardly any work. Changes right away. Off while a RetroArch shader is on.")
+                    }
+                    Slider(value: Binding(get: { Double(sharpen) }, set: { sharpen = Int($0.rounded()) }), in: 0...10, step: 1)
+                }
+                .disabled(!shaders.preset.isEmpty)
+                .onChange(of: sharpen) { _, v in ff7_ios_set_sharpen(Int32(v)) }
                 NavigationLink {
                     RetroArchShadersView()
                 } label: {

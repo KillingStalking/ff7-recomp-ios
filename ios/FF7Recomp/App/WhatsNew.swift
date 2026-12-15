@@ -22,6 +22,12 @@ enum WhatsNew {
                   detail: "It no longer rises and drops between turns. The outlines show whose turn it is (green), whose ATB is filling (gold) and who has a command waiting (red)."),
             Point(symbol: "checkmark.circle.fill", tint: .green, title: "A green OK on the status panel",
                   detail: "Picking a target on the status panel has the same large green OK as the battle tray."),
+            Point(symbol: "map.fill", tint: .blue, title: "A map of where you are",
+                  detail: "In towns and dungeons the Auto and Map tabs show the place's own map: exits and where they lead, items, save points and you."),
+            Point(symbol: "location.north.circle.fill", tint: .orange, title: "World map close-up",
+                  detail: "The world map follows the party up close. Tap it for the whole world."),
+            Point(symbol: "camera.filters", tint: .purple, title: "Sharpen",
+                  detail: "Settings › Display › Sharpen makes small details crisper, without halos."),
         ],
     ]
 

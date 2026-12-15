@@ -23,6 +23,15 @@ void ff7_ios_battle_tap(int kind, int a, int b);
  * screen_filter is what it starts with): 0 off, 1 CRT, 2 scanlines, 3 LCD grid. */
 void ff7_ios_set_screen_filter(int filter);
 
+/* Settings > Display > Sharpen, applied at once while the game runs (FFNx.toml's sharpen is
+ * what it starts with): 0 off .. 10. */
+void ff7_ios_set_sharpen(int level);
+
+/* The live area map's geometry (the core's src/ffnx_port/areamap.cpp): JSON for the field the
+ * game has loaded, fetched when the snapshot's map.rev changes. Copies it into out; returns its
+ * length, minus the length needed when out is too small, or 0 when there is none. */
+int ff7_ios_areamap_geometry(char *out, int cap);
+
 #ifdef __cplusplus
 }
 #endif
