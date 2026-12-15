@@ -16,20 +16,20 @@ enum WhatsNew {
 
     static let notes: [String: [Point]] = [
         "1.1": [
-            Point(symbol: "exclamationmark.bubble.fill", tint: .red, title: "Report a problem in two taps",
-                  detail: "Settings › Help › Report a Problem, or ✕ during the game. Sign in to GitHub once; after that, what you write and the logs are sent straight away."),
-            Point(symbol: "rectangle.bottomhalf.inset.filled", tint: .accentColor, title: "The battle tray stays up",
-                  detail: "It no longer rises and drops between turns. The outlines show whose turn it is (green), whose ATB is filling (gold) and who has a command waiting (red)."),
-            Point(symbol: "checkmark.circle.fill", tint: .green, title: "A green OK on the status panel",
-                  detail: "Picking a target on the status panel has the same large green OK as the battle tray."),
+            Point(symbol: "arrow.uturn.backward.circle.fill", tint: .green, title: "Pick up where you left off",
+                  detail: "If iOS closes FF7Recomp while it's in the background, Play offers to continue right where you were, a few seconds after the logos."),
             Point(symbol: "map.fill", tint: .blue, title: "A map of where you are",
-                  detail: "In towns and dungeons the Auto and Map tabs show the place's own map: exits and where they lead, items, save points and you."),
+                  detail: "In towns and dungeons the Auto and Map tabs show the place's own map, with you on it: exits and where they lead, items and save points."),
             Point(symbol: "location.north.circle.fill", tint: .orange, title: "World map close-up",
                   detail: "The world map follows the party up close. Tap it for the whole world."),
+            Point(symbol: "rectangle.bottomhalf.inset.filled", tint: .accentColor, title: "The battle tray stays up",
+                  detail: "It no longer rises and drops between turns. Outlines show whose turn it is (green), whose ATB is filling (gold) and who has a command waiting (red)."),
+            Point(symbol: "exclamationmark.bubble.fill", tint: .red, title: "Report a problem in two taps",
+                  detail: "Settings › Help › Report a Problem, or ✕ during the game. Sign in to GitHub once, in a card over the game; after that, what you write and the logs are sent straight away."),
             Point(symbol: "camera.filters", tint: .purple, title: "Sharpen",
                   detail: "Settings › Display › Sharpen makes small details crisper, without halos."),
-            Point(symbol: "arrow.uturn.backward.circle.fill", tint: .green, title: "Pick up where you left off",
-                  detail: "If iOS closes FF7Recomp while it's in the background, Play offers to continue right where you were."),
+            Point(symbol: "square.stack.3d.down.right.fill", tint: .teal, title: "Save states that last",
+                  detail: "States you save from now on still load after an update. One made by an older version says so instead of stopping the game."),
         ],
     ]
 
