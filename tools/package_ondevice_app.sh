@@ -8,6 +8,10 @@
 # release's assets (BuilderUpdate.swift).
 #
 #   bash tools/package_ondevice_app.sh X [TAG]     # TAG defaults to vX
+#
+# A nightly test build (tools/publish_nightly.sh): FF7_NIGHTLY=<build number> (e.g. 35.1214.2010,
+# above this release's build and below the next one's) makes FF7Recomp-nightly-<build>.ipa and
+# FF7Recomp-nightly-source.json for eepykith/ff7-recomp-iOS-nightly instead.
 # Needs, from the steps before: tools/make_builder_kit.sh (build-kit-ios, build-builder/kit),
 # tools/build_ios_toolchain.sh (build-ios-toolchain), tools/package_builder.sh (build-builder/toolchain).
 set -euo pipefail
@@ -16,6 +20,15 @@ VERSION="${1:?version, e.g. 0.13}"
 TAG="${2:-v$VERSION}"
 REPO="eepykith/ff7-recomp-ios"
 OUT="$ROOT/build-builder/release"
+NIGHTLY="${FF7_NIGHTLY:-}"
+IPA_NAME="FF7Recomp-$VERSION.ipa"
+SOURCE_NAME="FF7Recomp-source.json"
+if [ -n "$NIGHTLY" ]; then
+  REPO="eepykith/ff7-recomp-iOS-nightly"
+  OUT="$ROOT/build-builder/nightly"
+  IPA_NAME="FF7Recomp-nightly-$NIGHTLY.ipa"
+  SOURCE_NAME="FF7Recomp-nightly-source.json"
+fi
 DD="$ROOT/build-ios-ondevice/dd"
 mkdir -p "$OUT"
 
@@ -35,6 +48,8 @@ APP="$DD/Build/Products/Release-iphoneos/FF7RecompOnDevice.app"
 have="$(plutil -extract CFBundleShortVersionString raw "$APP/Info.plist")"
 [ "$have" = "$VERSION" ] || [ "${VERSION%%[a-z]*}" = "$have" ] || {
   echo "the app says $have, not $VERSION: bump Info.plist and project.yml first" >&2; exit 1; }
+# a nightly carries its own build number, so app stores see each one as an update
+[ -z "$NIGHTLY" ] || plutil -replace CFBundleVersion -string "$NIGHTLY" "$APP/Info.plist"
 
 echo "== no game in it"
 if find "$APP" \( -name 'recomp_*.c' -o -iname 'ff7_en*' -o -iname '*.exe' -o -name 'catalog.json' -o -iname '*.lgp' \) | grep -q .; then
@@ -48,8 +63,8 @@ if nm -gU "$APP/Frameworks/libff7_guest.dylib" | grep -q " _recomp_dispatch_tabl
   echo "the stand-in game library holds more than the stand-in: refusing" >&2; exit 1
 fi
 
-echo "== FF7Recomp-$VERSION.ipa"
-IPA="$OUT/FF7Recomp-$VERSION.ipa"
+echo "== $IPA_NAME"
+IPA="$OUT/$IPA_NAME"
 STAGE="$(mktemp -d)"
 mkdir -p "$STAGE/Payload"
 cp -R "$APP" "$STAGE/Payload/"
@@ -57,16 +72,20 @@ rm -f "$IPA"
 (cd "$STAGE" && zip -qry "$IPA" Payload)
 rm -rf "$STAGE"
 
-echo "== FF7Recomp-source.json"
+echo "== $SOURCE_NAME"
 NOTES="$ROOT/docs/releases/$TAG.md"
-python3 -I - "$APP/Info.plist" "$IPA" "$VERSION" "$TAG" "$REPO" "$NOTES" "$OUT/FF7Recomp-source.json" <<'PY'
+[ -z "$NIGHTLY" ] || NOTES="$OUT/notes.txt"     # publish_nightly.sh writes what's in it
+python3 -I - "$APP/Info.plist" "$IPA" "$VERSION" "$TAG" "$REPO" "$NOTES" "$OUT/$SOURCE_NAME" "$NIGHTLY" <<'PY'
 import datetime, json, os, plistlib, re, sys
-plist_path, ipa, version, tag, repo, notes, out = sys.argv[1:8]
+plist_path, ipa, version, tag, repo, notes, out, nightly = sys.argv[1:9]
 info = plistlib.load(open(plist_path, "rb"))
-raw = f"https://raw.githubusercontent.com/{repo}/main"
+main_repo = "eepykith/ff7-recomp-ios"
+raw = f"https://raw.githubusercontent.com/{main_repo}/main"
 about = "Final Fantasy VII, recompiled for iPhone and iPad. You need your own Steam copy: FF7Recomp downloads it from Steam and builds the game on your device (about 6 minutes), signed with the certificate your app store signs FF7Recomp with."
 what = f"FF7Recomp {version}."
-if os.path.exists(notes):
+if nightly and os.path.exists(notes):
+    what = open(notes).read().strip()
+elif os.path.exists(notes):
     # the release notes' first paragraph
     paras = [p.strip() for p in open(notes).read().split("\n\n") if p.strip() and not p.lstrip().startswith("#")]
     if paras:
@@ -80,7 +99,7 @@ source = {
     "description": about,
     "iconURL": f"{raw}/ios/FF7Recomp/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
     "website": f"https://github.com/{repo}",
-    "sourceURL": f"https://github.com/{repo}/releases/latest/download/FF7Recomp-source.json",
+    "sourceURL": f"https://github.com/{repo}/releases/latest/download/{os.path.basename(out)}",
     "tintColor": "#2E9E73",
     "apps": [{
         "name": "FF7Recomp",
@@ -94,10 +113,10 @@ source = {
         "versions": [{
             "version": info["CFBundleShortVersionString"],
             "buildVersion": str(info["CFBundleVersion"]),
-            "marketingVersion": version,
+            "marketingVersion": f"{version} nightly {nightly}" if nightly else version,
             "date": datetime.date.today().isoformat(),
             "localizedDescription": what,
-            "downloadURL": f"https://github.com/{repo}/releases/download/{tag}/FF7Recomp-{version}.ipa",
+            "downloadURL": f"https://github.com/{repo}/releases/download/{tag}/{os.path.basename(ipa)}",
             "size": os.path.getsize(ipa),
             "minOSVersion": info.get("MinimumOSVersion", "17.0"),
         }],
@@ -111,7 +130,12 @@ source = {
 }
 if source["apps"][0]["bundleIdentifier"] != "com.ff7recomp.ios":
     sys.exit("the app's ID is " + source["apps"][0]["bundleIdentifier"] + ", not com.ff7recomp.ios")
+if nightly:
+    source["name"] = "FF7Recomp Nightly"
+    source["identifier"] = "com.ff7recomp.nightly"
+    source["subtitle"] = "Test builds of FF7Recomp for iOS"
+    source["description"] = "Test builds, made while new features are tried out; they can be unfinished. " + about
 json.dump(source, open(out, "w"), indent=2)
 print(f"{out}: {version} (build {info['CFBundleVersion']}), {os.path.getsize(ipa) / 1048576:.0f} MB")
 PY
-shasum -a 256 "$IPA" "$OUT/FF7Recomp-source.json"
+shasum -a 256 "$IPA" "$OUT/$SOURCE_NAME"
