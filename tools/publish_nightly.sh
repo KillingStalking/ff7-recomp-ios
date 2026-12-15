@@ -30,7 +30,7 @@ SINCE="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
   if [ -n "${1:-}" ]; then echo; echo "$1"; fi
   if [ -n "$SINCE" ]; then
     echo; echo "Since $SINCE:"
-    git log --no-merges --format='- %s' "$SINCE..HEAD" | head -15
+    git log --no-merges -15 --format='- %s' "$SINCE..HEAD"   # -15, not | head: pipefail
   fi
 } > "$OUT/notes.txt"
 
