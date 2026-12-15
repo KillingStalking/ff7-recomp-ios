@@ -200,8 +200,8 @@ struct BattleMenuView: View {
         let rows = wide ? 2 : 4
         let shown = wide ? cols * 2 : cols
         let on = { (col: Int, row: Int) in menu.st == 1 && menu.cc.count == 2 && menu.cc[0] == col && menu.cc[1] == row }
-        // the buttons grow to fill the window (as Android's): on the panel from 38 up to 64 tall,
-        // in the tray from its row height up to 96
+        // the buttons grow to fill the window: on the panel from 38 up, as tall as it has room for
+        // (TV mode, an upright Duo), in the tray from its row height up to 96
         let grid = { (rowH: CGFloat) -> AnyView in
             let gridH = CGFloat(rows) * rowH + CGFloat(rows - 1) * gap
             return AnyView(
@@ -224,7 +224,7 @@ struct BattleMenuView: View {
                                         .frame(height: rowH)
                                     } else {
                                         // a place this character doesn't have: a faint outline, so the others stay put
-                                        RoundedRectangle(cornerRadius: rowH * 0.22)
+                                        RoundedRectangle(cornerRadius: min(rowH * 0.22, Self.maxRadius))
                                             .strokeBorder(Color.white.opacity(0.19), lineWidth: 1)
                                             .frame(height: rowH)
                                     }
@@ -253,7 +253,7 @@ struct BattleMenuView: View {
             })
         }
         return AnyView(GeometryReader { g in
-            grid(max(rowH, min(64, (g.size.height - 4 - CGFloat(rows - 1) * gap) / CGFloat(rows))))
+            grid(max(rowH, (g.size.height - 4 - CGFloat(rows - 1) * gap) / CGFloat(rows)))
         })
     }
 
@@ -421,11 +421,16 @@ struct BattleMenuView: View {
 
     /// A command: its colour (Limit cycling through the hues, as the game flashes it), a light
     /// border, and the game's cursor as a gold outline with the hand at the left.
+    /// The command buttons' corners stop rounding more past this, however tall they grow.
+    static let maxRadius: CGFloat = 16
+
     private func commandButton(_ label: String, color: Color, on: Bool, small: Bool = false, limit: Bool = false,
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             GeometryReader { g in
-                let r = min(g.size.width, g.size.height) * 0.22
+                let r = min(min(g.size.width, g.size.height) * 0.22, Self.maxRadius)
+                // tall buttons (a tall panel) get a little bigger words
+                let grow = min(1.4, max(1, g.size.height / 56))
                 TimelineView(.animation(paused: !limit)) { ctx in
                     let t = ctx.date.timeIntervalSinceReferenceDate
                     let fill = limit ? Color(hue: (t * 0.8).truncatingRemainder(dividingBy: 1), saturation: 0.65, brightness: 0.85) : color
@@ -434,7 +439,7 @@ struct BattleMenuView: View {
                         RoundedRectangle(cornerRadius: r)
                             .strokeBorder(limit ? Color.white : Color.white.opacity(0.56), lineWidth: limit ? 2.5 : 1.5)
                         Text(label)
-                            .font(.system(size: small ? 13 : 15, weight: .semibold))
+                            .font(.system(size: (small ? 13 : 15) * grow, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .foregroundStyle(.white)
