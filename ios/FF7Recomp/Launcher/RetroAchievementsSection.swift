@@ -7,11 +7,24 @@ struct RetroAchievementsSection: View {
     @State private var userName = ""
     @State private var password = ""
     @State private var confirmSignOut = false
+    /// The kept sign-in expired: the sign-in fields again, for the same account.
+    @State private var signingInAgain = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Section {
-            if let user = ra.user {
+            if let user = ra.user, ra.signInExpired || signingInAgain, ra.phase == .idle {
+                Text("RetroAchievements needs you to sign in to \(user) again. Your unlocks wait on this \(Device.name) until then.")
+                    .font(.footnote)
+                if signingInAgain {
+                    signInFields
+                } else {
+                    Button("Sign In Again") { userName = user; signingInAgain = true }
+                }
+                if ra.waiting > 0 {
+                    LabeledContent("Waiting to be sent", value: "\(ra.waiting)")
+                }
+            } else if let user = ra.user {
                 LabeledContent("Account", value: user)
                 if let summary = ra.summary {
                     NavigationLink { RetroAchievementsList(files: ra.files) } label: {
@@ -30,17 +43,7 @@ struct RetroAchievementsSection: View {
             } else if case .working(let text) = ra.phase {
                 HStack { ProgressView(); Text(text).foregroundStyle(.secondary) }
             } else {
-                TextField("Username", text: $userName)
-                    .textContentType(.username)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                SecureField("Password", text: $password)
-                    .textContentType(.password)
-                Button("Sign In") {
-                    ra.signIn(user: userName, password: password)
-                    password = ""
-                }
-                .disabled(userName.trimmingCharacters(in: .whitespaces).isEmpty || password.isEmpty)
+                signInFields
             }
             if let error = ra.error {
                 Text(error).font(.footnote).foregroundStyle(.orange)
@@ -60,5 +63,21 @@ struct RetroAchievementsSection: View {
         .onChange(of: scenePhase) {
             if scenePhase == .active { ra.refreshCounts() }
         }
+    }
+
+    @ViewBuilder
+    private var signInFields: some View {
+        TextField("Username", text: $userName)
+            .textContentType(.username)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+        SecureField("Password", text: $password)
+            .textContentType(.password)
+        Button("Sign In") {
+            ra.signIn(user: userName, password: password)
+            password = ""
+            signingInAgain = false
+        }
+        .disabled(userName.trimmingCharacters(in: .whitespaces).isEmpty || password.isEmpty)
     }
 }

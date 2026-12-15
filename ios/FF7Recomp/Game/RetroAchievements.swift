@@ -65,6 +65,8 @@ final class RetroAchievements: ObservableObject {
                 guard r["Success"] as? Bool == true else { throw RAError(Self.message(r, "RetroAchievements didn't accept the sign-in.")) }
                 let account = (r["User"] as? String) ?? name.trimmingCharacters(in: .whitespaces)
                 guard let token = r["Token"] as? String, !token.isEmpty else { throw RAError("RetroAchievements sent no token.") }
+                // another account's waiting unlocks are put aside for it (and this one's come back)
+                try? await worker.switchOwner(dir: dir, to: account, from: Keychain.read()?.user)
                 Keychain.write(user: account, token: token)
                 user = account
                 phase = .idle
@@ -116,6 +118,10 @@ final class RetroAchievements: ObservableObject {
         refreshCounts()
     }
 
+    /// RetroAchievements stopped taking the kept sign-in (the token expired or was reset): the
+    /// unlocks wait until the player signs in again.
+    var signInExpired: Bool { files.signInExpired }
+
     nonisolated static func message(_ r: [String: Any], _ fallback: String) -> String {
         if let e = r["Error"] as? String, !e.isEmpty { return e }
         return fallback
@@ -148,19 +154,62 @@ actor RAWorker {
         req.httpBody = Data(body.utf8)
         let (data, response) = try await URLSession.shared.data(for: req)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard var obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             let text = String(decoding: data.prefix(120), as: UTF8.self)
             throw RAError("RetroAchievements answered \(code)\(text.isEmpty ? "" : ": " + text)")
         }
+        obj["_http"] = code
         return obj
+    }
+
+    /// RetroAchievements refused the account, not the request: a token that expired or was reset.
+    static func signInRefused(_ r: [String: Any]) -> Bool {
+        if r["Success"] as? Bool == true { return false }
+        let http = (r["Status"] as? Int) ?? (r["_http"] as? Int) ?? 0
+        let text = "\((r["Error"] as? String) ?? "") \((r["Code"] as? String) ?? "")"
+        return http == 401 || text.range(of: "credential|token|log ?in", options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    private func expired(_ files: RAFiles) -> RAError {
+        try? files.write("ra-expired.txt", "1\n")
+        return RAError("RetroAchievements needs you to sign in again. Your unlocks are kept until then.")
+    }
+
+    /// The unlocks waiting here were earned by ra-owner.txt's account. Another account signing in
+    /// must not get them: they're put aside in ra-waiting-NAME.txt and come back when their own
+    /// account signs in again.
+    func switchOwner(dir: URL, to name: String, from current: String?) throws {
+        let files = RAFiles(dir: dir), fm = FileManager.default
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let owner = current ?? files.lines("ra-owner.txt").first?.trimmingCharacters(in: .whitespaces)
+        if let owner, !owner.isEmpty, owner.caseInsensitiveCompare(name) != .orderedSame {
+            for f in ["ra-sending.txt", "ra-pending.txt"] {
+                try files.append(Self.waitingFile(owner), files.lines(f))
+                try? fm.removeItem(at: dir.appendingPathComponent(f))
+            }
+            try? fm.removeItem(at: dir.appendingPathComponent("ra-unlocks.txt"))   // the other account's; prepare() gets this one's
+            let mine = Self.waitingFile(name)
+            try files.append("ra-pending.txt", files.lines(mine))
+            try? fm.removeItem(at: dir.appendingPathComponent(mine))
+        }
+        try files.write("ra-owner.txt", name + "\n")
+        try? fm.removeItem(at: dir.appendingPathComponent("ra-expired.txt"))
+    }
+
+    private static func waitingFile(_ user: String) -> String {
+        let safe = user.lowercased().map { $0.isLetter && $0.isASCII || $0.isNumber && $0.isASCII || $0 == "_" || $0 == "-" ? String($0) : "_" }.joined()
+        return "ra-waiting-\(safe).txt"
     }
 
     func prepare(dir: URL, user: String, token: String) async throws -> String {
         let files = RAFiles(dir: dir)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        _ = try? await sync(dir: dir, user: user, token: token)   // anything still waiting
+        if files.lines("ra-owner.txt").isEmpty { try? files.write("ra-owner.txt", user + "\n") }   // signed in before owners were kept
         let game = String(RetroAchievements.gameID)
         let r = try await post("patch", ["u": user, "t": token, "g": game])
+        if Self.signInRefused(r) { throw expired(files) }
+        try? FileManager.default.removeItem(at: dir.appendingPathComponent("ra-expired.txt"))   // the sign-in works
+        _ = try? await sync(dir: dir, user: user, token: token)   // anything still waiting
         guard let p = r["PatchData"] as? [String: Any], (r["Success"] as? Bool) ?? true else {
             throw RAError(RetroAchievements.message(r, "Couldn't get the achievement set."))
         }
@@ -186,6 +235,10 @@ actor RAWorker {
         // your unlocks (Casual and Hardcore both count as done here)
         var done: [Int64] = []
         let s = try await post("startsession", ["u": user, "t": token, "g": game, "l": RetroAchievements.rcheevos])
+        if Self.signInRefused(s) { throw expired(files) }
+        guard (s["Success"] as? Bool) ?? (s["Unlocks"] != nil) else {   // keep the last known unlocks
+            throw RAError(RetroAchievements.message(s, "Couldn't get your unlocks."))
+        }
         for k in ["Unlocks", "HardcoreUnlocks"] {
             for u in (s[k] as? [[String: Any]]) ?? [] {
                 let id = (u["ID"] as? NSNumber)?.int64Value ?? 0
@@ -202,9 +255,12 @@ actor RAWorker {
         return "\(active) of \(core)"
     }
 
-    /// Sends ra-pending.txt ("id TAB unix time"), always as Casual (h=0).
+    /// Sends ra-pending.txt ("id TAB unix time"), always as Casual (h=0). An unlock is dropped
+    /// only when RA has it or refuses that achievement itself; with no connection, a busy server
+    /// or an expired sign-in it waits.
     func sync(dir: URL, user: String, token: String) async throws -> [String] {
         let files = RAFiles(dir: dir)
+        if files.signInExpired { return [] }
         let fm = FileManager.default
         let pending = dir.appendingPathComponent("ra-pending.txt"), sending = dir.appendingPathComponent("ra-sending.txt")
         // taken whole (a rename): the game's next unlock starts a new ra-pending.txt
@@ -222,8 +278,17 @@ actor RAWorker {
             do {
                 let r = try await post("awardachievement", ["u": user, "t": token, "a": id, "h": "0", "v": md5(id + user + "0")])
                 let err = (r["Error"] as? String) ?? ""
+                let http = (r["_http"] as? Int) ?? 0
                 NSLog("[ra] unlock %@ (Casual): %@", id, r["Success"] as? Bool == true ? "sent" : err)
-                sent.append(id)   // sent, already there, or refused for good: not retried forever
+                if Self.signInRefused(r) {
+                    failed = expired(files)
+                    left.append(line)
+                } else if http == 429 || http >= 500 {
+                    failed = RAError("RetroAchievements is busy: \(err)")
+                    left.append(line)
+                } else {
+                    sent.append(id)   // sent, already there, or that achievement refused: not retried forever
+                }
             } catch {
                 failed = error
                 left.append(line)
@@ -273,6 +338,20 @@ struct RAFiles {
     func lines(_ name: String) -> [String] {
         guard let t = try? String(contentsOf: dir.appendingPathComponent(name), encoding: .utf8) else { return [] }
         return t.split(separator: "\n").map { $0.replacingOccurrences(of: "\r", with: "") }.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+
+    /// RetroAchievements no longer takes the kept sign-in (RAWorker.signInRefused).
+    var signInExpired: Bool { FileManager.default.fileExists(atPath: dir.appendingPathComponent("ra-expired.txt").path) }
+
+    func append(_ name: String, _ add: [String]) throws {
+        if add.isEmpty { return }
+        let url = dir.appendingPathComponent(name)
+        let text = Data((add.joined(separator: "\n") + "\n").utf8)
+        if let h = try? FileHandle(forWritingTo: url) {
+            h.seekToEndOfFile(); h.write(text); try h.close()
+        } else {
+            try text.write(to: url)
+        }
     }
 
     func waiting() -> Int { lines("ra-pending.txt").count + lines("ra-sending.txt").count }
