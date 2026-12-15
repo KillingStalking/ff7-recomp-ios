@@ -59,6 +59,10 @@ COMMON=(-DCMAKE_BUILD_TYPE=Release -DLLVM_TARGETS_TO_BUILD=AArch64
   -DLLVM_INCLUDE_DOCS=OFF -DCLANG_INCLUDE_TESTS=OFF -DCLANG_INCLUDE_DOCS=OFF
   -DCLANG_ENABLE_STATIC_ANALYZER=OFF -DCLANG_ENABLE_ARCMT=OFF -DCLANG_PLUGIN_SUPPORT=OFF)
 
+# What ships in the app holds no folder of this Mac (its user name): __FILE__ in LLVM's asserts
+# and unreachables would name the source path, so map it to a neutral one.
+MAP="-ffile-prefix-map=$ROOT=/ff7recomp -ffile-prefix-map=$HOME=/home"
+
 echo "== the Mac's table generators (for cross-building)"
 HOST="$W/host"
 if [[ ! -x "$HOST/bin/clang-tblgen" ]]; then
@@ -71,6 +75,7 @@ IOS="$W/iphoneos"
 cmake -S "$SRC/llvm" -B "$IOS" -G "Unix Makefiles" "${COMMON[@]}" \
   -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 \
   -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 -DCMAKE_MACOSX_BUNDLE=OFF \
+  -DCMAKE_C_FLAGS="$MAP" -DCMAKE_CXX_FLAGS="$MAP" \
   -DLLVM_ENABLE_PROJECTS="clang;lld" \
   -DLLVM_HOST_TRIPLE=arm64-apple-ios17.0 -DLLVM_DEFAULT_TARGET_TRIPLE=arm64-apple-ios17.0 \
   -DLLVM_TABLEGEN="$HOST/bin/llvm-tblgen" -DCLANG_TABLEGEN="$HOST/bin/clang-tblgen" \
@@ -86,7 +91,7 @@ echo "== the entry points (ff7_toolchain.cpp, clang's cc1_main.cpp)"
 OBJ="$W/obj"
 mkdir -p "$OBJ"
 CXX=(xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=17.0 -std=c++17 -O2
-  -fno-rtti -fno-exceptions -fvisibility-inlines-hidden
+  -fno-rtti -fno-exceptions -fvisibility-inlines-hidden $MAP
   -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS
   -I "$SRC/llvm/include" -I "$IOS/include" -I "$SRC/clang/include" -I "$IOS/tools/clang/include"
   -I "$SRC/lld/include" -I "$IOS/tools/lld/include")
@@ -110,6 +115,7 @@ cmake -S "$W/capstone-$CS_VER" -B "$W/capstone-ios" -G "Unix Makefiles" -DCMAKE_
   -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=arm64 -DCMAKE_OSX_SYSROOT=iphoneos \
   -DCMAKE_OSX_ARCHITECTURES=arm64 -DCAPSTONE_BUILD_MACOS_THIN=ON -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 \
   -DCMAKE_MACOSX_BUNDLE=OFF -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=OFF \
+  -DCMAKE_C_FLAGS="$MAP" \
   -DCAPSTONE_ARCHITECTURE_DEFAULT=OFF -DCAPSTONE_X86_SUPPORT=ON -DCAPSTONE_BUILD_TESTS=OFF \
   -DCAPSTONE_BUILD_CSTOOL=OFF -DCAPSTONE_INSTALL=OFF >/dev/null
 cmake --build "$W/capstone-ios" -j "$JOBS" >/dev/null

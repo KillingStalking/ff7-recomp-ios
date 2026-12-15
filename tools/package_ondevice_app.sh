@@ -83,6 +83,23 @@ if nm -gU "$APP/Frameworks/libff7_guest.dylib" | grep -q " _recomp_dispatch_tabl
   echo "the stand-in game library holds more than the stand-in: refusing" >&2; exit 1
 fi
 
+echo "== no debug entries"
+# Release keeps the debug map (stabs: the object and source files' paths, which name this Mac's
+# user). strip -S drops only those; the symbol names stay, which save states key on
+# (shim_ids.cpp reads FF7RecompKit's symbol table). The app is signed later, by the installer.
+for bin in "$APP/FF7RecompOnDevice" "$APP"/Frameworks/*.dylib; do
+  xcrun strip -S "$bin"
+done
+
+echo "== no folder of this Mac in it"
+# the home folder names the Mac's user: a source path left in a binary (__FILE__, debug info)
+HOME_HITS="$(find "$APP" -type f -print0 | xargs -0 grep -l -F -a "$HOME/" 2>/dev/null || true)"
+if [ -n "$HOME_HITS" ]; then
+  echo "this Mac's home folder is named inside the app: refusing" >&2
+  echo "$HOME_HITS" | sed "s#^$APP/#  #" >&2
+  exit 1
+fi
+
 echo "== $IPA_NAME"
 IPA="$OUT/$IPA_NAME"
 STAGE="$(mktemp -d)"
