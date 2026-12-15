@@ -200,7 +200,8 @@ struct BattleMenuView: View {
         let rows = wide ? 2 : 4
         let shown = wide ? cols * 2 : cols
         let on = { (col: Int, row: Int) in menu.st == 1 && menu.cc.count == 2 && menu.cc[0] == col && menu.cc[1] == row }
-        // on the panel the buttons grow to fill the window (as Android's), from 38 up to 64 tall
+        // the buttons grow to fill the window (as Android's): on the panel from 38 up to 64 tall,
+        // in the tray from its row height up to 96
         let grid = { (rowH: CGFloat) -> AnyView in
             let gridH = CGFloat(rows) * rowH + CGFloat(rows - 1) * gap
             return AnyView(
@@ -240,7 +241,16 @@ struct BattleMenuView: View {
             .padding(.vertical, 2))
         }
         if wide {
-            return AnyView(ScrollView { grid(rowH) })
+            // the tray: its two rows fill the height it has; only when that is less than the
+            // tray's row height do they scroll
+            return AnyView(GeometryReader { g in
+                let fit = (g.size.height - 4 - gap) / 2
+                if fit >= rowH {
+                    grid(min(fit, 96))
+                } else {
+                    ScrollView { grid(rowH) }
+                }
+            })
         }
         return AnyView(GeometryReader { g in
             grid(max(rowH, min(64, (g.size.height - 4 - CGFloat(rows - 1) * gap) / CGFloat(rows))))
