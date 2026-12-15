@@ -26,6 +26,8 @@ final class GitHubReporter: ObservableObject {
 
     @Published private(set) var state: State = .signedOut
     @Published var error: String?
+    /// GitHub's page in the in-app browser card (InAppBrowser); nil when it's closed.
+    @Published var browser: URL?
     private var pollTask: Task<Void, Never>?
 
     var available: Bool { !Self.clientID.isEmpty }
@@ -65,6 +67,7 @@ final class GitHubReporter: ObservableObject {
                         let login = (user["login"] as? String) ?? "GitHub"
                         Keychain.write(login: login, token: token)
                         state = .signedIn(login: login)
+                        browser = nil
                         onSignedIn?()
                         return
                     }
@@ -80,20 +83,23 @@ final class GitHubReporter: ObservableObject {
             } catch is CancellationError {
             } catch {
                 self.error = error.localizedDescription
+                browser = nil
                 if case .waiting = state { state = .signedOut }
             }
         }
     }
 
-    /// Copies the code and opens GitHub's page to enter it (again, if the player came back).
+    /// Copies the code and opens GitHub's page to enter it in a card over the app (again, if the
+    /// player closed it). Not Safari: FF7Recomp would go to the background and lose its network.
     func openVerification() {
         guard case .waiting(let code, let url) = state else { return }
         UIPasteboard.general.string = code
-        UIApplication.shared.open(url)
+        browser = url
     }
 
     func cancelSignIn() {
         pollTask?.cancel()
+        browser = nil
         if case .waiting = state { state = .signedOut }
     }
 

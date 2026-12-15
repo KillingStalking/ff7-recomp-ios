@@ -3,12 +3,12 @@ import SwiftUI
 /// Report a problem: a line about what happened (optional), then Send. The report goes to
 /// FF7Recomp's GitHub issues with the version, device, mods, settings and the logs in it.
 /// Signed in to GitHub (once, in the app): Send posts it. Otherwise the first Send signs in and
-/// posts when that's done; or "Open GitHub's form instead" fills in the form in Safari.
+/// posts when that's done; or "Open GitHub's form instead" fills in the form. GitHub's pages open
+/// in a card over the app (InAppBrowser), so the app keeps its network while the player is there.
 struct ReportView: View {
     /// Shown after a crash: says so at the top.
     var afterCrash = false
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @ObservedObject private var github = GitHubReporter.shared
     @State private var what = ""
     @State private var includeLogs = true
@@ -16,6 +16,7 @@ struct ReportView: View {
     @State private var sent: URL?
     @State private var error: String?
     @State private var zip: URL?
+    @State private var page: URL?
     @FocusState private var typing: Bool
 
     var body: some View {
@@ -25,7 +26,7 @@ struct ReportView: View {
                     Section {
                         Label("Report sent. Thank you!", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.green)
-                        Link(destination: sent) { Label("See it on GitHub", systemImage: "safari") }
+                        Button { page = sent } label: { Label("See it on GitHub", systemImage: "safari") }
                     } footer: {
                         Text("Replies to it come to you from GitHub.")
                     }
@@ -41,6 +42,8 @@ struct ReportView: View {
                 }
             }
             .sheet(item: $zip) { ShareSheet(items: [$0]).ignoresSafeArea() }
+            .sheet(item: $github.browser) { InAppBrowser(url: $0).ignoresSafeArea() }
+            .sheet(item: $page) { InAppBrowser(url: $0).ignoresSafeArea() }
             .onChange(of: github.error) { if let e = github.error { error = e; github.error = nil } }
             .alert("Couldn't send the report", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -77,7 +80,7 @@ struct ReportView: View {
                 }
             case .waiting(let code, _):
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Enter this code on GitHub, then come back:").font(.subheadline)
+                    Text("Paste this code on GitHub's page and approve it. The page closes by itself when you're signed in:").font(.subheadline)
                     Text(code).font(.system(.title, design: .monospaced).weight(.semibold)).textSelection(.enabled)
                     HStack { ProgressView(); Text("Waiting for GitHub… the report sends by itself.").foregroundStyle(.secondary) }
                         .font(.footnote)
@@ -147,7 +150,7 @@ struct ReportView: View {
     }
 
     private func openForm() {
-        openURL(LogBundle.prefilledReportURL(what: what))
+        page = LogBundle.prefilledReportURL(what: what)
     }
 }
 
