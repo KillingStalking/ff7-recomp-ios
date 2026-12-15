@@ -36,6 +36,26 @@ for need in "$ROOT/build-kit-ios/libff7_bundle.a" "$ROOT/build-ios-toolchain/iph
   [ -f "$need" ] || { echo "missing $need (see the header)" >&2; exit 1; }
 done
 
+# The engine the app carries is the kit's (make_builder_kit.sh). A kit older than the engine's
+# sources ships an app without the latest engine changes, quietly (Android 2.0.44 went out with
+# a kit from before 2.0.43 and lost the live area map; their 2.0.45). FF7_ALLOW_OLD_KIT=1 skips
+# this (a launcher-only change, on purpose, with the kit known to be right).
+KIT_LIB="$ROOT/build-kit-ios/libff7_bundle.a"
+CORE="$ROOT/external/ff7-recomp-core"
+[ -f "$ROOT/build-builder/kit/VERSION" ] || { echo "missing build-builder/kit (tools/make_builder_kit.sh)" >&2; exit 1; }
+if [ "${FF7_ALLOW_OLD_KIT:-}" != "1" ]; then
+  newer="$( { find "$ROOT/src" "$ROOT/CMakeLists.txt" \
+                  "$CORE/src" "$CORE/cmake" "$CORE/patches" "$CORE/tools" \
+                  "$CORE/external/FFNx/src" "$CORE/external/FFNx/misc" \
+                  -type f -newer "$KIT_LIB" ! -name '.DS_Store' 2>/dev/null || true; } \
+            | sed "s|^$ROOT/||" | head -8)"
+  if [ -n "$newer" ]; then
+    echo "the build kit is older than these engine sources; run tools/make_builder_kit.sh first:" >&2
+    echo "$newer" | sed 's/^/  /' >&2
+    exit 1
+  fi
+fi
+
 echo "== what the app carries"
 bash "$ROOT/tools/stage_ondevice_builder.sh" | tail -1
 
