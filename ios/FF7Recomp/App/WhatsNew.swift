@@ -16,6 +16,8 @@ enum WhatsNew {
 
     static let notes: [String: [Point]] = [
         "1.1": [
+            Point(symbol: "tv.fill", tint: .pink, title: "Play on your TV",
+                  detail: "Turn on Screen Mirroring (or plug in a cable) and the game plays on the TV, while your device shows the status panel full screen with the touch pad at its sides."),
             Point(symbol: "arrow.uturn.backward.circle.fill", tint: .green, title: "Pick up where you left off",
                   detail: "If iOS closes FF7Recomp while it's in the background, Play offers to continue right where you were, a few seconds after the logos."),
             Point(symbol: "map.fill", tint: .blue, title: "A map of where you are",
