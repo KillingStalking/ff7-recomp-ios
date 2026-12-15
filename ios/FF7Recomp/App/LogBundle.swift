@@ -153,11 +153,20 @@ enum LogBundle {
 
     /// Takes the app's own folder (and, in the simulator, the Mac's home folder, which holds the
     /// Mac's user name) out of text that is posted publicly: "~" stands for the app's folder.
+    /// Any app folder counts, not only this one: a log written before a reinstall or update names
+    /// the folder iOS gave the app then, with its own install ID.
     static func scrub(_ text: String) -> String {
-        var t = text.replacingOccurrences(of: NSHomeDirectory(), with: "~")
-        // a path from elsewhere: /Users/<name>/... (simulator, Mac) or /var/mobile/Containers/.../<UUID>
-        if let r = try? NSRegularExpression(pattern: "/Users/[^/\\s]+/") {
-            t = r.stringByReplacingMatches(in: t, range: NSRange(t.startIndex..., in: t), withTemplate: "/Users/~/")
+        var t = text.replacingOccurrences(of: "/private" + NSHomeDirectory(), with: "~")
+            .replacingOccurrences(of: NSHomeDirectory(), with: "~")
+        // a path from elsewhere: /var/mobile/Containers/Data/Application/<UUID> (device),
+        // .../Devices/<UUID>/data/Containers/... (simulator), /Users/<name>/... (simulator, Mac)
+        let rules = [
+            ("(/private)?(/[^\\s\"']*)?/[Cc]ontainers/(Data/Application|Bundle/Application|Shared/AppGroup)/[0-9A-Fa-f-]{36}", "~"),
+            ("/Users/[^/\\s]+/", "/Users/~/"),
+        ]
+        for (pattern, with) in rules {
+            guard let r = try? NSRegularExpression(pattern: pattern) else { continue }
+            t = r.stringByReplacingMatches(in: t, range: NSRange(t.startIndex..., in: t), withTemplate: with)
         }
         return t
     }
