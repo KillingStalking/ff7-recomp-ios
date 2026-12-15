@@ -30,6 +30,8 @@ enum WhatsNew {
                   detail: "Settings › Display › Sharpen makes small details crisper, without halos."),
             Point(symbol: "square.stack.3d.down.right.fill", tint: .teal, title: "Save states that last",
                   detail: "States you save from now on still load after an update. One made by an older version says so instead of stopping the game."),
+            Point(symbol: "gamecontroller.fill", tint: .indigo, title: "Game Mode",
+                  detail: "iOS now treats FF7Recomp as a game: Game Mode turns on while you play, for steadier frames and less lag from controllers and AirPods."),
         ],
     ]
 
