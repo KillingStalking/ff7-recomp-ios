@@ -1,0 +1,170 @@
+import SwiftUI
+import UIKit
+
+/// TV mode: with a TV connected (AirPlay Screen Mirroring, or a cable), the game plays on the TV
+/// and the device shows the status panel full screen, with the on-screen pad beside it.
+///
+/// iOS gives the app a second scene for the TV (the external-display role: from iOS 27 offered by
+/// the play view, TVAccessory; before that AppDelegate). Its
+/// window shows the game's picture while a game is open, and FF7Recomp's name before then. The
+/// engine draws into one CAMetalLayer for its whole life (bgfx takes it at boot), so the game's
+/// view itself moves between the device and the TV (GameSurface); the engine only sees the
+/// drawable's size change, as when an iPhone Duo folds.
+@MainActor
+final class TVScreen: ObservableObject {
+    static let shared = TVScreen()
+
+    /// A TV is connected and FF7Recomp has a window on it.
+    @Published private(set) var connected = TVScreen.pretend
+    /// -FF7TVMode (debug builds): the device's side of TV mode with no TV (the simulator's TV
+    /// only mirrors the screen), for looking at the layout.
+    #if DEBUG
+    static let pretend = ProcessInfo.processInfo.arguments.contains("-FF7TVMode")
+    #else
+    static let pretend = false
+    #endif
+    /// The play view is open (GameHostView): the game's picture goes to the TV.
+    @Published var gameOpen = false
+
+    /// Whether the game's picture is on the TV now.
+    var playsOnTV: Bool { connected && gameOpen }
+
+    fileprivate func set(connected: Bool) {
+        guard connected != self.connected else { return }
+        self.connected = connected
+        EventLog.write("TV \(connected ? "connected" : "gone")")
+    }
+}
+
+/// The TV's scene: a window with TVRootView. Named in Info.plist's scene manifest.
+@objc(FF7TVSceneDelegate)
+final class TVSceneDelegate: NSObject, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        let host = UIHostingController(rootView: TVRootView())
+        host.view.backgroundColor = .black
+        window.rootViewController = host
+        window.isHidden = false
+        self.window = window
+        let size = scene.screen.bounds.size
+        EventLog.write("TV screen \(Int(size.width))x\(Int(size.height)) @\(scene.screen.scale)x, \(scene.screen.maximumFramesPerSecond) Hz")
+        Task { @MainActor in TVScreen.shared.set(connected: true) }
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        Task { @MainActor in TVScreen.shared.set(connected: false) }
+        window = nil
+    }
+}
+
+/// What the TV shows: the game's picture, as large as the TV allows at the picture's own aspect
+/// ratio; before a game is open, FF7Recomp's name.
+struct TVRootView: View {
+    @ObservedObject private var tv = TVScreen.shared
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                Color.black
+                if tv.playsOnTV {
+                    let aspect = AspectMode.playing.ratio
+                    let width = min(geo.size.width, geo.size.height * aspect)
+                    MetalSurfaceView()
+                        .frame(width: width, height: width / aspect)
+                } else {
+                    VStack(spacing: 14) {
+                        Text("FF7Recomp")
+                            .font(.system(size: 64, weight: .bold))
+                        Text("Start the game on your \(Device.name) to play it here.")
+                            .font(.system(size: 28))
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                    .foregroundStyle(.white)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/// The game's one view (FF7MetalView, with the CAMetalLayer the engine draws into). Whichever
+/// MetalSurfaceView is on screen holds it: the play view's on the device, or the TV's.
+@MainActor
+enum GameSurface {
+    static let view = FF7MetalView(frame: .zero)
+}
+
+/// Shows the game's view (GameSurface) here, taking it from wherever it was.
+struct MetalSurfaceView: UIViewRepresentable {
+    var reflection = false
+    var glowScale: CGFloat = 0
+
+    func makeUIView(context: Context) -> SurfaceHost {
+        let host = SurfaceHost()
+        host.backgroundColor = .black
+        return host
+    }
+
+    func updateUIView(_ host: SurfaceHost, context: Context) {
+        let view = GameSurface.view
+        view.reflection = reflection
+        view.glowScale = glowScale
+        host.adopt(view)
+    }
+
+    static func dismantleUIView(_ host: SurfaceHost, coordinator: ()) {
+        // only if it is still here: the other screen may have taken it already
+        if GameSurface.view.superview === host { GameSurface.view.removeFromSuperview() }
+    }
+}
+
+final class SurfaceHost: UIView {
+    func adopt(_ view: UIView) {
+        guard view.superview !== self else { return }
+        view.removeFromSuperview()
+        view.frame = bounds
+        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(view)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        for v in subviews { v.frame = bounds }
+    }
+}
+
+/// From iOS 27 the TV's scene comes only to a view controller that offers it (a scene accessory);
+/// before that iOS connected it on its own (AppDelegate, Info.plist). The play view carries one
+/// of these, so the game goes to the TV while it's open. Invisible, and takes no touches.
+struct TVAccessory: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> TVAccessoryController { TVAccessoryController() }
+    func updateUIViewController(_ controller: TVAccessoryController, context: Context) {}
+    static func dismantleUIViewController(_ controller: TVAccessoryController, coordinator: ()) {
+        controller.withdraw()
+    }
+}
+
+final class TVAccessoryController: UIViewController {
+    private var registration: AnyObject?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.isUserInteractionEnabled = false
+        guard #available(iOS 27.0, *) else { return }
+        let configuration = UISceneConfiguration(name: nil, sessionRole: .windowExternalDisplayNonInteractive)
+        configuration.delegateClass = TVSceneDelegate.self
+        registration = registerSceneAccessory(.externalNonInteractive(sceneConfiguration: configuration))
+        EventLog.write("TV offered")
+    }
+
+    /// The play view closed: the TV goes back to mirroring.
+    func withdraw() {
+        guard #available(iOS 27.0, *), let offer = registration as? UISceneAccessoryRegistration else { return }
+        unregisterSceneAccessory(offer)
+        registration = nil
+    }
+}

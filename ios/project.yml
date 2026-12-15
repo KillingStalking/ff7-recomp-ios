@@ -111,6 +111,12 @@ targets:
         UIFileSharingEnabled: true
         NSCameraUsageDescription: "FF7Recomp uses the camera only to scan the Steam sign-in code the FF7Recomp Builder shows on your Mac."
         CADisableMinimumFrameDurationOnPhone: true   # 120 Hz screens may run above 60 (Frame rate: 120 FPS)
+        UIApplicationSceneManifest:            # a TV gets its own scene, where the game plays (TVScreen.swift)
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleExternalDisplayNonInteractive:
+              - UISceneConfigurationName: TV
+                UISceneDelegateClassName: FF7TVSceneDelegate
         LSApplicationCategoryType: public.app-category.role-playing-games   # a game: iOS turns on Game Mode
         GCSupportsGameMode: true
         LSSupportsOpeningDocumentsInPlace: true

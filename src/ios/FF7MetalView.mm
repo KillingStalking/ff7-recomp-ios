@@ -298,6 +298,8 @@ extern "C" float ff7_platform_edr_headroom(void) { return g_edr_headroom; }
   id<MTLDevice> _device;
   id<MTLCommandQueue> _queue;
   CADisplayLink *_link;
+  /* the screen _link follows: the device's, or a TV's (TV mode moves this view there) */
+  __weak UIScreen *_linkScreen;
   CAMetalLayer *_metal;
   /* the small blurred copy, behind the game layer: enlarged over the bars (glow) or mirrored
    * below the picture (reflection) */
@@ -402,6 +404,15 @@ extern "C" float ff7_platform_edr_headroom(void) { return g_edr_headroom; }
 
 - (void)didMoveToWindow {
   [super didMoveToWindow];
+  /* on a TV the frames follow its refresh (60 Hz, as a rule), not the device's */
+  UIScreen *screen = self.window.windowScene.screen;
+  if (screen && screen != _linkScreen) {
+    [_link invalidate];
+    _link = [screen displayLinkWithTarget:self selector:@selector(tick:)];
+    _link.preferredFrameRateRange = CAFrameRateRangeMake(30, 120, 120);
+    [_link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+    _linkScreen = screen;
+  }
   _link.paused = (self.window == nil);
   [self updateBackdrop];
 }

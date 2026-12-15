@@ -41,6 +41,7 @@ everyday words for things, such as "fast forward" and "cheats".
 5. **[Ways to hold your device](#ways-to-hold-your-device)**
     - [What each device shows](#what-each-device-shows)
     - [Side by side](#side-by-side)
+    - [Play on a TV](#play-on-a-tv)
 6. **[Controls](#controls)**
     - [The touch buttons](#the-touch-buttons)
     - [Button combinations](#button-combinations)
@@ -379,6 +380,36 @@ Good to know:
   [Size and layout](#move-and-resize-the-buttons).
 - While Side by side is on, the [Single Screen Mode](#single-screen-mode) settings are hidden. The
   battle tray, Enemy HP and side tray aren't needed, since the panel shows the same things.
+
+### Play on a TV
+
+Connect a TV and the game plays on the TV, while your device becomes the status panel and the touch
+pad.
+
+- **How:** AirPlay to an Apple TV or AirPlay TV (Control Center › **Screen Mirroring**), or a cable
+  (USB-C to HDMI, or a Lightning adapter)
+- **Starts as:** On whenever a TV is connected; there's no setting
+- **Works on:** every iPhone and iPad
+
+What you see:
+
+- **On the TV:** the game, as large as the TV allows, with bars at the sides when the picture is 4:3.
+  Before you start the game it shows FF7Recomp's name. The sound goes to the TV too.
+- **On the device, sideways:** the status panel with its buttons below it, as wide and tall as the
+  screen allows. The touch pad keeps to the two sides: on the left L1 and R1, Select and Start in two
+  rows at the top and the d-pad level with the A button, and on the right the four main buttons, as in
+  [Side by side](#side-by-side).
+- **On an iPhone Duo or iPad held upright:** the status panel and its buttons from top to bottom, with
+  the touch pad in the columns beside them.
+
+Good to know:
+
+- Connect or disconnect the TV at any moment. The game moves over and keeps going.
+- With a [game controller](#game-controllers) connected the touch pad hides, as it does without a TV,
+  and the panel takes the whole width.
+- The game keeps the device's [frame rate](#frame-rate) setting, but a TV usually shows at most 60
+  frames a second.
+- [Size and layout](#move-and-resize-the-buttons) doesn't change the TV layout yet.
 
 ---
 

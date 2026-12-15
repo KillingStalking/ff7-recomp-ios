@@ -183,6 +183,14 @@
   "text": "Puts the status panel beside the game when you hold the device sideways, so you can have both without turning it upright. The picture gets smaller to make room. Where: Settings › Status panel › Side by side. Starts as: Off. Works on: every iPhone and iPad, held sideways. Swap sides, which appears under it once it's on, puts the panel on the left and the game on the right. Good to know: The touch pad gets its own layout for each side: with the panel on the right, the four main buttons stand in a column at the screen's edge. You can change each one in Size and layout. While Side by side is on, the Single Screen Mode settings are hidden. The battle tray, Enemy HP and side tray aren't needed, since the panel shows the same things."
  },
  {
+  "id": "play-on-a-tv",
+  "title": "Play on a TV",
+  "level": 3,
+  "chapter": "Ways to hold your device",
+  "words": [],
+  "text": "Connect a TV and the game plays on the TV, while your device becomes the status panel and the touch pad. How: AirPlay to an Apple TV or AirPlay TV (Control Center › Screen Mirroring), or a cable (USB-C to HDMI, or a Lightning adapter) Starts as: On whenever a TV is connected; there's no setting. Works on: every iPhone and iPad. What you see: On the TV: the game, as large as the TV allows, with bars at the sides when the picture is 4:3. Before you start the game it shows FF7Recomp's name. The sound goes to the TV too. On the device, sideways: the status panel with its buttons below it, as wide and tall as the screen allows. The touch pad keeps to the two sides: on the left L1 and R1, Select and Start in two rows at the top and the d-pad level with the A button, and on the right the four main buttons, as in Side by side. On an iPhone Duo or iPad held upright: the status panel and its buttons from top to bottom, with the touch pad in the columns beside them. Good to know: Connect or disconnect the TV at any moment. The game moves over and keeps going. With a game controller connected the touch pad hides, as it does without a TV, and the panel takes the whole width. The game keeps the device's frame rate setting, but a TV usually shows at most 60 frames a second. Size and layout doesn't change the TV layout yet."
+ },
+ {
   "id": "controls",
   "title": "Controls",
   "level": 2,

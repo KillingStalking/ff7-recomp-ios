@@ -173,12 +173,25 @@ extension PlayLayout {
         let pill = CGSize(width: 72 * s, height: 40 * s)
         let pairGap = PlayLayout.gap * 2 * s
         let rowY = topY + pill.height / 2
+        // TV mode, sideways: two rows at the left
+        let stacked = tv && panelSide == .right
+        let step = pill.height + pairGap
+        func row(_ x: CGFloat, _ n: CGFloat) -> CGPoint {
+            CGPoint(x: x, y: rowY + (stacked ? n * step : 0))
+        }
         let half = (pairGap + pill.width) / 2
         let corner = CGPoint(x: screen.width, y: screen.height)   // bottom right
         var dpadAt = dpad, dpadSide = PlayLayout.cluster
         var ok = (at(face, 40, 8), CGFloat(70)), back = (at(face, -30, 44), CGFloat(62))
         var menu = (at(face, 30, -58), CGFloat(50)), swap = (at(face, -36, -48), CGFloat(50))
         switch panelSide {
+        case .right where tv:
+            // TV mode: the face buttons as side by side; the side by side d-pad at the left, level
+            // with OK; L1 / R1 and Select / Start at the top (placed below)
+            ok.0 = at(corner, -40, -197); back.0 = at(corner, -57, -129)
+            menu.0 = at(corner, -31, -264); swap.0 = at(corner, -33, -321)
+            dpadAt = CGPoint(x: leftX, y: ok.0.y)
+            dpadSide = PlayLayout.cluster * 0.73
         case .right:
             // side by side, panel on the right: the face buttons one above another in the column
             // at the screen's right edge, curving in a little at the bottom for the thumb: Switch
@@ -203,10 +216,11 @@ extension PlayLayout {
             PadItem(element: .back, center: back.0, size: circle(back.1)),
             PadItem(element: .menu, center: menu.0, size: circle(menu.1)),
             PadItem(element: .swap, center: swap.0, size: circle(swap.1)),
-            PadItem(element: .l1, center: CGPoint(x: rowLeftX - half, y: rowY), size: pill),
-            PadItem(element: .select, center: CGPoint(x: rowLeftX + half, y: rowY), size: pill),
-            PadItem(element: .start, center: CGPoint(x: rowRightX - half, y: rowY), size: pill),
-            PadItem(element: .r1, center: CGPoint(x: rowRightX + half, y: rowY), size: pill),
+            // TV mode: L1 / R1 on top, Select / Start under them
+            PadItem(element: .l1, center: row(rowLeftX - half, 0), size: pill),
+            PadItem(element: .select, center: stacked ? row(rowLeftX - half, 1) : row(rowLeftX + half, 0), size: pill),
+            PadItem(element: .start, center: stacked ? row(rowRightX + half, 1) : row(rowRightX - half, 0), size: pill),
+            PadItem(element: .r1, center: row(rowRightX + half, 0), size: pill),
         ]
     }
 }

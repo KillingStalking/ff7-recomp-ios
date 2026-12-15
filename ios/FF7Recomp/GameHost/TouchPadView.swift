@@ -28,6 +28,13 @@ import UIKit
 /// edge beyond it; with it on the left the d-pad lies over its lower corner (PadLayout). As FF7Recomp for
 /// Android's Side by side layout (1.1.35-1.1.37).
 ///
+/// TV mode (TVScreen: the game on a TV): no picture here. Sideways, the status panel takes all
+/// the room the pad leaves, the whole height: the face buttons in a narrow column at the right
+/// edge as side by side with the panel on the right, and as much room at the left, with L1 /
+/// R1 and Select / Start in two rows at its top (clear of a camera mid-height on that edge) and
+/// the d-pad level with OK. Each side keeps room past its buttons to move them. Upright, the panel takes the
+/// whole height between the pad's columns.
+///
 /// Where each part goes exactly, and the player's own layout: PadLayout.swift.
 struct PlayLayout {
     /// Side by side: which side of the screen the status panel takes.
@@ -38,6 +45,7 @@ struct PlayLayout {
     static let cluster = button * 3 + gap * 2 // 152: one d-pad or face-button cluster
     static let edge: CGFloat = 8              // margin to the screen edge and the picture
     static let faceColumn: CGFloat = 92       // side by side, panel on the right: the face buttons' column
+    static let tvSide: CGFloat = 152          // TV mode, sideways: each side's room for the pad (two pills wide)
 
     let screen: CGSize
     let picture: CGRect
@@ -57,9 +65,12 @@ struct PlayLayout {
     let deck: CGRect?          // portrait: the panel's command buttons
     let deckColumns: Int       // buttons per row in the deck
     let panelSide: PanelSide?  // landscape side by side: the panel's side (nil: not side by side)
-    /// The player's pad layout is kept per screen size, and apart for each Side by side panel side.
+    /// TV mode: the game is on a TV, the status panel and the pad here.
+    private(set) var tv = false
+    /// The player's pad layout is kept per screen size, and apart for each Side by side panel side
+    /// and for TV mode.
     var padKey: String {
-        PadSettings.screenKey(screen) + (panelSide.map { "-beside-\($0.rawValue)" } ?? "")
+        PadSettings.screenKey(screen) + (tv ? "-tv" : panelSide.map { "-beside-\($0.rawValue)" } ?? "")
     }
     /// The quit and guide buttons sit on the status panel's top right, which keeps that room free
     /// (with the pad shown side by side they stand in the face-button column instead).
@@ -72,9 +83,15 @@ struct PlayLayout {
     /// the picture keeps to the top of the screen, for the screen reflection below it. `fold`:
     /// upright, the screen folds across the middle (the iPhone Duo), so nothing sits there.
     /// `sideBySide`: in landscape, the status panel beside the picture, on that side.
+    /// `tv`: TV mode, no picture on this screen.
     init(size: CGSize, safe: EdgeInsets, padHidden: Bool = false, aspect: CGFloat = 4.0 / 3.0,
-         pictureAtTop: Bool = false, fold: Bool = true, sideBySide: PanelSide? = nil) {
-        if size.height > size.width {
+         pictureAtTop: Bool = false, fold: Bool = true, sideBySide: PanelSide? = nil, tv: Bool = false) {
+        if tv && size.height > size.width {
+            self.init(portrait: size, safe: safe, padHidden: padHidden, aspect: aspect, fold: fold, picture: false)
+            self.tv = true
+        } else if tv {
+            self.init(tv: size, safe: safe, padHidden: padHidden)
+        } else if size.height > size.width {
             self.init(portrait: size, safe: safe, padHidden: padHidden, aspect: aspect, fold: fold)
         } else if let side = sideBySide {
             self.init(sideBySide: size, safe: safe, padHidden: padHidden, aspect: aspect, side: side)
@@ -187,19 +204,64 @@ struct PlayLayout {
         showsPad = !padHidden
     }
 
+    /// TV mode, sideways: the status panel as wide and tall as the pad allows; the face buttons'
+    /// column at the right edge as side by side with the panel on the right (quit and the guide
+    /// button at its top); at the left L1 / R1 and Select / Start in two rows and the d-pad level
+    /// with OK. With the pad hidden the panel takes the width.
+    private init(tv size: CGSize, safe: EdgeInsets, padHidden: Bool) {
+        screen = size
+        panelSide = .right
+        tv = true
+        let gutter: CGFloat = 8
+        let scale: CGFloat = size.height >= 600 ? 1 : 0.85
+        self.scale = scale
+        column = Self.cluster * 0.73 * scale + 4       // the d-pad's column: a side by side d-pad
+        // each side keeps some room past its buttons, to move them in Size and layout
+        let room = padHidden ? 0 : Self.tvSide * scale
+        let x0 = padHidden ? safe.leading + Self.edge : Self.edge
+        let x1 = size.width - max(safe.trailing + Self.edge, room + (padHidden ? 0 : gutter))
+        let top = safe.top + Self.edge, bottom = size.height - max(safe.bottom, Self.edge)
+        // the d-pad sits mid-height, so it keeps clear of a camera on that edge, and the panel of it
+        let padX = max(x0, safe.leading) + column / 2
+        let px = padHidden ? x0 : max(x0 + room, padX + column / 2) + gutter
+        picture = CGRect(x: x0, y: top, width: 0, height: 0)
+        let deckHeight: CGFloat = CompanionDeck.rowHeight
+        deckColumns = 5
+        deck = CGRect(x: px, y: bottom - deckHeight, width: x1 - px, height: deckHeight)
+        panel = CGRect(x: px, y: top, width: x1 - px, height: bottom - deckHeight - Self.edge - top)
+        leftX = padX
+        rightX = x1 + room / 2
+        rowLeftX = x0 + room / 2    // L1 / R1, and Select / Start under them (PadLayout)
+        rowRightX = rowLeftX
+        if padHidden {
+            // quit and the guide button end the panel's top row
+            quitX = x1 - 18 * scale
+            quitY = top + 17 - 18 * scale
+        } else {
+            quitX = size.width - 33 * scale
+            quitY = safe.top + 2 * Self.edge
+        }
+        topY = safe.top + 2 * Self.edge
+        bottomY = size.height - Self.edge
+        clusterY = bottomY - column / 2
+        showsPad = !padHidden
+    }
+
     /// Upright: picture on top; pad columns at the sides and the status panel between them.
     /// With a fold (the iPhone Duo folds across the middle) the picture keeps to the top half and
     /// everything else starts below the middle, so nothing sits on the fold. Without one (an
     /// iPad) the picture is at the top of the screen and the rest uses all the space below it.
-    private init(portrait size: CGSize, safe: EdgeInsets, padHidden: Bool, aspect: CGFloat, fold: Bool) {
+    /// `picture` false (TV mode): no picture, the rest starts at the top.
+    private init(portrait size: CGSize, safe: EdgeInsets, padHidden: Bool, aspect: CGFloat, fold: Bool, picture show: Bool = true) {
         screen = size
         let half = size.height / 2
         let width = min(size.width, ((fold ? half : size.height * 0.6) - safe.top) * aspect)
         let height = width / aspect
-        picture = CGRect(x: (size.width - width) / 2, y: fold ? max(safe.top, half - height) : safe.top,
-                         width: width, height: height)
+        picture = show ? CGRect(x: (size.width - width) / 2, y: fold ? max(safe.top, half - height) : safe.top,
+                                width: width, height: height)
+                       : CGRect(x: 0, y: safe.top, width: size.width, height: 0)
         let gap: CGFloat = 16                                   // clearance below the middle / the picture
-        let top = (fold ? max(picture.maxY, half) : picture.maxY) + gap
+        let top = show ? (fold ? max(picture.maxY, half) : picture.maxY) + gap : safe.top + gap
         let left = safe.leading + 2 * Self.edge
         let right = size.width - safe.trailing - 2 * Self.edge
         bottomY = size.height - max(safe.bottom, Self.edge) - Self.edge

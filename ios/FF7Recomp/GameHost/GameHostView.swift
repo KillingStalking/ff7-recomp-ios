@@ -67,6 +67,8 @@ struct GameHostView: View {
     /// The story is in a stretch with things that can be missed: the side tray's handle glows.
     @State private var missablesHere = false
     @AppStorage(Missables.enabledKey) private var missablesOn = true
+    /// TV mode: a TV is connected; the game plays there and this screen keeps the panel and pad.
+    @ObservedObject private var tv = TVScreen.shared
 
     var body: some View {
         GeometryReader { safeGeo in
@@ -76,12 +78,13 @@ struct GameHostView: View {
                 // or in landscape when the picture leaves a band below it (it then keeps to the top)
                 let iPad = hingeOpen == nil && PlayOrientation.allowsPortrait(geo.size, hingeOpen: nil)
                 let side = GameOptions.panelSide(sideBySide: sideBySide, swap: swapSides)
-                let reflectBelow = screenReflection && iPad && !stretch && side == nil   // Stretch to fill and Side by side win
+                let onTV = tv.connected
+                let reflectBelow = screenReflection && iPad && !stretch && side == nil && !onTV   // Stretch to fill and Side by side win
                     && PlayLayout.reflectsInLandscape(size: geo.size, aspect: AspectMode.playing.ratio)
                 let layout = PlayLayout(size: geo.size, safe: safe,
                                         padHidden: touchPadMode.hidesPad(controller: controller),
                                         aspect: AspectMode.playing.ratio,
-                                        pictureAtTop: reflectBelow, fold: !iPad, sideBySide: side)
+                                        pictureAtTop: reflectBelow, fold: !iPad, sideBySide: side, tv: onTV)
                 let beside = layout.panelSide != nil
                 // the battle tray: landscape with no status panel on screen, and no controller
                 let trayAllowed = battleTray && layout.panel == nil && !controller && geo.size.width > geo.size.height
@@ -94,8 +97,8 @@ struct GameHostView: View {
                 ZStack(alignment: .topLeading) {
                     Color.black
 
-                    let reflect = reflectBelow
-                        || (screenReflection && (hingeOpen == true || iPad) && layout.panel != nil && !beside)
+                    let reflect = !onTV && (reflectBelow
+                        || (screenReflection && (hingeOpen == true || iPad) && layout.panel != nil && !beside))
                     // Settings › Display › Stretch to fill: the 16:9 picture widened to the whole
                     // screen on its side (no bars, no glow)
                     let fill = stretch && AspectMode.playing == .widescreen && layout.panel == nil && !reflect
@@ -103,12 +106,23 @@ struct GameHostView: View {
                     // to the screen's edges (4:3 leaves narrow side bars there otherwise)
                     let fillWidth = stretch && layout.panel != nil && !beside && layout.picture.width < geo.size.width
                     let glow = screenGlow && !reflect && !fill && !fillWidth && !beside ? Self.glowScale(picture: layout.picture, in: geo.size) : 0
-                    MetalSurfaceView(reflection: reflect, glowScale: glow)
-                        .frame(width: layout.picture.width, height: layout.picture.height)
-                        .scaleEffect(x: fill || fillWidth ? geo.size.width / max(layout.picture.width, 1) : 1,
-                                     y: fill ? geo.size.height / max(layout.picture.height, 1) : 1)
-                        .offset(x: fill || fillWidth ? (geo.size.width - layout.picture.width) / 2 : layout.picture.minX,
-                                y: fill ? (geo.size.height - layout.picture.height) / 2 : layout.picture.minY)
+                    if onTV && TVScreen.pretend, let panel = layout.panel {
+                        // -FF7TVMode with no TV: the game still needs somewhere to draw; a speck behind the panel
+                        MetalSurfaceView()
+                            .frame(width: 8, height: 6)
+                            .offset(x: panel.minX + 20, y: panel.minY + 20)
+                    }
+                    if !onTV {      // on the TV instead (TVRootView)
+                        MetalSurfaceView(reflection: reflect, glowScale: glow)
+                            .frame(width: layout.picture.width, height: layout.picture.height)
+                            .scaleEffect(x: fill || fillWidth ? geo.size.width / max(layout.picture.width, 1) : 1,
+                                         y: fill ? geo.size.height / max(layout.picture.height, 1) : 1)
+                            .offset(x: fill || fillWidth ? (geo.size.width - layout.picture.width) / 2 : layout.picture.minX,
+                                    y: fill ? (geo.size.height - layout.picture.height) / 2 : layout.picture.minY)
+                    }
+                    // the starting status and achievement banners: over the picture, or over the
+                    // panel's top with the picture on the TV
+                    let banners = onTV ? (layout.panel ?? layout.picture) : layout.picture
 
                     // Screen glow: FF7MetalView draws a small, blurred and dimmed copy of the picture
                     // behind it, enlarged over the bars (nothing is laid over the game's layer, so it
@@ -143,15 +157,15 @@ struct GameHostView: View {
                             .multilineTextAlignment(.center)
                             .padding(8)
                             .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 8))
-                            .frame(width: layout.picture.width)
-                            .offset(x: layout.picture.minX, y: layout.picture.minY + 8)
+                            .frame(width: banners.width)
+                            .offset(x: banners.minX, y: banners.minY + 8)
                             .transition(.opacity)
                     }
 
                     if let unlocked {
                         AchievementBanner(name: unlocked.name, points: unlocked.points)
-                            .frame(width: layout.picture.width)
-                            .offset(x: layout.picture.minX, y: layout.picture.minY + 10)
+                            .frame(width: banners.width)
+                            .offset(x: banners.minX, y: banners.minY + 10)
                             .transition(.move(edge: .top).combined(with: .opacity))
                             .allowsHitTesting(false)
                     }
@@ -393,6 +407,7 @@ struct GameHostView: View {
             .ignoresSafeArea()
         }
         .background(Color.black)
+        .background(TVAccessory().frame(width: 0, height: 0).allowsHitTesting(false))   // offers the TV its scene
         .overlay {
             if quitting {
                 VStack(spacing: 12) {
@@ -422,7 +437,8 @@ struct GameHostView: View {
             Text("FF7Recomp closes. Open it again to play. Progress since your last save is lost.")
         }
         .onAppear {
-            EventLog.write("play view open \(EventLog.audioState())")
+            tv.gameOpen = true
+            EventLog.write("play view open\(tv.connected ? " (TV mode)" : "") \(EventLog.audioState())")
             PadInput.shared.startControllers()
         }
         .task { await bootWhenLandscape() }
@@ -517,7 +533,9 @@ struct GameHostView: View {
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.silenceSecondaryAudioHintNotification)) { _ in
             EventLog.write("silence hint \(EventLog.audioState())")
         }
+        .onChange(of: tv.connected) { _, on in EventLog.write(on ? "TV mode: the game on the TV" : "TV mode off: the game back here") }
         .onDisappear {
+            tv.gameOpen = false
             PadInput.shared.stopControllers()
             ff7_platform_set_paused(0)
             EngineBridge.shutdown()
@@ -683,20 +701,6 @@ private extension GameHostView {
         let s = max(2 * picture.midX / w, 2 * (size.width - picture.midX) / w,
                     2 * picture.midY / h, 2 * (size.height - picture.midY) / h)
         return s * 1.02
-    }
-}
-
-private struct MetalSurfaceView: UIViewRepresentable {
-    var reflection = false
-    var glowScale: CGFloat = 0
-
-    func makeUIView(context: Context) -> FF7MetalView {
-        FF7MetalView(frame: .zero)
-    }
-
-    func updateUIView(_ uiView: FF7MetalView, context: Context) {
-        uiView.reflection = reflection
-        uiView.glowScale = glowScale
     }
 }
 
