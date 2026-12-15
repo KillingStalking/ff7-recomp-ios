@@ -27,6 +27,8 @@ final class AreaMapModel: @unchecked Sendable {
     private(set) var loadedAt = Date.distantPast
     /// field or world: what the menu was opened from (the menu shows the field's map)
     private(set) var lastPlay = ""
+    /// what was last written to the event log about a map that didn't come through (once each)
+    private var lastProblem = ""
 
     // drawing state, eased frame to frame (main thread, from the view)
     var framedRev = 0
@@ -39,7 +41,14 @@ final class AreaMapModel: @unchecked Sendable {
     /// Every snapshot: a new field's geometry when the revision changed.
     func note(_ s: CompanionSnapshot) {
         if s.mode == "field" || s.mode == "world" { lastPlay = s.mode }
-        if let m = s.map, m.rev != rev, m.rev > 0 { load() }
+        if let m = s.map, m.rev != rev, m.rev > 0 { load(m.rev) }
+        if s.mode == "field" && s.map == nil { problem("no live map part in field \(s.loc)") }
+    }
+
+    private func problem(_ what: String) {
+        guard what != lastProblem else { return }
+        lastProblem = what
+        EventLog.write("[areamap] \(what)")
     }
 
     /// True when the panel shows the area map: in a field, and in the menu opened from one.
@@ -48,18 +57,33 @@ final class AreaMapModel: @unchecked Sendable {
         return s.mode == "field" ? s.map != nil : (s.mode == "menu" && lastPlay == "field")
     }
 
-    private func load() {
+    private func load(_ want: Int) {
         var buf = [CChar](repeating: 0, count: 1 << 17)
         var n = ff7_ios_areamap_geometry(&buf, Int32(buf.count))
         if n < 0 {
             buf = [CChar](repeating: 0, count: Int(-n) + 1024)
             n = ff7_ios_areamap_geometry(&buf, Int32(buf.count))
         }
-        guard n > 0,
-              let g = try? JSONSerialization.jsonObject(with: Data(bytes: buf, count: Int(n))) as? [String: Any],
-              let r = g["rev"] as? Int, r > 0 else { return }
+        guard n > 0 else { problem("map \(want): no geometry (\(n))"); return }
+        // read as UTF-8 leniently: a name in the game's own text encoding would otherwise make
+        // the whole map unreadable (the panel then shows the world map)
+        let raw = Data(bytes: buf, count: Int(n))
+        let text = String(decoding: raw, as: UTF8.self)
+        let g: [String: Any]
+        do {
+            guard let o = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else {
+                problem("map \(want): geometry isn't an object"); return
+            }
+            g = o
+        } catch {
+            problem("map \(want): geometry didn't parse (\(n) bytes, \(String(data: raw, encoding: .utf8) == nil ? "not UTF-8" : "UTF-8")): \(error.localizedDescription) \(text.prefix(300))")
+            return
+        }
+        guard let r = g["rev"] as? Int, r > 0 else { problem("map \(want): geometry without a revision"); return }
         rev = r
         name = g["name"] as? String ?? ""
+        EventLog.write("[areamap] map \(r): \(name), \((g["s"] as? [Any])?.count ?? 0) shapes")
+        lastProblem = ""
         var floor = Path(), walls = Path(), marks: [Mark] = []
         var x0 = CGFloat.greatestFiniteMagnitude, z0 = x0, x1 = -x0, z1 = -x0
         for (i, any) in ((g["s"] as? [Any]) ?? []).enumerated() {

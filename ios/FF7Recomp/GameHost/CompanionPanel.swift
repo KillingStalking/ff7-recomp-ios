@@ -171,7 +171,7 @@ extension CompanionSnapshot.Enemy {
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
         case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
-        case wx, wz, wlead, veh, slow, speedx, stats, love
+        case wx, wz, wlead, veh, slow, speedx, stats, love, map
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -201,6 +201,7 @@ extension CompanionSnapshot {
         speedx = (try? c.decodeIfPresent(String.self, forKey: .speedx)) ?? ""
         stats = (try? c.decodeIfPresent(Stats.self, forKey: .stats)) ?? Stats()
         love = (try? c.decodeIfPresent([DatePoints].self, forKey: .love)) ?? []
+        map = try? c.decodeIfPresent(AreaLive.self, forKey: .map)
     }
 }
 
