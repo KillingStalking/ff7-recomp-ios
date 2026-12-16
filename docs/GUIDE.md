@@ -400,7 +400,7 @@ What you see:
   rows at the top and the d-pad level with the A button, and on the right the four main buttons, as in
   [Side by side](#side-by-side).
 - **On an iPhone Duo or iPad held upright:** the status panel and its buttons from top to bottom, with
-  the touch pad in the columns beside them.
+  the touch pad in slim columns beside them, so the panel gets most of the width.
 
 Good to know:
 
@@ -409,7 +409,9 @@ Good to know:
   and the panel takes the whole width.
 - The game keeps the device's [frame rate](#frame-rate) setting, but a TV usually shows at most 60
   frames a second.
-- [Size and layout](#move-and-resize-the-buttons) doesn't change the TV layout yet.
+- TV mode has its own touch pad layout. To move or resize its buttons, open
+  [Size and layout](#move-and-resize-the-buttons) and pick **With a TV** at the top. It's already
+  picked when a TV is connected.
 
 ---
 
@@ -471,6 +473,10 @@ every button.
 **Each way of holding the device has its own layout:** upright, sideways, a Duo's outer screen, and
 each side of Side by side. Turn the device, or open or close the Duo, while the editor is up to set up
 the other one.
+
+**TV mode has its own layout too:** pick **With a TV** at the top of the editor to set up the pad for
+[playing on a TV](#play-on-a-tv), when the device shows the status panel instead of the game. It opens on
+**With a TV** when a TV is connected. **Without a TV** goes back to the usual layout.
 
 <p align="center"><img src="screenshots/pad-layout.jpg" alt="Size and layout: the touch pad over a stand-in for the game, with one button picked and a slider to resize it" width="480"></p>
 

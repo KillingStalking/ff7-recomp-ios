@@ -209,7 +209,7 @@ struct SettingsView: View {
                 HStack {
                     Button("Size and layout…") { editLayout = true }
                     Spacer()
-                    InfoButton(title: "Size and layout", text: "Drag the pad's buttons where you want them and set their size. The layout is kept for each way you hold the \(Device.name), and for each side with Side by side.")
+                    InfoButton(title: "Size and layout", text: "Drag the pad's buttons where you want them and set their size. The layout is kept for each way you hold the \(Device.name), for each side with Side by side, and for playing on a TV.")
                 }
                 .buttonStyle(.borderless)
                 Toggle(isOn: $alwaysRun) {

@@ -3,7 +3,9 @@ import SwiftUI
 /// Settings > Size and layout: the pad over a stand-in for the game picture, as it is in play
 /// on this screen. Drag a part to move it; pick one and use the slider to resize it, or resize
 /// the whole pad with nothing picked. Kept per screen size (PadSettings), so turning the
-/// iPhone, or opening or closing the Duo, edits that screen's layout.
+/// iPhone, or opening or closing the Duo, edits that screen's layout. TV mode keeps a layout of
+/// its own (the game on the TV, the status panel and the pad here): a switch at the top shows it,
+/// and the editor opens on it while a TV is connected.
 struct PadLayoutEditor: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(PadSettings.shownKey) private var hiddenList = ""
@@ -19,6 +21,8 @@ struct PadLayoutEditor: View {
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
+    /// Editing the TV mode layout.
+    @State private var onTV = false
 
     var body: some View {
         GeometryReader { safeGeo in
@@ -26,19 +30,19 @@ struct PadLayoutEditor: View {
                 let safe = PadSettings.insets(for: geo.size) ?? safeGeo.safeAreaInsets
                 // as play lays it out: on an iPad in landscape with the reflection, the picture at the top
                 let side = GameOptions.panelSide(sideBySide: sideBySide, swap: swapSides)
-                let atTop = screenReflection && !stretch && hingeOpen == nil && side == nil
+                let atTop = screenReflection && !stretch && hingeOpen == nil && side == nil && !onTV
                     && PlayLayout.reflectsInLandscape(size: geo.size, aspect: AspectMode.current.ratio)
                 let layout = PlayLayout(size: geo.size, safe: safe, aspect: AspectMode.current.ratio,
                                         pictureAtTop: atTop,
                                         fold: !(hingeOpen == nil && PlayOrientation.allowsPortrait(geo.size, hingeOpen: nil)),
-                                        sideBySide: side)
+                                        sideBySide: side, tv: onTV)
                 let key = layout.padKey
                 let adjust = working[key] ?? [:]
                 let items = layout.padItems(shown: PadSettings.shown(hiddenList), adjust: adjust)
                 ZStack(alignment: .topLeading) {
                     Color.black
                         .onTapGesture { selected = nil }
-                    stand(in: layout.picture, label: "Game")
+                    if !onTV { stand(in: layout.picture, label: "Game") }
                     if let panel = layout.panel { stand(in: panel, label: "Status panel") }
                     if let deck = layout.deck { stand(in: deck, label: nil) }
 
@@ -78,6 +82,7 @@ struct PadLayoutEditor: View {
         .onAppear {
             guard !loaded else { return }
             working = PadSettings.layouts(layoutJSON)
+            onTV = TVScreen.shared.connected
             loaded = true
         }
     }
@@ -144,9 +149,16 @@ struct PadLayoutEditor: View {
     }
 
     private func controls(layout: PlayLayout, key: String, items: [PadItem], canTurn: Bool) -> some View {
-        let pic = layout.picture
+        // over the picture; in TV mode there's none here, so over the status panel
+        let pic = onTV ? (layout.panel ?? layout.picture) : layout.picture
         let width = min(360, pic.width - 24)
         return VStack(alignment: .leading, spacing: 10) {
+            Picker("Layout", selection: $onTV) {
+                Text("Without a TV").tag(false)
+                Text("With a TV").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: onTV) { selected = nil }
             HStack {
                 Text(selected?.label ?? "Whole pad").font(.headline)
                 Spacer()
@@ -158,6 +170,11 @@ struct PadLayoutEditor: View {
                 Image(systemName: "minus.magnifyingglass").foregroundStyle(.secondary)
                 Slider(value: scaleBinding(key: key, items: items), in: 0.6...1.6)
                 Image(systemName: "plus.magnifyingglass").foregroundStyle(.secondary)
+            }
+            if onTV {
+                Text("With a TV connected, the game plays on the TV and this screen shows the status panel with the pad beside it.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(canTurn ? "Drag a button to move it. Tap one to resize just that one. Turn the \(Device.name) to set up the other way of holding it."
                          : "Drag a button to move it. Tap one to resize just that one.")

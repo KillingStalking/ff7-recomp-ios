@@ -33,7 +33,8 @@ import UIKit
 /// edge as side by side with the panel on the right, and as much room at the left, with L1 /
 /// R1 and Select / Start in two rows at its top (clear of a camera mid-height on that edge) and
 /// the d-pad level with OK. Each side keeps room past its buttons to move them. Upright, the panel takes the
-/// whole height between the pad's columns.
+/// whole height between the pad's columns, which stay slim (at most 0.85 of a cluster) so the
+/// panel has the width. Settings › Size and layout edits the TV layout too (its own key, -tv).
 ///
 /// Where each part goes exactly, and the player's own layout: PadLayout.swift.
 struct PlayLayout {
@@ -273,7 +274,9 @@ struct PlayLayout {
         let gutter: CGFloat = 10                                // between the pad and the panel
         let fitWidth = (right - left - 2 * gutter - 380) / (2 * Self.cluster)
         let fitHeight = (bottomY - top - 2 * Self.edge - 20) / (36 + 40 + Self.cluster)
-        let scale = max(0.6, min(1.2, fitWidth, fitHeight))
+        // TV mode: no picture above, so the columns would grow to their largest and squeeze the
+        // panel; slimmer, as sideways in TV mode (0.85)
+        let scale = max(0.6, min(show ? 1.2 : 0.85, fitWidth, fitHeight))
         self.scale = scale
         column = Self.cluster * scale
         leftX = left + column / 2
