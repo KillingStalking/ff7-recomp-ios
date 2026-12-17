@@ -121,6 +121,12 @@ final class AppModel: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-FF7Play") {
             DispatchQueue.main.async { [weak self] in self?.play() }
         }
+        // -FF7ResumeCover: the play view with the resume cover up (no game: it stays 45 s)
+        if ProcessInfo.processInfo.arguments.contains("-FF7ResumeCover") {
+            ResumeState.launching = (ResumeState.Info(location: "Sector 7 Slums", playSeconds: 5025, savedAt: .now), homeArt.image)
+            route = .home
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.playing = true }
+        }
         #endif
     }
 
@@ -326,6 +332,8 @@ final class AppModel: ObservableObject {
 
     private func startGame() {
         CloudSync.gameStarted.set()   // a sync still running from here on leaves the saves alone
+        // the play view covers the logos, title and save it passes through on the way (ResumeCover)
+        ResumeState.launching = resumeChoice == true ? ResumeState.info(paths).map { ($0, homeArt.image) } : nil
         ResumeState.prepareLaunch(paths, resume: resumeChoice == true)
         resumeChoice = nil
         UserFolders.prepare(paths: paths)

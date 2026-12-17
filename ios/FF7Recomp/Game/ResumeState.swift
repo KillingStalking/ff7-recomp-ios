@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Pick up where you left off. iOS may close FF7Recomp while it is in the background, and
 /// everything since the last save point went with it. As the app leaves the screen (Home, the
@@ -62,6 +63,10 @@ enum ResumeState {
             try? FileManager.default.removeItem(at: q)
         }
     }
+
+    /// The state this launch picks up from, with the home screen's art, for the play view's
+    /// cover (ResumeCover); nil on a normal start.
+    @MainActor static var launching: (info: Info, art: UIImage?)?
 
     static func discard(_ paths: AppPaths) {
         try? FileManager.default.removeItem(at: file(paths))

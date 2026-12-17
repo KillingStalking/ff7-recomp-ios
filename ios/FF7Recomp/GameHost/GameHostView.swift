@@ -28,6 +28,8 @@ struct GameHostView: View {
     /// taken at its next frame (ResumeState); at most half a second.
     @State private var resumeHold = false
     @State private var lastResumeSave = Date.distantPast
+    /// Picking up where the player left off: the cover over the way there (ResumeCover).
+    @State private var resumeCover = ResumeState.launching
     /// true while the iPhone Duo's hinge is open or half open, false while shut; nil without a hinge.
     @State private var hingeOpen: Bool?
     @AppStorage("screenReflection") private var screenReflection = true
@@ -432,6 +434,15 @@ struct GameHostView: View {
         }
         .background(Color.black)
         .background(TVAccessory().frame(width: 0, height: 0).allowsHitTesting(false))   // offers the TV its scene
+        .overlay {
+            if let cover = resumeCover {
+                ResumeCover(info: cover.info, art: cover.art) {
+                    withAnimation(.easeOut(duration: 0.35)) { resumeCover = nil }
+                }
+                .transition(.opacity)
+                .onAppear { ResumeState.launching = nil }
+            }
+        }
         .overlay {
             if quitting {
                 VStack(spacing: 12) {
