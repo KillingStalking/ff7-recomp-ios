@@ -6,8 +6,10 @@ import SwiftUI
 /// when the snapshot's map.rev changes:
 ///   {"rev":N,"id":"md1stin","name":"Platform","s":[[kind,sub,v...,"label"],...]}
 /// kinds 0 floor polygon (x,z pairs), 4 exit box (x,z,w,d), 5 item (sub 0 item, 1 materia, 2 gil),
-/// 6 chest, 7 save point (x,z), 8 exit line (x1,z1,x2,z2, label = where it leads), 9 wall.
-/// The live part rides the snapshot: "map":{"rev":N,"p":[x,z,deg],"a":[[x,z],...]}.
+/// 6 chest, 7 save point (x,z), 8 exit line (x1,z1,x2,z2, label = where it leads), 9 wall,
+/// 10 a hidden find (no model: a spot the player presses OK at), 11 something else to look at.
+/// The live part rides the snapshot: "map":{"rev":N,"p":[x,z,deg],"off":[i,...],"open":[i,...],"a":[[x,z],...]}:
+/// off the shapes not there now (taken, or switched off), open the ones taken with the model still shown.
 /// Map units: x right, z up, turned so up is into the screen as the field's camera sees it.
 final class AreaMapModel: @unchecked Sendable {
     static let shared = AreaMapModel()
@@ -145,6 +147,9 @@ struct PanelAreaMap: View {
             HStack(spacing: 4) { Text("▣").foregroundStyle(Color(red: 0.75, green: 0.47, blue: 0.2)); Text("Item") }
             HStack(spacing: 4) { Circle().fill(Color(red: 0.25, green: 0.7, blue: 0.3)).frame(width: 9, height: 9); Text("Materia") }
             HStack(spacing: 4) { Text("◆").foregroundStyle(Color(red: 0.55, green: 0.85, blue: 1)); Text("Save") }
+            if model.marks.contains(where: { $0.kind == 10 }) {
+                HStack(spacing: 4) { Circle().fill(Self.gold).frame(width: 8, height: 8).shadow(color: Self.gold, radius: 3); Text("Hidden") }
+            }
             Spacer(minLength: 0)
         }
         .font(.system(size: 11, weight: .semibold))
@@ -271,10 +276,24 @@ struct PanelAreaMap: View {
             c.fill(Path(roundedRect: lr, cornerRadius: 4), with: .color(Self.ink.opacity(0.7)))
             c.draw(lab, at: CGPoint(x: lr.minX + 4, y: lr.midY), anchor: .leading)
         }
-        // items and save points: marks only, no names
-        for e in m.marks where e.kind >= 5 && e.kind <= 7 {
+        // what is not there now (taken, or not to be had yet), and what was already opened
+        let off = Set(live?.off ?? []), open = Set(live?.open ?? [])
+        // things to look at: small pale dots
+        for e in m.marks where e.kind == 11 && !off.contains(e.index) {
             let q = pt(e.x, e.z)
-            if e.kind == 7 { drawSave(&c, q, u, T, fade) } else { drawItem(&c, q, u, e.kind == 6 ? 0 : e.sub, fade) }
+            c.fill(Path(ellipseIn: CGRect(x: q.x - 6.5 * u, y: q.y - 6.5 * u, width: 13 * u, height: 13 * u)),
+                   with: .color(Color(red: 26 / 255, green: 32 / 255, blue: 56 / 255).opacity(fade)))
+            c.fill(Path(ellipseIn: CGRect(x: q.x - 4.5 * u, y: q.y - 4.5 * u, width: 9 * u, height: 9 * u)),
+                   with: .color(Color(red: 232 / 255, green: 238 / 255, blue: 1).opacity(0.9 * fade)))
+        }
+        // items, hidden finds and save points: marks only, no names
+        for e in m.marks where (5...7).contains(e.kind) || e.kind == 10 {
+            guard !off.contains(e.index) else { continue }
+            let q = pt(e.x, e.z)
+            if e.kind == 7 { drawSave(&c, q, u, T, fade) }
+            else if e.kind == 10 { drawFind(&c, q, u, T + CGFloat(e.index), fade) }
+            else if open.contains(e.index) { drawOpened(&c, q, u, fade) }
+            else { drawItem(&c, q, u, e.kind == 6 ? 0 : e.sub, fade) }
         }
         // the player: facing cone, pulsing ring, arrow
         if m.playerSeen {
@@ -335,6 +354,24 @@ struct PanelAreaMap: View {
             c.fill(Path(CGRect(x: q.x - 9 * u, y: q.y - 2 * u, width: 18 * u, height: 3 * u)), with: .color(Self.gold.opacity(alpha)))
             c.fill(Path(CGRect(x: q.x - 2 * u, y: q.y - 3 * u, width: 4 * u, height: 6 * u)), with: .color(Self.gold.opacity(alpha)))
         }
+    }
+
+    /// Something hidden to pick up: a gold dot with a slow glow.
+    private func drawFind(_ c: inout GraphicsContext, _ q: CGPoint, _ u: CGFloat, _ T: CGFloat, _ alpha: CGFloat) {
+        func circle(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: 2 * r, height: 2 * r)) }
+        let ph = 0.5 + 0.5 * sin(T * 3)
+        c.fill(circle((11 + 6 * ph) * u), with: .color(Self.gold.opacity((40 + 50 * ph) / 255 * alpha)))
+        c.fill(circle(9 * u), with: .color(Color(red: 32 / 255, green: 24 / 255, blue: 16 / 255).opacity(alpha)))
+        c.fill(circle(7 * u), with: .color(Self.gold.opacity(alpha)))
+    }
+
+    /// A chest (or whatever held the item) already emptied: its outline.
+    private func drawOpened(_ c: inout GraphicsContext, _ q: CGPoint, _ u: CGFloat, _ alpha: CGFloat) {
+        let color = Color(red: 200 / 255, green: 154 / 255, blue: 96 / 255).opacity(150 / 255 * alpha)
+        c.stroke(Path(roundedRect: CGRect(x: q.x - 13 * u, y: q.y - 10 * u, width: 26 * u, height: 20 * u), cornerRadius: 4 * u),
+                 with: .color(color), lineWidth: 2.5 * u)
+        var lid = Path(); lid.move(to: CGPoint(x: q.x - 13 * u, y: q.y - 3 * u)); lid.addLine(to: CGPoint(x: q.x + 13 * u, y: q.y - 3 * u))
+        c.stroke(lid, with: .color(color), lineWidth: 2.5 * u)
     }
 
     /// A save point: a turning crystal in the save point's colours.
