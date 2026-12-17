@@ -42,6 +42,9 @@ struct GameHostView: View {
     @State private var note: String?
     /// The achievement banner at the top of the picture: "Achievement unlocked" and its name.
     @State private var unlocked: (name: String, points: Int)?
+    /// The Enemy Skill note at the start of a battle (EnemySkills.swift).
+    @State private var eskillNote: String?
+    @AppStorage(EnemySkills.alertsKey) private var eskillAlerts = true
     @Environment(\.scenePhase) private var scenePhase
     /// A call (or another app's alarm, Siri) has taken the audio.
     @State private var audioInterrupted = false
@@ -160,6 +163,14 @@ struct GameHostView: View {
                             .frame(width: banners.width)
                             .offset(x: banners.minX, y: banners.minY + 8)
                             .transition(.opacity)
+                    }
+
+                    if let eskillNote, unlocked == nil {
+                        ESkillBanner(text: eskillNote)
+                            .frame(width: banners.width)
+                            .offset(x: banners.minX, y: banners.minY + 10)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .allowsHitTesting(false)
                     }
 
                     if let unlocked {
@@ -382,8 +393,21 @@ struct GameHostView: View {
                     // achievements unlocked while playing: a banner for each, a few seconds long
                     // (the first reading is where this session already is, so none repeats)
                     var seen: Int?
+                    var announced = 0          // Enemy Skills already noted in this battle
                     while !Task.isCancelled {
                         let s = CompanionSnapshot.read()
+                        // Enemy Skills to learn: a note when a battle starts (or a new enemy
+                        // brings one in), once per skill per battle
+                        if s.mode != "battle" {
+                            announced = 0
+                        } else if eskillAlerts, let text = ESkillBanner.text(s, skip: &announced) {
+                            EventLog.write("E.Skill to learn: \(text)")
+                            withAnimation(.spring(duration: 0.4)) { eskillNote = text }
+                            Task {
+                                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                                withAnimation(.easeIn(duration: 0.3)) { if eskillNote == text { eskillNote = nil } }
+                            }
+                        }
                         if let last = seen, s.achseq > last, !s.ach.isEmpty {
                             withAnimation(.spring(duration: 0.4)) { unlocked = (s.ach, s.achpts) }
                             Task {

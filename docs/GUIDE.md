@@ -65,6 +65,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [The seven buttons](#the-seven-buttons)
     - [Missable warnings](#missable-warnings)
     - [Date points](#date-points)
+    - [Enemy Skills](#enemy-skills)
     - [When the panel is empty](#when-the-panel-is-empty)
 8. **[Single Screen Mode](#single-screen-mode)**
     - [Battle tray](#battle-tray)
@@ -666,6 +667,7 @@ the map over to it.
   [the buttons](#the-seven-buttons) but larger and with their state written out.
 - **Counters:** battles fought, escapes, enemies defeated, chocobo races won and key items.
 - **[Date points](#date-points).**
+- **[Enemy Skills](#enemy-skills):** how many you've learned; tap for all 24 and where to learn them.
 
 <p align="center"><img src="media/0.10/extras-tab-duo.png" alt="The Extras tab on an iPhone Duo: the switches, the counters and the date points" width="300"></p>
 
@@ -717,6 +719,34 @@ up. A few things are left out on purpose, because naming them would give the sto
 
 The game counts how Cloud treats Aerith, Tifa, Yuffie and Barret. The highest number decides who comes
 along on the date at the Gold Saucer. The Extras tab shows all four, with a heart on whoever leads.
+
+### Enemy Skills
+
+The Enemy Skill materia learns a skill when an enemy uses it on whoever holds the materia. The panel
+tells you when an enemy in the battle has one your materia doesn't know yet, and keeps a list of all 24.
+
+- **Where:** Settings › Status panel › **Enemy Skill alerts**
+- **Starts as:** On
+
+In battle:
+
+- A **green sparkle** shows next to the enemy's name at the top of the panel.
+- Its details (Auto tab between turns, and the Enemy Info tab) have an **E.Skill** line with the skill's
+  name. **(Manipulate)** after it means the enemy only uses it while you control it with Manipulate.
+- When the battle starts, a note over the game says **Enemy Skill to learn**, with the skill and the
+  enemy. It shows once per skill per battle.
+- If no one in the party has an Enemy Skill materia, the details say so.
+
+The panel reads what the enemy *can* use. Some enemies only use a skill now and then, or only in certain
+conditions, and it has to hit the materia's holder to be learned. With more than one Enemy Skill
+materia, a skill counts as new while any of the party's still lacks it.
+
+On the **Extras tab**, **Enemy Skills** shows how many you have (out of 24). Tap it for the full list:
+
+- A tick for each skill learned, and on which materia when you have more than one.
+- For the rest: which enemies use it and where, whether it needs **Manipulate**, and a gold note for the
+  two you can lose for good (**Trine** and **Pandora's Box**).
+- The skill names come from the game, so a mod that renames them shows its names.
 
 ### When the panel is empty
 

@@ -76,7 +76,7 @@ struct BattleTray: View {
                         BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies, rowHeight: rowH, wide: true,
                                        showsParty: BattleMenuView.showsParty(state.bm, otherSide: otherSide), okOutside: cameraStrip > 0)
                     } else {
-                        PanelEnemyDetails(enemies: state.enemies).clipped()   // not on into the bottom safe area
+                        PanelEnemyDetails(enemies: state.enemies, esk: state.esk).clipped()   // not on into the bottom safe area
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -162,7 +162,7 @@ struct SideTray: View {
                 if !right { close }
             }
             if battle {   // the HP is over the battle, top left (BattleHud)
-                PanelEnemyDetails(enemies: state.enemies)
+                PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
             } else if tab == .auto {
                 auto
             } else {

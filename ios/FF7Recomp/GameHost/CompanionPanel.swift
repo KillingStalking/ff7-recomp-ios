@@ -22,6 +22,9 @@ struct CompanionSnapshot: Decodable, Equatable {
         var weak: [String] = [], absorb: [String] = [], void: [String] = [], half: [String] = []
         var steal: [String] = [], drop: [String] = [], morph = ""
         var immune: [String] = [], status: [String] = []
+        /// Enemy Skills it has, one bit per skill (0 Frog Song .. 23 Pandora's Box): in its attack
+        /// list, and only on its Manipulate list.
+        var esk = 0, eskm = 0
     }
     /// An inventory line: name, count, and whether it is equipment (weapon, armor, accessory).
     struct Item: Decodable, Equatable, Hashable {
@@ -50,6 +53,9 @@ struct CompanionSnapshot: Decodable, Equatable {
     /// The inventory in the game's order, and the key items.
     var inv: [Item] = []
     var keys: [String] = []
+    /// Enemy Skill materia: the skills' names from the game's text, and every E.Skill materia
+    /// the player has (EnemySkills.swift).
+    var esk = ESkills()
     /// The latest achievement unlocked this session (Steam's or the built-in set's): its number
     /// (0: none yet), name and points (0 for Steam's).
     var achseq = 0
@@ -152,7 +158,7 @@ extension CompanionSnapshot.Member {
 
 extension CompanionSnapshot.Enemy {
     private enum CodingKeys: String, CodingKey {
-        case slot, name, hp, mhp, lv, weak, absorb, void, half, steal, drop, morph, immune, status
+        case slot, name, hp, mhp, lv, weak, absorb, void, half, steal, drop, morph, immune, status, esk, eskm
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -165,13 +171,15 @@ extension CompanionSnapshot.Enemy {
         weak = list(.weak); absorb = list(.absorb); void = list(.void); half = list(.half)
         steal = list(.steal); drop = list(.drop); immune = list(.immune); status = list(.status)
         morph = try c.decodeIfPresent(String.self, forKey: .morph) ?? ""
+        esk = try c.decodeIfPresent(Int.self, forKey: .esk) ?? 0
+        eskm = try c.decodeIfPresent(Int.self, forKey: .eskm) ?? 0
     }
 }
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
         case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
-        case wx, wz, wlead, veh, slow, speedx, stats, love, map
+        case wx, wz, wlead, veh, slow, speedx, stats, love, map, esk
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -189,6 +197,7 @@ extension CompanionSnapshot {
         enemies = try c.decodeIfPresent([Enemy].self, forKey: .enemies) ?? []
         inv = (try? c.decodeIfPresent([Item].self, forKey: .inv)) ?? []
         keys = (try? c.decodeIfPresent([String].self, forKey: .keys)) ?? []
+        esk = (try? c.decodeIfPresent(ESkills.self, forKey: .esk)) ?? ESkills()
         achseq = try c.decodeIfPresent(Int.self, forKey: .achseq) ?? 0
         ach = try c.decodeIfPresent(String.self, forKey: .ach) ?? ""
         achpts = try c.decodeIfPresent(Int.self, forKey: .achpts) ?? 0
@@ -250,6 +259,7 @@ struct CompanionPanel: View {
     var reserveOutside = false            // side by side: the top window ends before the buttons, not under them
     @AppStorage(Missables.enabledKey) private var missablesOn = true
     @State private var missOpen = false
+    @AppStorage(EnemySkills.alertsKey) private var eskillOn = true
 
     /// The missable stretch to show: not in battle, and only with the warnings on.
     private var stretch: Missables.Stretch? {
@@ -304,7 +314,7 @@ struct CompanionPanel: View {
             if state.bm.choosing {
                 BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
             } else {
-                PanelEnemyDetails(enemies: state.enemies)
+                PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
             }
         } else {
             if let ms = stretch {
@@ -329,7 +339,7 @@ struct CompanionPanel: View {
     private var enemyInfo: some View {
         if battle {
             partyStrips
-            PanelEnemyDetails(enemies: state.enemies)
+            PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
         } else {
             PanelNote(text: "In battle, each enemy's HP, weaknesses and what it can drop or be stolen show here. The Auto tab shows them too between turns, and the battle commands on each turn.")
         }
@@ -554,6 +564,10 @@ struct CompanionPanel: View {
     private func enemyTile(_ e: CompanionSnapshot.Enemy) -> some View {
         VStack(spacing: 2) {
             HStack {
+                if eskillOn && e.hp > 0 && !EnemySkills.teachable(e, state.esk).isEmpty {
+                    Image(systemName: "sparkles").foregroundStyle(EnemySkills.tint)
+                        .accessibilityLabel("Has an Enemy Skill to learn")
+                }
                 Text(e.name.isEmpty ? "#\(e.slot)" : e.name)
                     .foregroundStyle(e.hp > 0 ? .white : Color(red: 0.5, green: 0.56, blue: 0.69))
                     .lineLimit(1)

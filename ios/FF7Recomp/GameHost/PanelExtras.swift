@@ -12,6 +12,8 @@ struct PanelExtras: View {
     // the core's companion commands (companion.cpp): 1 speed, 4 random battles, 5 Battle+, 6 slow
     private enum Command: Int32 { case speed = 1, battles = 4, battlePlus = 5, slow = 6 }
 
+    @State private var skillsOpen = false
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -38,6 +40,7 @@ struct PanelExtras: View {
                 if !state.love.isEmpty {
                     dates.padding(.top, 10)
                 }
+                enemySkills.padding(.top, 10)
             }
             .padding(10)
         }
@@ -96,6 +99,30 @@ struct PanelExtras: View {
             .font(.system(size: 13, weight: .semibold))
             .padding(.vertical, 6)
             Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1)
+        }
+    }
+
+    // ---- Enemy Skills: how many are learned; a tap lists all 24 and where to learn them ----
+
+    private var enemySkills: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { skillsOpen.toggle() }
+            } label: {
+                HStack {
+                    Text("Enemy Skills").font(.system(size: 13, weight: .bold)).foregroundStyle(Self.gold)
+                    Spacer()
+                    Text("\(EnemySkills.skills(in: state.esk.learnedAnywhere).count)/24")
+                        .font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                    Image(systemName: skillsOpen ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 11, weight: .bold)).foregroundStyle(Self.label)
+                }
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(skillsOpen ? "Hides the list" : "Lists all 24 and where to learn them")
+            if skillsOpen { PanelEnemySkills(esk: state.esk) }
         }
     }
 

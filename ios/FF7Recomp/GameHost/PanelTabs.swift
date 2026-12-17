@@ -117,6 +117,8 @@ struct ChipFlow: Layout {
 /// immunities and current statuses. Their HP is in the window above.
 struct PanelEnemyDetails: View {
     let enemies: [CompanionSnapshot.Enemy]
+    var esk = ESkills()
+    @AppStorage(EnemySkills.alertsKey) private var eskillOn = true
 
     private struct Kind: Identifiable {
         let id: String
@@ -172,6 +174,7 @@ struct PanelEnemyDetails: View {
             row("Steal", e.steal.isEmpty ? ["Nothing"] : e.steal, fill: nil, text: Color(red: 1, green: 0.82, blue: 0.29))
             row("Drops", e.drop.isEmpty ? ["Nothing"] : e.drop, fill: nil, text: .white)
             row("Morph", e.morph.isEmpty ? [] : [e.morph], fill: nil, text: Color(red: 0.88, green: 0.69, blue: 1))
+            if eskillOn { ESkillLine(enemy: e, esk: esk) }
             row("Immune", e.immune, fill: Color(red: 0.16, green: 0.18, blue: 0.24), text: Color(red: 0.75, green: 0.77, blue: 0.82))
             row("Status", e.status, fill: Color(red: 0.29, green: 0.23, blue: 0.04), text: Color(red: 1, green: 0.88, blue: 0.5))
         }

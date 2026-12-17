@@ -30,6 +30,7 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.shadowDetail) private var shadowDetail = 4096
     @AppStorage(GameOptions.Key.catchUp) private var catchUp = true
     @AppStorage(Missables.enabledKey) private var missables = true
+    @AppStorage(EnemySkills.alertsKey) private var eskillAlerts = true
     @AppStorage(BattleMenuView.handKey) private var battleHand = true
     @AppStorage(GameOptions.Key.alwaysRun) private var alwaysRun = false
     @AppStorage(GameOptions.Key.autofire) private var autofire = false
@@ -149,6 +150,9 @@ struct SettingsView: View {
             Section {
                 Toggle(isOn: $missables) {
                     info("Missable warnings", "When the story reaches a place with things you can't get later, a gold strip on the status panel says how many; tap it for the list. It opens by itself the first time. No spoilers: it only names places you're already in.")
+                }
+                Toggle(isOn: $eskillAlerts) {
+                    info("Enemy Skill alerts", "In battle, an enemy with an Enemy Skill your E.Skill materia hasn't learned gets a green mark on the status panel and the skill in its details, and a note shows over the game when the battle starts. The Extras tab lists all 24 and where to learn each.")
                 }
                 Toggle(isOn: $battleHand) {
                     info("Hand cursor in battle commands", "In battle, the Auto tab shows the commands on each turn, and the game's cursor is a gold outline there. With this on, the hand points at it too.")
