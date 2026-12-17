@@ -217,7 +217,7 @@ If iOS closes FF7Recomp while it's in the background, **Play** asks **Continue w
 off?** and takes you straight back, with no progress lost since your last save point. Turn it off in
 Settings › **Pick up where you left off**.
 
-<!-- MEDIA NEEDED (device): docs/media/1.1/resume-prompt.png -->
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/resume-prompt.png" alt="After tapping Play: Continue where you left off? Mythril Mine, 6:27 played, with Continue, Start Normally and Cancel" width="420"></p>
 
 ### A map of where you are
 
@@ -225,7 +225,7 @@ In towns and dungeons the **Auto** and **Map** tabs show the place's own map, wi
 exits and where they lead, items, materia and gil to pick up, and save points. On the world map the
 panel follows the party up close; tap it for the whole world.
 
-<!-- MEDIA NEEDED (device): docs/media/1.1/area-map.png, docs/media/1.1/world-close-up.gif -->
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/area-map.png" alt="On an iPhone Duo held upright: the Mythril Mine with its own map on the status panel, exits named with where they lead and you marked in red" width="320"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/world-close-up.gif" alt="The world map close-up on the status panel; a tap shows the whole world, and another goes back to the close-up" width="320"></p>
 
 ### Report a problem in two taps
 
@@ -233,7 +233,7 @@ panel follows the party up close; tap it for the whole world.
 over the game; after that, a few words and **Send Report** post it with the version, settings, mods
 and logs, with no user names in them.
 
-<!-- MEDIA NEEDED (simulator): docs/media/1.1/report-problem.png -->
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/report-problem.png" alt="The Report a Problem sheet: a box for what happened, Include logs switched on, and What's sent" width="560"></p>
 
 ### Also new
 
