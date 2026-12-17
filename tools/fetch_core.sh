@@ -6,7 +6,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 DEST="$ROOT/external/ff7-recomp-core"
 URL=https://github.com/eepykith/ff7recomp-core.git
-REV=eca7e021e4f4afb175e1b79e1e89adb607a8875e   # v1.1.3 + glow hook + touch battle menu + Android 2.0.14-2.0.27 fixes and catch-up + swapped-in enemies listed + Rufus stand-ins skipped + world map music slot through G2H + enemy dissolve + RetroAchievements sign-in + screen filters + command layout + HDR highlights + direct battle taps + RetroArch shaders + target flags + Limit targets + HDR from the start + Android 2.0.37-2.0.40 fixes (mod hext header writes, sound mods, save states across languages) + live area map + Sharpen + resume state + save states across builds + quicker resume + steady area map
+REV=d96ac18d06de8ba2b8f16e83a5cf3615c5815eb2   # v1.1.3 + glow hook + touch battle menu + Android 2.0.14-2.0.27 fixes and catch-up + swapped-in enemies listed + Rufus stand-ins skipped + world map music slot through G2H + enemy dissolve + RetroAchievements sign-in + screen filters + command layout + HDR highlights + direct battle taps + RetroArch shaders + target flags + Limit targets + HDR from the start + Android 2.0.37-2.0.40 fixes (mod hext header writes, sound mods, save states across languages) + live area map + Sharpen + resume state + save states across builds + quicker resume + steady area map + frozen ATB fix + New Threat jump tables + area map hidden finds + Enemy Skills (v1.7.0)
 if [ ! -d "$DEST/.git" ]; then
   git init -q "$DEST"
   git -C "$DEST" remote add origin "$URL"
