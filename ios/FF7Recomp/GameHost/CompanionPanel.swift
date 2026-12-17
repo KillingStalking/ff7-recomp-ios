@@ -568,7 +568,7 @@ struct CompanionPanel: View {
     private func enemyTile(_ e: CompanionSnapshot.Enemy) -> some View {
         VStack(spacing: 2) {
             HStack {
-                if eskillOn && e.hp > 0 && !EnemySkills.teachable(e, state.esk).isEmpty {
+                if eskillOn && e.hp > 0 && !state.esk.m.isEmpty && !EnemySkills.teachable(e, state.esk).isEmpty {
                     Image(systemName: "sparkles").foregroundStyle(EnemySkills.tint)
                         .accessibilityLabel("Has an Enemy Skill to learn")
                 }

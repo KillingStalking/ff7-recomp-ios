@@ -736,6 +736,7 @@ In battle:
 - When the battle starts, a note over the game says **Enemy Skill to learn**, with the skill and the
   enemy. It shows once per skill per battle.
 - If no one in the party has an Enemy Skill materia, the details say so.
+- The sparkle and the note only start once you have an Enemy Skill materia.
 
 The panel reads what the enemy *can* use. Some enemies only use a skill now and then, or only in certain
 conditions, and it has to hit the materia's holder to be learned. With more than one Enemy Skill

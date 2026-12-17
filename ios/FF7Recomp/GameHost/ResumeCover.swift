@@ -4,11 +4,13 @@ import SwiftUI
 /// title and the save it continues (quickboot "resume", about 9 s). This covers them with the
 /// home screen's art and where the player left off, until the state has loaded.
 ///
-/// It is in when the game's play time (the status panel's data) reaches the state's: the save
-/// quickboot continues on the way was made before it, so its time is less. The engine's
+/// It is in when the game's play time (the status panel's data) is the state's, within 2 s: the
+/// save quickboot continues on the way (always the first slot) has another time, earlier or,
+/// from another playthrough, later. The engine's
 /// save-state status going busy and back to 0 also counts (it is busy only for a few ms, so it
 /// is easily missed). Without either (the state failed to load, or quickboot gave up) the cover
-/// goes after 45 s; "Show the game" takes it away sooner.
+/// goes after 45 s of the game running (time it is stopped, in the background, does not count);
+/// "Show the game" takes it away sooner.
 struct ResumeCover: View {
     let info: ResumeState.Info
     let art: UIImage?
@@ -51,23 +53,25 @@ struct ResumeCover: View {
     }
 
     private func watch() async {
-        let start = Date()
+        var waited = 0.0, last = Date()
         var sawBusy = false
         var loaded = false
         while !Task.isCancelled {
-            let waited = Date().timeIntervalSince(start)
+            let now = Date()
+            if ff7_platform_paused() == 0 { waited += min(now.timeIntervalSince(last), 0.5) }   // the game going
+            last = now
             let st = ff7_ios_savestate_status()
             if st == 1 { sawBusy = true }
             if sawBusy && st == 0 { break }
-            let now = CompanionSnapshot.read()
-            if info.playSeconds > 0 && now.time >= Int(info.playSeconds) { loaded = true; break }
+            let t = CompanionSnapshot.read().time
+            if info.playSeconds > 0 && abs(t - Int(info.playSeconds)) <= 2 { loaded = true; break }
             if waited > 45 { EventLog.write("resume cover: no state load seen, gave up"); break }
             if waited > 15 && !showButton { withAnimation { showButton = true } }
             try? await Task.sleep(for: .milliseconds(150))
         }
         guard !Task.isCancelled else { return }
         if sawBusy || loaded {
-            EventLog.write(String(format: "resume cover: state in after %.1f s (\(loaded ? "play time" : "status"))", Date().timeIntervalSince(start)))
+            EventLog.write(String(format: "resume cover: state in after %.1f s (\(loaded ? "play time" : "status"))", waited))
             try? await Task.sleep(for: .milliseconds(200))   // its first frame drawn
         }
         done()

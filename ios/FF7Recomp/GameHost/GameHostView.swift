@@ -165,6 +165,7 @@ struct GameHostView: View {
                             .frame(width: banners.width)
                             .offset(x: banners.minX, y: banners.minY + 8)
                             .transition(.opacity)
+                            .zIndex(10)   // over the panel, where they sit with the picture on the TV
                     }
 
                     if let eskillNote, unlocked == nil {
@@ -173,6 +174,7 @@ struct GameHostView: View {
                             .offset(x: banners.minX, y: banners.minY + 10)
                             .transition(.move(edge: .top).combined(with: .opacity))
                             .allowsHitTesting(false)
+                            .zIndex(10)
                     }
 
                     if let unlocked {
@@ -181,6 +183,7 @@ struct GameHostView: View {
                             .offset(x: banners.minX, y: banners.minY + 10)
                             .transition(.move(edge: .top).combined(with: .opacity))
                             .allowsHitTesting(false)
+                            .zIndex(10)
                     }
 
                     if let panel = layout.panel, guideInPanel {
@@ -634,7 +637,7 @@ struct GameHostView: View {
     /// while the game is already stopped (a call, the guide, a report: it could not reach its
     /// next frame), nor twice within 15 s (Control Center pulled down and up again).
     private func saveResumeState() {
-        guard ResumeState.enabled, booted, !quitting, !resumeHold, ff7_platform_paused() == 0,
+        guard ResumeState.enabled, booted, !quitting, !resumeHold, resumeCover == nil, ff7_platform_paused() == 0,
               ["field", "world", "battle", "menu"].contains(CompanionSnapshot.read().mode),   // a game going, not the title
               Date().timeIntervalSince(lastResumeSave) > 15 else { return }
         lastResumeSave = Date()

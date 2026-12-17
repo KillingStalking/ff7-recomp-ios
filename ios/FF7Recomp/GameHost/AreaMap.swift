@@ -39,11 +39,15 @@ final class AreaMapModel: @unchecked Sendable {
     var lastDraw: Date?
     var trail: [CGPoint] = []
     var lastCrumb = Date.distantPast
+    /// The field's last taken/switched-off and opened shapes: the menu's snapshots have no live
+    /// map part, and without these everything taken would show again there.
+    private(set) var off: Set<Int> = [], open: Set<Int> = []
 
     /// Every snapshot: a new field's geometry when the revision changed.
     func note(_ s: CompanionSnapshot) {
         if s.mode == "field" || s.mode == "world" { lastPlay = s.mode }
         if let m = s.map, m.rev != rev, m.rev > 0 { load(m.rev) }
+        if let m = s.map, m.rev == rev { off = Set(m.off ?? []); open = Set(m.open ?? []) }
         if s.mode == "field" && s.map == nil { problem("no live map part in field \(s.loc)") }
     }
 
@@ -83,6 +87,7 @@ final class AreaMapModel: @unchecked Sendable {
         }
         guard let r = g["rev"] as? Int, r > 0 else { problem("map \(want): geometry without a revision"); return }
         rev = r
+        off = []; open = []
         name = g["name"] as? String ?? ""
         EventLog.write("[areamap] map \(r): \(name), \((g["s"] as? [Any])?.count ?? 0) shapes")
         lastProblem = ""
@@ -147,12 +152,14 @@ struct PanelAreaMap: View {
             HStack(spacing: 4) { Text("▣").foregroundStyle(Color(red: 0.75, green: 0.47, blue: 0.2)); Text("Item") }
             HStack(spacing: 4) { Circle().fill(Color(red: 0.25, green: 0.7, blue: 0.3)).frame(width: 9, height: 9); Text("Materia") }
             HStack(spacing: 4) { Text("◆").foregroundStyle(Color(red: 0.55, green: 0.85, blue: 1)); Text("Save") }
-            if model.marks.contains(where: { $0.kind == 10 }) {
+            if model.marks.contains(where: { $0.kind == 10 && !model.off.contains($0.index) }) {
                 HStack(spacing: 4) { Circle().fill(Self.gold).frame(width: 8, height: 8).shadow(color: Self.gold, radius: 3); Text("Hidden") }
             }
             Spacer(minLength: 0)
         }
         .font(.system(size: 11, weight: .semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
         .foregroundStyle(.white.opacity(0.85))
         .padding(.horizontal, 4)
     }
@@ -277,7 +284,7 @@ struct PanelAreaMap: View {
             c.draw(lab, at: CGPoint(x: lr.minX + 4, y: lr.midY), anchor: .leading)
         }
         // what is not there now (taken, or not to be had yet), and what was already opened
-        let off = Set(live?.off ?? []), open = Set(live?.open ?? [])
+        let off = live.map { Set($0.off ?? []) } ?? m.off, open = live.map { Set($0.open ?? []) } ?? m.open
         // things to look at: small pale dots
         for e in m.marks where e.kind == 11 && !off.contains(e.index) {
             let q = pt(e.x, e.z)
