@@ -1,7 +1,7 @@
 # FF7Recomp user guide
 
 Everything FF7Recomp does on your iPhone or iPad: what each feature is, where to find it, how to use
-it and what to watch for. Written for version 1.0.
+it and what to watch for. Written for version 1.1.
 
 Haven't installed FF7Recomp yet? Start with [Get started](../README.md#get-started), then come back
 here. From 1.0 you can install FF7Recomp from the release and [build the game on your
@@ -175,7 +175,7 @@ A few words used throughout:
 
 ### The Welcome screen
 
-**FF7Recomp from the release** (`FF7Recomp-1.0.ipa`) opens on **Game setup** the first time: it has
+**FF7Recomp from the release** (`FF7Recomp-1.1.ipa`) opens on **Game setup** the first time: it has
 no game in it yet. Follow [Build the game on your device](#build-the-game-on-your-device), then tap
 **Continue**: it says **Your FINAL FANTASY VII is ready**.
 
@@ -1539,7 +1539,7 @@ How you update depends on how you got FF7Recomp:
 
 | You installed | You update |
 | --- | --- |
-| **FF7Recomp from the release** (`FF7Recomp-1.0.ipa`, builds the game on your device) | Through your app store. See [From your app store](#from-your-app-store). |
+| **FF7Recomp from the release** (`FF7Recomp-1.1.ipa`, builds the game on your device) | Through your app store. See [From your app store](#from-your-app-store). |
 | **FF7Recomp you built with the Builder** | With a newer Builder. See [With the Builder](#with-the-builder). |
 
 Either way the main page shows **Update Available** or **Builder Update Available** with the version
