@@ -29,7 +29,7 @@
   "level": 3,
   "chapter": "First start",
   "words": [],
-  "text": "FF7Recomp from the release (FF7Recomp-1.1.ipa) opens on Game setup the first time: it has no game in it yet. Follow Build the game on your device, then tap Continue: it says Your FINAL FANTASY VII is ready. FF7Recomp you built with the Builder says Your FINAL FANTASY VII is ready the first time. Either way, that means the game program and its data, built from your own Steam copy, were found and checked. Play starts the game straight away. Go to the Home Screen opens the main page, to look at mods and settings first. If you installed FF7Recomp over one you had, you've seen all this before: the main page opens instead, with What's New."
+  "text": "FF7Recomp from the release (FF7Recomp-1.1.1.ipa) opens on Game setup the first time: it has no game in it yet. Follow Build the game on your device, then tap Continue: it says Your FINAL FANTASY VII is ready. FF7Recomp you built with the Builder says Your FINAL FANTASY VII is ready the first time. Either way, that means the game program and its data, built from your own Steam copy, were found and checked. Play starts the game straight away. Go to the Home Screen opens the main page, to look at mods and settings first. If you installed FF7Recomp over one you had, you've seen all this before: the main page opens instead, with What's New."
  },
  {
   "id": "the-main-page",
@@ -1088,7 +1088,7 @@
    "New version",
    "Update"
   ],
-  "text": "How you update depends on how you got FF7Recomp: FF7Recomp from the release (FF7Recomp-1.1.ipa, builds the game on your device): Through your app store. See From your app store. FF7Recomp you built with the Builder: With a newer Builder. See With the Builder. Either way the main page shows Update Available or Builder Update Available with the version number when there's something new. It looks at most every six hours and needs no account."
+  "text": "How you update depends on how you got FF7Recomp: FF7Recomp from the release (FF7Recomp-1.1.1.ipa, builds the game on your device): Through your app store. See From your app store. FF7Recomp you built with the Builder: With a newer Builder. See With the Builder. Either way the main page shows Update Available or Builder Update Available with the version number when there's something new. It looks at most every six hours and needs no account."
  },
  {
   "id": "from-your-app-store",

@@ -176,7 +176,7 @@ A few words used throughout:
 
 ### The Welcome screen
 
-**FF7Recomp from the release** (`FF7Recomp-1.1.ipa`) opens on **Game setup** the first time: it has
+**FF7Recomp from the release** (`FF7Recomp-1.1.1.ipa`) opens on **Game setup** the first time: it has
 no game in it yet. Follow [Build the game on your device](#build-the-game-on-your-device), then tap
 **Continue**: it says **Your FINAL FANTASY VII is ready**.
 
@@ -1569,7 +1569,7 @@ How you update depends on how you got FF7Recomp:
 
 | You installed | You update |
 | --- | --- |
-| **FF7Recomp from the release** (`FF7Recomp-1.1.ipa`, builds the game on your device) | Through your app store. See [From your app store](#from-your-app-store). |
+| **FF7Recomp from the release** (`FF7Recomp-1.1.1.ipa`, builds the game on your device) | Through your app store. See [From your app store](#from-your-app-store). |
 | **FF7Recomp you built with the Builder** | With a newer Builder. See [With the Builder](#with-the-builder). |
 
 Either way the main page shows **Update Available** or **Builder Update Available** with the version

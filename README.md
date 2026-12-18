@@ -51,7 +51,7 @@
 > FF7Recomp Builder on a Mac or Windows PC, as before.
 
 > [!NOTE]
-> **[v1.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.1).** Played on an iPhone Duo
+> **[v1.1.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.1.1).** Played on an iPhone Duo
 > through Midgar and out onto the world map; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
@@ -375,14 +375,14 @@ There are two ways to make the game from your copy. Both end with the same FF7Re
 
 | | On your iPhone or iPad (new in 1.0) | With a computer |
 | --- | --- | --- |
-| **You install** | `FF7Recomp-1.1.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
+| **You install** | `FF7Recomp-1.1.1.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
 | **It builds** | On the device, in about 6 minutes | On the Mac or PC, in a few minutes |
 | **Updates** | From your app store's repo; sometimes it builds again | Builder › Update and Restart, build, install |
 | **You need** | Your signing certificate (`.p12`) and its password | A Mac or a Windows PC |
 
 ### On your iPhone or iPad
 
-1. **Install FF7Recomp.** Download `FF7Recomp-1.1.ipa` from
+1. **Install FF7Recomp.** Download `FF7Recomp-1.1.1.ipa` from
    [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest) and install it with your
    signing tool ([see Install](#install-on-iphone-or-ipad)). Or add FF7Recomp's repo to your app
    store and install it from there: `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
@@ -400,7 +400,7 @@ build stops.
 
 > [!NOTE]
 > **Have FF7Recomp from the Builder already?** Keep updating it with the Builder, or install
-> `FF7Recomp-1.1.ipa` over it: your saves, mods and settings stay, and it downloads your game files
+> `FF7Recomp-1.1.1.ipa` over it: your saves, mods and settings stay, and it downloads your game files
 > and builds the game again.
 
 ### With a computer
@@ -470,7 +470,7 @@ Building the project itself from source (contributors): see [`docs/BUILDING.md`]
 
 ## Install on iPhone or iPad
 
-FF7Recomp is **sideload only** — it isn't on the App Store. You install `FF7Recomp-1.1.ipa` from
+FF7Recomp is **sideload only** — it isn't on the App Store. You install `FF7Recomp-1.1.1.ipa` from
 Releases (it builds the game on the device), or the **IPA you built** with the Builder, with any
 signing tool you already trust; these are the usual ones.
 
@@ -501,7 +501,7 @@ FF7Recomp's developer.
 1. In FlareStore, add FF7Recomp's repo (in FF7Recomp: Settings › Get Updates in Your App Store ›
    **Copy Repo Link for FlareStore**):
    `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
-   Or import `FF7Recomp-1.1.ipa` (or the IPA you built) from Files.
+   Or import `FF7Recomp-1.1.1.ipa` (or the IPA you built) from Files.
 2. Install FF7Recomp from the repo. Later versions show there too; install them over the one you
    have.
 3. To build on the device, FF7Recomp needs the `.p12` certificate you signed in FlareStore with, and
