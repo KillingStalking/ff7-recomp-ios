@@ -202,6 +202,8 @@ GameFAQs, beside the game · Save anywhere · a Builder for Mac and Windows that
 
 ## What's new in 1.1
 
+**1.1.1** fixes a TV that could stay black in TV mode, and missing battle music after picking up where you left off ([notes](docs/releases/v1.1.1.md)).
+
 ### Play on your TV
 
 Connect a TV with **Screen Mirroring** (Control Center) or a cable, and the game plays on the TV

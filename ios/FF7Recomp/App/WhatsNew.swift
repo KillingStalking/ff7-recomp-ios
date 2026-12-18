@@ -15,6 +15,10 @@ enum WhatsNew {
     }
 
     static let notes: [String: [Point]] = [
+        "1.1.1": [
+            Point(symbol: "wrench.and.screwdriver.fill", tint: .green, title: "TV mode and battle music fixes",
+                  detail: "The TV no longer stays black, and picking up where you left off in a battle now brings the battle music back."),
+        ],
         "1.1": [
             Point(symbol: "tv.fill", tint: .pink, title: "Play on your TV",
                   detail: "Turn on Screen Mirroring (or plug in a cable) and the game plays on the TV, while your device shows the status panel full screen with the touch pad at its sides."),

@@ -1,7 +1,7 @@
 # FF7Recomp user guide
 
 Everything FF7Recomp does on your iPhone or iPad: what each feature is, where to find it, how to use
-it and what to watch for. Written for version 1.1.
+it and what to watch for. Written for version 1.1.1.
 
 Haven't installed FF7Recomp yet? Start with [Get started](../README.md#get-started), then come back
 here. From 1.0 you can install FF7Recomp from the release and [build the game on your
