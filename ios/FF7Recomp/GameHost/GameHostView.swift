@@ -125,8 +125,10 @@ struct GameHostView: View {
                             .offset(x: fill || fillWidth ? (geo.size.width - layout.picture.width) / 2 : layout.picture.minX,
                                     y: fill ? (geo.size.height - layout.picture.height) / 2 : layout.picture.minY)
                     }
-                    // the starting status and achievement banners: over the picture, or over the
-                    // panel's top with the picture on the TV
+                    // the starting status over the picture, or over the panel's top with the picture
+                    // on the TV; the achievement and Enemy Skill banners go to the TV with the picture
+                    // (TVRootView)
+                    let bannersOnTV = onTV && !TVScreen.pretend
                     let banners = onTV ? (layout.panel ?? layout.picture) : layout.picture
 
                     // Screen glow: FF7MetalView draws a small, blurred and dimmed copy of the picture
@@ -168,7 +170,7 @@ struct GameHostView: View {
                             .zIndex(10)   // over the panel, where they sit with the picture on the TV
                     }
 
-                    if let eskillNote, unlocked == nil {
+                    if let eskillNote, unlocked == nil, !bannersOnTV {
                         ESkillBanner(text: eskillNote)
                             .frame(width: banners.width)
                             .offset(x: banners.minX, y: banners.minY + 10)
@@ -177,7 +179,7 @@ struct GameHostView: View {
                             .zIndex(10)
                     }
 
-                    if let unlocked {
+                    if let unlocked, !bannersOnTV {
                         AchievementBanner(name: unlocked.name, points: unlocked.points)
                             .frame(width: banners.width)
                             .offset(x: banners.minX, y: banners.minY + 10)
@@ -572,10 +574,14 @@ struct GameHostView: View {
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.silenceSecondaryAudioHintNotification)) { _ in
             EventLog.write("silence hint \(EventLog.audioState())")
         }
+        .onChange(of: unlocked?.name) { tv.unlocked = unlocked }
+        .onChange(of: eskillNote) { tv.eskillNote = eskillNote }
         .onChange(of: tv.connected) { _, on in EventLog.write(on ? "TV mode: the game on the TV" : "TV mode off: the game back here") }
         .onDisappear {
             tv.gameOpen = false
             tv.resumeCover = nil
+            tv.unlocked = nil
+            tv.eskillNote = nil
             PadInput.shared.stopControllers()
             ff7_platform_set_paused(0)
             EngineBridge.shutdown()
@@ -745,33 +751,35 @@ private extension GameHostView {
 }
 
 /// "Achievement unlocked", shown over the top of the picture for a few seconds.
-private struct AchievementBanner: View {
+struct AchievementBanner: View {
     let name: String
     let points: Int
+    /// Read from across a room: TV type sizes.
+    var onTV = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: onTV ? 20 : 10) {
             Image(systemName: "trophy.fill")
-                .font(.title3)
+                .font(onTV ? .system(size: 40) : .title3)
                 .foregroundStyle(Color(red: 1, green: 0.82, blue: 0.3))
             VStack(alignment: .leading, spacing: 1) {
                 Text("Achievement unlocked")
-                    .font(.caption.weight(.semibold))
+                    .font(onTV ? .system(size: 22, weight: .semibold) : .caption.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.7))
                 Text(name)
-                    .font(.callout.weight(.semibold))
+                    .font(onTV ? .system(size: 30, weight: .semibold) : .callout.weight(.semibold))
                     .foregroundStyle(.white)
                     .lineLimit(2)
             }
             if points > 0 {
                 Text("\(points)")
-                    .font(.caption.weight(.bold).monospacedDigit())
+                    .font(onTV ? .system(size: 22, weight: .bold).monospacedDigit() : .caption.weight(.bold).monospacedDigit())
                     .foregroundStyle(.black)
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Color(red: 1, green: 0.82, blue: 0.3), in: Capsule())
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 9)
+        .padding(.horizontal, onTV ? 28 : 14).padding(.vertical, onTV ? 18 : 9)
         .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.15)))
         .accessibilityElement(children: .combine)

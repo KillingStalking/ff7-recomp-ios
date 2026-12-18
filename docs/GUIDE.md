@@ -395,7 +395,8 @@ pad.
 What you see:
 
 - **On the TV:** the game, as large as the TV allows, with bars at the sides when the picture is 4:3.
-  Before you start the game it shows FF7Recomp's name. The sound goes to the TV too.
+  Before you start the game it shows FF7Recomp's name. The sound goes to the TV too. Achievement and
+  Enemy Skill banners show at the top of the TV.
 - **On the device, sideways:** the status panel with its buttons below it, as wide and tall as the
   screen allows. The touch pad keeps to the two sides: on the left L1 and R1, Select and Start in two
   rows at the top and the d-pad level with the A button, and on the right the four main buttons, as in

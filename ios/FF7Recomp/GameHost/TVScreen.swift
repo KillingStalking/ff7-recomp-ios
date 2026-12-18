@@ -27,6 +27,9 @@ final class TVScreen: ObservableObject {
     @Published var gameOpen = false
     /// Picking up where the player left off (ResumeCover): the TV is covered while the device is.
     @Published var resumeCover: (info: ResumeState.Info, art: UIImage?)?
+    /// The play view's achievement and Enemy Skill banners, shown here with the picture.
+    @Published var unlocked: (name: String, points: Int)?
+    @Published var eskillNote: String?
 
     /// Whether the game's picture is on the TV now.
     var playsOnTV: Bool { connected && gameOpen }
@@ -84,6 +87,19 @@ struct TVRootView: View {
                             .transition(.opacity)
                             .onAppear { EventLog.write("resume cover: on the TV") }
                     }
+                    Group {   // at the top of the TV, inside what a TV's overscan may cut
+                        if let unlocked = tv.unlocked {
+                            AchievementBanner(name: unlocked.name, points: unlocked.points, onTV: true)
+                                .onAppear { EventLog.write("achievement banner: on the TV") }
+                        } else if let note = tv.eskillNote {
+                            ESkillBanner(text: note, onTV: true)
+                                .onAppear { EventLog.write("E.Skill banner: on the TV") }
+                        }
+                    }
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .frame(maxWidth: geo.size.width * 0.7)
+                    .padding(.top, geo.size.height * 0.06)
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
                 } else {
                     VStack(spacing: 14) {
                         Text("FF7Recomp")
@@ -97,6 +113,8 @@ struct TVRootView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .animation(.easeOut(duration: 0.35), value: tv.resumeCover == nil)
+            .animation(.spring(duration: 0.4), value: tv.unlocked?.name)
+            .animation(.spring(duration: 0.4), value: tv.eskillNote)
         }
         .ignoresSafeArea()
     }

@@ -194,23 +194,25 @@ struct PanelEnemySkills: View {
 /// "Enemy Skill to learn", shown over the top of the picture at the start of a battle.
 struct ESkillBanner: View {
     let text: String
+    /// Read from across a room: TV type sizes.
+    var onTV = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: onTV ? 20 : 10) {
             Image(systemName: "sparkles")
-                .font(.title3)
+                .font(onTV ? .system(size: 40) : .title3)
                 .foregroundStyle(EnemySkills.tint)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Enemy Skill to learn")
-                    .font(.caption.weight(.semibold))
+                    .font(onTV ? .system(size: 22, weight: .semibold) : .caption.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.7))
                 Text(text)
-                    .font(.callout.weight(.semibold))
+                    .font(onTV ? .system(size: 30, weight: .semibold) : .callout.weight(.semibold))
                     .foregroundStyle(.white)
                     .lineLimit(2)
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 9)
+        .padding(.horizontal, onTV ? 28 : 14).padding(.vertical, onTV ? 18 : 9)
         .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.15)))
         .accessibilityElement(children: .combine)
@@ -224,7 +226,7 @@ struct ESkillBanner: View {
         for e in s.enemies where e.hp > 0 {
             for (i, manip) in EnemySkills.teachable(e, s.esk) where skip >> i & 1 == 0 {
                 skip |= 1 << i
-                parts.append("\(s.esk.name(i)) (\(e.name)\(manip ? ", Manipulate" : ""))")
+                parts.append("\(s.esk.name(i)) (\(e.name.trimmingCharacters(in: .whitespaces))\(manip ? ", Manipulate" : ""))")
             }
         }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
