@@ -440,7 +440,7 @@ struct GameHostView: View {
         .overlay {
             if let cover = resumeCover {
                 ResumeCover(info: cover.info, art: cover.art) {
-                    withAnimation(.easeOut(duration: 0.35)) { resumeCover = nil }
+                    withAnimation(.easeOut(duration: 0.35)) { resumeCover = nil; tv.resumeCover = nil }
                 }
                 .transition(.opacity)
                 .onAppear { ResumeState.launching = nil }
@@ -475,6 +475,7 @@ struct GameHostView: View {
             Text("FF7Recomp closes. Open it again to play. Progress since your last save is lost.")
         }
         .onAppear {
+            tv.resumeCover = resumeCover   // before the game, so the TV never shows the logos
             tv.gameOpen = true
             EventLog.write("play view open\(tv.connected ? " (TV mode)" : "") \(EventLog.audioState())")
             PadInput.shared.startControllers()
@@ -574,6 +575,7 @@ struct GameHostView: View {
         .onChange(of: tv.connected) { _, on in EventLog.write(on ? "TV mode: the game on the TV" : "TV mode off: the game back here") }
         .onDisappear {
             tv.gameOpen = false
+            tv.resumeCover = nil
             PadInput.shared.stopControllers()
             ff7_platform_set_paused(0)
             EngineBridge.shutdown()

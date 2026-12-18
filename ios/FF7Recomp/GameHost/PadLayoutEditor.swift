@@ -4,8 +4,9 @@ import SwiftUI
 /// on this screen. Drag a part to move it; pick one and use the slider to resize it, or resize
 /// the whole pad with nothing picked. Kept per screen size (PadSettings), so turning the
 /// iPhone, or opening or closing the Duo, edits that screen's layout. TV mode keeps a layout of
-/// its own (the game on the TV, the status panel and the pad here): a switch at the top shows it,
-/// and the editor opens on it while a TV is connected.
+/// its own (the game on the TV, the status panel and the pad here): a switch at the top shows it.
+/// Before iOS 27 the editor opens on it while a TV is connected; from 27 only the play view sees
+/// the TV, so the player picks it.
 struct PadLayoutEditor: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(PadSettings.shownKey) private var hiddenList = ""
@@ -46,10 +47,13 @@ struct PadLayoutEditor: View {
                     if let panel = layout.panel { stand(in: panel, label: "Status panel") }
                     if let deck = layout.deck { stand(in: deck, label: nil) }
 
-                    controls(layout: layout, key: key, items: items,
-                             canTurn: PlayOrientation.allowsPortrait(geo.size, hingeOpen: hingeOpen))
-                        .opacity(dragStart == nil ? 1 : 0.2)
-                        .allowsHitTesting(dragStart == nil)
+                    // not in the first pass, before the screen has a size
+                    if geo.size.width > 0 && geo.size.height > 0 {
+                        controls(layout: layout, key: key, items: items,
+                                 canTurn: PlayOrientation.allowsPortrait(geo.size, hingeOpen: hingeOpen))
+                            .opacity(dragStart == nil ? 1 : 0.2)
+                            .allowsHitTesting(dragStart == nil)
+                    }
 
                     // the buttons above the card, so one dragged under it can be picked up again
                     ForEach(items) { item in
@@ -150,8 +154,12 @@ struct PadLayoutEditor: View {
 
     private func controls(layout: PlayLayout, key: String, items: [PadItem], canTurn: Bool) -> some View {
         // over the picture; in TV mode there's none here, so over the status panel
-        let pic = onTV ? (layout.panel ?? layout.picture) : layout.picture
-        let width = min(360, pic.width - 24)
+        let over = onTV ? (layout.panel ?? layout.picture) : layout.picture
+        // too narrow there for the card (TV mode in a narrow window): across the screen instead,
+        // low down, under where the upright pad's d-pad and face buttons sit
+        let narrow = over.width < 284
+        let pic = narrow ? CGRect(x: 0, y: 0, width: layout.screen.width, height: layout.bottomY) : over
+        let width = min(360, max(0, pic.width - 24))
         return VStack(alignment: .leading, spacing: 10) {
             Picker("Layout", selection: $onTV) {
                 Text("Without a TV").tag(false)
@@ -198,6 +206,7 @@ struct PadLayoutEditor: View {
         .padding(14)
         .frame(width: width)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .frame(width: pic.width, height: pic.height, alignment: narrow ? .bottom : .center)
         .position(x: pic.midX, y: pic.midY)
     }
 }

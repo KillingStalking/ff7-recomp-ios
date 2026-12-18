@@ -25,6 +25,8 @@ final class TVScreen: ObservableObject {
     #endif
     /// The play view is open (GameHostView): the game's picture goes to the TV.
     @Published var gameOpen = false
+    /// Picking up where the player left off (ResumeCover): the TV is covered while the device is.
+    @Published var resumeCover: (info: ResumeState.Info, art: UIImage?)?
 
     /// Whether the game's picture is on the TV now.
     var playsOnTV: Bool { connected && gameOpen }
@@ -72,8 +74,16 @@ struct TVRootView: View {
                 if tv.playsOnTV {
                     let aspect = AspectMode.playing.ratio
                     let width = min(geo.size.width, geo.size.height * aspect)
-                    MetalSurfaceView()
+                    MetalSurfaceView(onTV: true)
                         .frame(width: width, height: width / aspect)
+                    // over the game's view, not instead of it: the engine draws on underneath
+                    if let cover = tv.resumeCover {
+                        ResumeCoverFace(info: cover.info, art: cover.art, onTV: true)
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .clipped()
+                            .transition(.opacity)
+                            .onAppear { EventLog.write("resume cover: on the TV") }
+                    }
                 } else {
                     VStack(spacing: 14) {
                         Text("FF7Recomp")
@@ -86,6 +96,7 @@ struct TVRootView: View {
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            .animation(.easeOut(duration: 0.35), value: tv.resumeCover == nil)
         }
         .ignoresSafeArea()
     }
@@ -96,20 +107,29 @@ struct TVRootView: View {
 @MainActor
 enum GameSurface {
     static let view = FF7MetalView(frame: .zero)
+    /// The TV's holder, while there is one.
+    static weak var tvHost: SurfaceHost?
 }
 
 /// Shows the game's view (GameSurface) here, taking it from wherever it was.
 struct MetalSurfaceView: UIViewRepresentable {
+    /// The TV's (TVRootView), not the device's.
+    var onTV = false
     var reflection = false
     var glowScale: CGFloat = 0
 
     func makeUIView(context: Context) -> SurfaceHost {
         let host = SurfaceHost()
         host.backgroundColor = .black
+        if onTV { GameSurface.tvHost = host }
         return host
     }
 
     func updateUIView(_ host: SurfaceHost, context: Context) {
+        // Only the side the picture belongs on takes the view, asked now: as the TV connects,
+        // the device's holder is updated once more before SwiftUI removes it, and it used to
+        // take the view back from the TV's and leave with it (a black TV).
+        guard onTV == (TVScreen.shared.playsOnTV && !TVScreen.pretend) else { return }
         let view = GameSurface.view
         view.reflection = reflection
         view.glowScale = glowScale
@@ -118,7 +138,13 @@ struct MetalSurfaceView: UIViewRepresentable {
 
     static func dismantleUIView(_ host: SurfaceHost, coordinator: ()) {
         // only if it is still here: the other screen may have taken it already
-        if GameSurface.view.superview === host { GameSurface.view.removeFromSuperview() }
+        guard GameSurface.view.superview === host else { return }
+        GameSurface.view.removeFromSuperview()
+        // should the device's holder ever leave with the view while the picture belongs on the TV
+        if TVScreen.shared.playsOnTV, !TVScreen.pretend, let tv = GameSurface.tvHost, tv !== host {
+            EventLog.write("TV: the game's view handed back to it")
+            tv.adopt(GameSurface.view)
+        }
     }
 }
 

@@ -411,8 +411,7 @@ Good to know:
 - The game keeps the device's [frame rate](#frame-rate) setting, but a TV usually shows at most 60
   frames a second.
 - TV mode has its own touch pad layout. To move or resize its buttons, open
-  [Size and layout](#move-and-resize-the-buttons) and pick **With a TV** at the top. It's already
-  picked when a TV is connected.
+  [Size and layout](#move-and-resize-the-buttons) and pick **With a TV** at the top.
 
 ---
 
@@ -476,8 +475,8 @@ each side of Side by side. Turn the device, or open or close the Duo, while the 
 the other one.
 
 **TV mode has its own layout too:** pick **With a TV** at the top of the editor to set up the pad for
-[playing on a TV](#play-on-a-tv), when the device shows the status panel instead of the game. It opens on
-**With a TV** when a TV is connected. **Without a TV** goes back to the usual layout.
+[playing on a TV](#play-on-a-tv), when the device shows the status panel instead of the game.
+**Without a TV** goes back to the usual layout.
 
 <p align="center"><img src="screenshots/pad-layout.jpg" alt="Size and layout: the touch pad over a stand-in for the game, with one button picked and a slider to resize it" width="480"></p>
 

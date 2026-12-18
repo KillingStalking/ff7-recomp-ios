@@ -228,8 +228,10 @@ struct PlayLayout {
         picture = CGRect(x: x0, y: top, width: 0, height: 0)
         let deckHeight: CGFloat = CompanionDeck.rowHeight
         deckColumns = 5
-        deck = CGRect(x: px, y: bottom - deckHeight, width: x1 - px, height: deckHeight)
-        panel = CGRect(x: px, y: top, width: x1 - px, height: bottom - deckHeight - Self.edge - top)
+        // never negative (the first pass, with no size yet): a CGRect would report it as positive
+        let pw = max(0, x1 - px)
+        deck = CGRect(x: px, y: bottom - deckHeight, width: pw, height: deckHeight)
+        panel = CGRect(x: px, y: top, width: pw, height: max(0, bottom - deckHeight - Self.edge - top))
         leftX = padX
         rightX = x1 + room / 2
         rowLeftX = x0 + room / 2    // L1 / R1, and Select / Start under them (PadLayout)
@@ -297,8 +299,9 @@ struct PlayLayout {
         let x0 = padHidden ? left : left + column + gutter, x1 = padHidden ? right : right - column - gutter
         let deckHeight: CGFloat = CompanionDeck.rowHeight
         deckColumns = 5
-        deck = CGRect(x: x0, y: bottomY - deckHeight, width: x1 - x0, height: deckHeight)
-        panel = CGRect(x: x0, y: top, width: x1 - x0, height: bottomY - deckHeight - Self.edge - top)
+        let pw = max(0, x1 - x0)
+        deck = CGRect(x: x0, y: bottomY - deckHeight, width: pw, height: deckHeight)
+        panel = CGRect(x: x0, y: top, width: pw, height: max(0, bottomY - deckHeight - Self.edge - top))
         panelSide = nil
     }
 }
