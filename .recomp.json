@@ -1,0 +1,14 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Final Fantasy VII",
+  "wikidata": "Q214232",
+  "system": "PC (Windows)",
+  "type": "recomp",
+  "original": { "serial": "3837340" },
+  "project": "FF7Recomp for iOS",
+  "status": "released",
+  "targets": ["iOS"],
+  "approach": "Static recompilation of the PC game to ARM64, drawn by FFNx on Metal",
+  "maintainers": [{ "name": "eepykith", "link": "https://github.com/eepykith" }],
+  "notes": "For iPhone and iPad. Needs your own copy of the 2026 Steam release; no game files are included. Not affiliated with Square Enix."
+}
