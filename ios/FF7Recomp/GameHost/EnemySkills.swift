@@ -221,7 +221,7 @@ struct ESkillBanner: View {
     /// The banner's text for a battle's enemies, skills not yet announced in this battle only:
     /// "Matra Magic (Custom Sweeper)"; nil when there is nothing new.
     static func text(_ s: CompanionSnapshot, skip: inout Int) -> String? {
-        guard !s.esk.m.isEmpty else { return nil }   // no Enemy Skill materia yet: nothing to learn with
+        guard !s.esk.inParty.isEmpty else { return nil }   // no one in the party has the materia: nothing to learn with
         var parts: [String] = []
         for e in s.enemies where e.hp > 0 {
             for (i, manip) in EnemySkills.teachable(e, s.esk) where skip >> i & 1 == 0 {

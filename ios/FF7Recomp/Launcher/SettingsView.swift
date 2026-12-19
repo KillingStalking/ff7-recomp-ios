@@ -152,7 +152,7 @@ struct SettingsView: View {
                     info("Missable warnings", "When the story reaches a place with things you can't get later, a gold strip on the status panel says how many; tap it for the list. It opens by itself the first time. No spoilers: it only names places you're already in.")
                 }
                 Toggle(isOn: $eskillAlerts) {
-                    info("Enemy Skill alerts", "In battle, an enemy with an Enemy Skill your E.Skill materia hasn't learned gets a green mark on the status panel and the skill in its details, and a note shows over the game when the battle starts. The Extras tab lists all 24 and where to learn each.")
+                    info("Enemy Skill alerts", "In battle, with E.Skill materia equipped in the party, an enemy with a skill it hasn't learned gets a green mark on the status panel and the skill in its details, and a note shows over the game when the battle starts. The Extras tab lists all 24 and where to learn each.")
                 }
                 Toggle(isOn: $battleHand) {
                     info("Hand cursor in battle commands", "In battle, the Auto tab shows the commands on each turn, and the game's cursor is a gold outline there. With this on, the hand points at it too.")
