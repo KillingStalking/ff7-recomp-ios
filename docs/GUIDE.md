@@ -654,9 +654,17 @@ A map of the place you're in, drawn when you enter it from the game's own data f
 | **Gold bars** | Exits, each labelled with where it leads |
 | **Chest, green orb, gold coin** | An item, a materia or gil you can pick up here |
 | **Crystal** | A save point |
+| **Gold ladder with an arrow** | A ladder, and whether it goes up or down from here |
+| **Yellow ▲ or ▼ on an exit** | The exit is a level above or below you |
 
 The place's name shows big as you arrive, then moves to the corner. Moving to a new place eases
 the map over to it.
+
+**Levels.** Some places have floors on top of each other, such as a walkway with a ring one
+ladder up. Seen from above they would lie side by side, so the map draws the floor you're on as
+usual and the floors above and below it faint, with their items and save points faint too.
+When you climb a ladder, the map follows you to the new level. Places with one level look the
+same as before.
 
 <p align="center"><img src="media/0.10/map-tab-duo.png" alt="The Map tab on an iPhone Duo, with the party's marker" width="300"></p>
 

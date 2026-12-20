@@ -7,9 +7,14 @@ import SwiftUI
 ///   {"rev":N,"id":"md1stin","name":"Platform","s":[[kind,sub,v...,"label"],...]}
 /// kinds 0 floor polygon (x,z pairs), 4 exit box (x,z,w,d), 5 item (sub 0 item, 1 materia, 2 gil),
 /// 6 chest, 7 save point (x,z), 8 exit line (x1,z1,x2,z2, label = where it leads), 9 wall,
-/// 10 a hidden find (no model: a spot the player presses OK at), 11 something else to look at.
-/// The live part rides the snapshot: "map":{"rev":N,"p":[x,z,deg],"off":[i,...],"open":[i,...],"a":[[x,z],...]}:
-/// off the shapes not there now (taken, or switched off), open the ones taken with the model still shown.
+/// 10 a hidden find (no model: a spot the player presses OK at), 11 something else to look at,
+/// 12 a ladder's end (sub 1 it goes up from here, 2 down).
+/// "lv" gives each shape's level and "levels" the levels' heights [[low, high], ...]: the walkmesh in
+/// pieces that meet only by ladders or jumps. Levels at about the same height make a group; the
+/// panel draws the player's group as before and the others faint (one group: a flat map).
+/// The live part rides the snapshot: "map":{"rev":N,"p":[x,z,deg],"lv":L,"off":[i,...],"open":[i,...],"a":[[x,z],...]}:
+/// lv the player's level, off the shapes not there now (taken, or switched off), open the ones
+/// taken with the model still shown.
 /// Map units: x right, z up, turned so up is into the screen as the field's camera sees it.
 final class AreaMapModel: @unchecked Sendable {
     static let shared = AreaMapModel()
@@ -18,13 +23,25 @@ final class AreaMapModel: @unchecked Sendable {
         let kind: Int, sub: Int, index: Int
         let x: CGFloat, z: CGFloat, w: CGFloat, d: CGFloat
         let label: String
+        /// its level's group, -1 none
+        var group = -1
     }
 
     private(set) var rev = 0
     private(set) var name = ""
-    private(set) var floor = Path()
-    private(set) var walls = Path()
     private(set) var marks: [Mark] = []
+    /// levels: groups of them at about the same height, each with its floor, walls and middle height
+    private(set) var groups = 1
+    private(set) var floors: [Path] = [], wallsOf: [Path] = []
+    private(set) var groupMid: [CGFloat] = [0]
+    private var levelGroup: [Int] = []
+    /// The group of a level (the snapshot's map.lv), -1 when not known.
+    func groupOf(_ level: Int) -> Int { level >= 0 && level < levelGroup.count ? levelGroup[level] : -1 }
+    /// Whether group g is above (1), below (-1) or with (0) group `of`.
+    func above(_ g: Int, _ of: Int) -> Int {
+        guard g >= 0, of >= 0, g != of, g < groupMid.count, of < groupMid.count else { return 0 }
+        return groupMid[g] > groupMid[of] ? 1 : -1
+    }
     private(set) var bounds = CGRect(x: -500, y: -500, width: 1000, height: 1000)
     private(set) var loadedAt = Date.distantPast
     /// field or world: what the menu was opened from (the menu shows the field's map)
@@ -39,6 +56,8 @@ final class AreaMapModel: @unchecked Sendable {
     var lastDraw: Date?
     var trail: [CGPoint] = []
     var lastCrumb = Date.distantPast
+    /// the player's group, kept while the menu is open (its snapshots have no live map part)
+    var meGroup = -1, meRev = 0
     /// The field's last taken/switched-off and opened shapes: the menu's snapshots have no live
     /// map part, and without these everything taken would show again there.
     private(set) var off: Set<Int> = [], open: Set<Int> = []
@@ -91,34 +110,64 @@ final class AreaMapModel: @unchecked Sendable {
         name = g["name"] as? String ?? ""
         EventLog.write("[areamap] map \(r): \(name), \((g["s"] as? [Any])?.count ?? 0) shapes")
         lastProblem = ""
-        var floor = Path(), walls = Path(), marks: [Mark] = []
+        // levels into groups: height ranges that overlap (with 120 units to spare) are one group
+        let ranges: [(CGFloat, CGFloat)] = ((g["levels"] as? [Any]) ?? []).map { r in
+            let a = (r as? [Any])?.compactMap { ($0 as? NSNumber).map { CGFloat($0.doubleValue) } } ?? []
+            return a.count >= 2 ? (a[0], a[1]) : (0, 0)
+        }
+        let lvOf = (g["lv"] as? [Any])?.map { ($0 as? Int) ?? -1 } ?? []
+        let nl = ranges.count
+        var grp = Array(0..<nl)
+        var changed = true
+        while changed {
+            changed = false
+            for i in 0..<nl { for j in 0..<nl where grp[i] != grp[j] && ranges[i].0 - 120 <= ranges[j].1 && ranges[j].0 - 120 <= ranges[i].1 {
+                let a = min(grp[i], grp[j]), b = max(grp[i], grp[j])
+                for k in 0..<nl where grp[k] == b { grp[k] = a }
+                changed = true
+            } }
+        }
+        var number: [Int: Int] = [:]
+        for i in 0..<nl { if number[grp[i]] == nil { number[grp[i]] = number.count }; grp[i] = number[grp[i]]! }
+        let groups = max(1, number.count)
+        var lo = [CGFloat](repeating: .greatestFiniteMagnitude, count: groups), hi = [CGFloat](repeating: -.greatestFiniteMagnitude, count: groups)
+        for i in 0..<nl { lo[grp[i]] = min(lo[grp[i]], ranges[i].0); hi[grp[i]] = max(hi[grp[i]], ranges[i].1) }
+        let mid = nl > 0 ? (0..<groups).map { (lo[$0] + hi[$0]) / 2 } : [CGFloat](repeating: 0, count: groups)
+        var floors = [Path](repeating: Path(), count: groups), wallsOf = floors
+
+        var marks: [Mark] = []
         var x0 = CGFloat.greatestFiniteMagnitude, z0 = x0, x1 = -x0, z1 = -x0
         for (i, any) in ((g["s"] as? [Any]) ?? []).enumerated() {
             guard let e = any as? [Any], e.count >= 2 else { continue }
             let kind = (e[0] as? Int) ?? -1, sub = (e[1] as? Int) ?? 0
             let label = e.last as? String ?? ""
             let v = e.dropFirst(2).compactMap { ($0 as? NSNumber).map { CGFloat($0.doubleValue) } }
+            let lv = i < lvOf.count ? lvOf[i] : -1, gr = lv >= 0 && lv < nl ? grp[lv] : -1
             if kind == 0 && v.count >= 6 {
                 for j in stride(from: 0, to: v.count - 1, by: 2) {
                     let p = CGPoint(x: v[j], y: v[j + 1])
-                    if j == 0 { floor.move(to: p) } else { floor.addLine(to: p) }
+                    if j == 0 { floors[max(0, gr)].move(to: p) } else { floors[max(0, gr)].addLine(to: p) }
                     x0 = min(x0, p.x); x1 = max(x1, p.x); z0 = min(z0, p.y); z1 = max(z1, p.y)
                 }
-                floor.closeSubpath()
+                floors[max(0, gr)].closeSubpath()
             } else if kind == 9 && v.count >= 4 {
-                walls.move(to: CGPoint(x: v[0], y: v[1]))
-                walls.addLine(to: CGPoint(x: v[2], y: v[3]))
+                wallsOf[max(0, gr)].move(to: CGPoint(x: v[0], y: v[1]))
+                wallsOf[max(0, gr)].addLine(to: CGPoint(x: v[2], y: v[3]))
             } else if v.count >= 4 {
-                marks.append(Mark(kind: kind, sub: sub, index: i, x: v[0], z: v[1], w: v[2], d: v[3], label: label))
+                var mk = Mark(kind: kind, sub: sub, index: i, x: v[0], z: v[1], w: v[2], d: v[3], label: label)
+                mk.group = gr
+                marks.append(mk)
             }
         }
+        if groups > 1 { EventLog.write("[areamap] map \(r): \(nl) levels in \(groups) height groups, \(marks.filter { $0.kind == 12 }.count) ladder ends") }
         if x0 > x1 { x0 = -500; x1 = 500; z0 = -500; z1 = 500 }
         // exits just off the walkmesh still in view
         for m in marks {
             if m.kind == 4 { x0 = min(x0, m.x); x1 = max(x1, m.x + m.w); z0 = min(z0, m.z); z1 = max(z1, m.z + m.d) }
             else if m.kind == 8 { x0 = min(x0, m.x, m.w); x1 = max(x1, m.x, m.w); z0 = min(z0, m.z, m.d); z1 = max(z1, m.z, m.d) }
         }
-        self.floor = floor; self.walls = walls; self.marks = marks
+        self.floors = floors; self.wallsOf = wallsOf; self.marks = marks
+        self.groups = groups; self.groupMid = mid; self.levelGroup = grp
         bounds = CGRect(x: x0, y: z0, width: x1 - x0, height: z1 - z0)
         loadedAt = Date()
     }
@@ -152,6 +201,9 @@ struct PanelAreaMap: View {
             HStack(spacing: 4) { Text("▣").foregroundStyle(Color(red: 0.75, green: 0.47, blue: 0.2)); Text("Item") }
             HStack(spacing: 4) { Circle().fill(Color(red: 0.25, green: 0.7, blue: 0.3)).frame(width: 9, height: 9); Text("Materia") }
             HStack(spacing: 4) { Text("◆").foregroundStyle(Color(red: 0.55, green: 0.85, blue: 1)); Text("Save") }
+            if model.groups > 1 && model.marks.contains(where: { $0.kind == 12 }) {
+                HStack(spacing: 4) { Text("☰").foregroundStyle(Self.gold); Text("Ladder") }
+            }
             if model.marks.contains(where: { $0.kind == 10 && !model.off.contains($0.index) }) {
                 HStack(spacing: 4) { Circle().fill(Self.gold).frame(width: 8, height: 8).shadow(color: Self.gold, radius: 3); Text("Hidden") }
             }
@@ -189,6 +241,11 @@ struct PanelAreaMap: View {
         let ox = v.midX - m.frame.midX * sc, oz = v.midY + m.frame.midY * sc
         func pt(_ x: CGFloat, _ z: CGFloat) -> CGPoint { CGPoint(x: ox + x * sc, y: oz - z * sc) }
         let fade = min(1, CGFloat(now.timeIntervalSince(m.loadedAt)) / 0.45)
+        // the height group the player is on (levels: see AreaMapModel); kept while the menu is open
+        if let live, live.p != nil, let lv = live.lv { m.meGroup = m.groupOf(lv); m.meRev = m.rev }
+        else if m.meRev != m.rev { m.meGroup = -1 }
+        let me = m.groups > 1 ? m.meGroup : -1
+        func elsewhere(_ e: AreaMapModel.Mark) -> Bool { me >= 0 && e.group >= 0 && e.group != me }
         if let p = live?.p, p.count >= 3 {
             let x = CGFloat(p[0]), z = CGFloat(p[1]), d = CGFloat(p[2])
             if !m.playerSeen { m.player = CGPoint(x: x, y: z); m.playerDeg = d; m.playerSeen = true }
@@ -210,11 +267,19 @@ struct PanelAreaMap: View {
         }
         // floor and walls
         let t = CGAffineTransform(translationX: ox, y: oz).scaledBy(x: sc, y: -sc)
-        let floorPath = m.floor.applying(t)
-        c.fill(floorPath, with: .color(Color(red: 70 / 255, green: 120 / 255, blue: 220 / 255).opacity(0.47 * fade)))
-        c.stroke(floorPath, with: .color(Color(red: 160 / 255, green: 200 / 255, blue: 1).opacity(0.16 * fade)), lineWidth: 0.5)
-        c.stroke(m.walls.applying(t), with: .color(Color(red: 220 / 255, green: 220 / 255, blue: 240 / 255).opacity(0.9 * fade)),
-                 style: StrokeStyle(lineWidth: 3.2 * u, lineCap: .round))
+        // levels: floors above and below yours faint and under it, yours as always
+        for pass in 0..<2 {
+            for g in m.floors.indices {
+                let mine = me < 0 || g == me
+                guard mine == (pass == 1) else { continue }
+                let lk: CGFloat = mine ? 1 : 0.38
+                let floorPath = m.floors[g].applying(t)
+                c.fill(floorPath, with: .color(Color(red: 70 / 255 * lk, green: 120 / 255 * lk, blue: 220 / 255 * lk).opacity(0.47 * fade * (mine ? 1 : 0.7))))
+                c.stroke(floorPath, with: .color(Color(red: 160 / 255, green: 200 / 255, blue: 1).opacity(0.16 * fade * lk)), lineWidth: 0.5)
+                c.stroke(m.wallsOf[g].applying(t), with: .color(Color(red: 220 / 255, green: 220 / 255, blue: 240 / 255).opacity(0.9 * fade * (mine ? 1 : 0.35))),
+                         style: StrokeStyle(lineWidth: (mine ? 3.2 : 2) * u, lineCap: .round))
+            }
+        }
 
         // the trail
         if m.playerSeen {
@@ -269,9 +334,15 @@ struct PanelAreaMap: View {
                 c.fill(Path(roundedRect: b.insetBy(dx: -7 * u, dy: -7 * u), cornerRadius: 9 * u), with: .color(Self.gold.opacity(0.35 * br * fade)))
                 c.fill(Path(roundedRect: b, cornerRadius: 5 * u), with: .color(Self.gold.opacity(0.94 * fade)))
             }
-            guard !e.label.isEmpty else { continue }
+            let way = me < 0 ? 0 : m.above(e.group, me)      // up a level, or down
+            guard !e.label.isEmpty else {
+                if way != 0 { drawStep(&c, CGPoint(x: b.midX, y: b.minY - 14 * u), u, way > 0) }
+                continue
+            }
             let lab = c.resolve(Text("→ " + e.label).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(red: 1, green: 0.9, blue: 0.63)))
-            let ls = lab.measure(in: CGSize(width: v.width, height: 30))
+            var ls = lab.measure(in: CGSize(width: v.width, height: 30))
+            let stepW: CGFloat = way != 0 ? 11 : 0
+            ls.width += stepW
             let lx = max(v.minX + 3, min(v.maxX - ls.width - 3, b.midX - ls.width / 2))
             var lr = CGRect(x: lx - 4, y: b.minY - 6 - ls.height, width: ls.width + 8, height: ls.height + 4)
             // above the exit, else below it, else nudged down past what is in the way
@@ -281,26 +352,28 @@ struct PanelAreaMap: View {
             if !banner.isNull && lr.intersects(banner) { lr.origin.x = min(v.maxX - lr.width - 3, banner.maxX + 6) }
             placed.append(lr)
             c.fill(Path(roundedRect: lr, cornerRadius: 4), with: .color(Self.ink.opacity(0.7)))
-            c.draw(lab, at: CGPoint(x: lr.minX + 4, y: lr.midY), anchor: .leading)
+            if way != 0 { drawStep(&c, CGPoint(x: lr.minX + 4 + 4, y: lr.midY), u, way > 0) }
+            c.draw(lab, at: CGPoint(x: lr.minX + 4 + stepW, y: lr.midY), anchor: .leading)
         }
         // what is not there now (taken, or not to be had yet), and what was already opened
         let off = live.map { Set($0.off ?? []) } ?? m.off, open = live.map { Set($0.open ?? []) } ?? m.open
         // things to look at: small pale dots
         for e in m.marks where e.kind == 11 && !off.contains(e.index) {
-            let q = pt(e.x, e.z)
+            let q = pt(e.x, e.z), fa = elsewhere(e) ? fade * 0.4 : fade
             c.fill(Path(ellipseIn: CGRect(x: q.x - 6.5 * u, y: q.y - 6.5 * u, width: 13 * u, height: 13 * u)),
-                   with: .color(Color(red: 26 / 255, green: 32 / 255, blue: 56 / 255).opacity(fade)))
+                   with: .color(Color(red: 26 / 255, green: 32 / 255, blue: 56 / 255).opacity(fa)))
             c.fill(Path(ellipseIn: CGRect(x: q.x - 4.5 * u, y: q.y - 4.5 * u, width: 9 * u, height: 9 * u)),
-                   with: .color(Color(red: 232 / 255, green: 238 / 255, blue: 1).opacity(0.9 * fade)))
+                   with: .color(Color(red: 232 / 255, green: 238 / 255, blue: 1).opacity(0.9 * fa)))
         }
-        // items, hidden finds and save points: marks only, no names
-        for e in m.marks where (5...7).contains(e.kind) || e.kind == 10 {
+        // items, hidden finds, save points and ladders: marks only, no names; faint on another level
+        for e in m.marks where (5...7).contains(e.kind) || e.kind == 10 || e.kind == 12 {
             guard !off.contains(e.index) else { continue }
-            let q = pt(e.x, e.z)
-            if e.kind == 7 { drawSave(&c, q, u, T, fade) }
-            else if e.kind == 10 { drawFind(&c, q, u, T + CGFloat(e.index), fade) }
-            else if open.contains(e.index) { drawOpened(&c, q, u, fade) }
-            else { drawItem(&c, q, u, e.kind == 6 ? 0 : e.sub, fade) }
+            let q = pt(e.x, e.z), away = elsewhere(e), fa = away ? fade * 0.4 : fade
+            if e.kind == 12 { if !away && m.groups > 1 { drawLadder(&c, q, u, e.sub, fa) } }
+            else if e.kind == 7 { drawSave(&c, q, u, T, fa) }
+            else if e.kind == 10 { drawFind(&c, q, u, T + CGFloat(e.index), fa) }
+            else if open.contains(e.index) { drawOpened(&c, q, u, fa) }
+            else { drawItem(&c, q, u, e.kind == 6 ? 0 : e.sub, fa) }
         }
         // the player: facing cone, pulsing ring, arrow
         if m.playerSeen {
@@ -340,6 +413,30 @@ struct PanelAreaMap: View {
             c.stroke(Path(roundedRect: r, cornerRadius: 6), with: .color(Self.gold.opacity(0.63 * slide)), lineWidth: 1)
             c.draw(text, at: CGPoint(x: r.minX + 7, y: r.midY), anchor: .leading)
         }
+    }
+
+    /// A small yellow arrowhead: up a level (or down).
+    private func drawStep(_ c: inout GraphicsContext, _ q: CGPoint, _ u: CGFloat, _ up: Bool) {
+        let h = (up ? -7 : 7) * u
+        var p = Path()
+        p.move(to: CGPoint(x: q.x, y: q.y + h))
+        p.addLine(to: CGPoint(x: q.x + 8 * u, y: q.y - h))
+        p.addLine(to: CGPoint(x: q.x - 8 * u, y: q.y - h))
+        p.closeSubpath()
+        c.fill(p, with: .color(Color(red: 1, green: 232 / 255, blue: 90 / 255)))
+        c.stroke(p, with: .color(Color(red: 40 / 255, green: 28 / 255, blue: 0)), lineWidth: 1.5 * u)
+    }
+
+    /// A ladder's end: gold rails and rungs, with the way it goes (sub 1 up, 2 down).
+    private func drawLadder(_ c: inout GraphicsContext, _ q: CGPoint, _ u: CGFloat, _ way: Int, _ alpha: CGFloat) {
+        c.fill(Path(roundedRect: CGRect(x: q.x - 10 * u, y: q.y - 14 * u, width: 20 * u, height: 28 * u), cornerRadius: 4 * u),
+               with: .color(Color(red: 60 / 255, green: 40 / 255, blue: 8 / 255).opacity(alpha)))
+        var gold = Path()
+        gold.addRect(CGRect(x: q.x - 7 * u, y: q.y - 12 * u, width: 3 * u, height: 24 * u))
+        gold.addRect(CGRect(x: q.x + 4 * u, y: q.y - 12 * u, width: 3 * u, height: 24 * u))
+        for k in -1...2 { gold.addRect(CGRect(x: q.x - 5 * u, y: q.y + CGFloat(k * 7 - 4) * u, width: 10 * u, height: 2 * u)) }
+        c.fill(gold, with: .color(Self.gold.opacity(alpha)))
+        if way != 0 { drawStep(&c, CGPoint(x: q.x, y: way == 1 ? q.y - 24 * u : q.y + 24 * u), u, way == 1) }
     }
 
     /// An item on the map: a chest (item), a green orb (materia), a coin (gil).

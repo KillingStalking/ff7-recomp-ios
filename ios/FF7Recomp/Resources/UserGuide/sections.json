@@ -384,7 +384,7 @@
    "Area map",
    "Map"
   ],
-  "text": "A map of the place you're in, drawn when you enter it from the game's own data for that place. Blue floor, white lines: Where you can walk, and the walls. Red dot with a white arrow: You. The gold cone is the way you face, and gold dots show the path you just walked. Grey dots: The other people here. Gold bars: Exits, each labelled with where it leads. Chest, green orb, gold coin: An item, a materia or gil you can pick up here. Crystal: A save point. The place's name shows big as you arrive, then moves to the corner. Moving to a new place eases the map over to it."
+  "text": "A map of the place you're in, drawn when you enter it from the game's own data for that place. Blue floor, white lines: Where you can walk, and the walls. Red dot with a white arrow: You. The gold cone is the way you face, and gold dots show the path you just walked. Grey dots: The other people here. Gold bars: Exits, each labelled with where it leads. Chest, green orb, gold coin: An item, a materia or gil you can pick up here. Crystal: A save point. Gold ladder with an arrow: A ladder, and whether it goes up or down from here. Yellow ▲ or ▼ on an exit: The exit is a level above or below you. The place's name shows big as you arrive, then moves to the corner. Moving to a new place eases the map over to it. Levels. Some places have floors on top of each other, such as a walkway with a ring one ladder up. Seen from above they would lie side by side, so the map draws the floor you're on as usual and the floors above and below it faint, with their items and save points faint too. When you climb a ladder, the map follows you to the new level. Places with one level look the same as before."
  },
  {
   "id": "extras-tab",

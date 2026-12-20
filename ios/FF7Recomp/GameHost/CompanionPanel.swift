@@ -74,6 +74,8 @@ struct CompanionSnapshot: Decodable, Equatable {
     struct AreaLive: Decodable, Equatable {
         var rev = 0
         var p: [Int]?
+        /// the level (walkmesh piece) the player stands on, when the core knows it
+        var lv: Int?
         var a: [[Int]]?
         /// shapes (by their place in the geometry) not there now: taken, or their line switched off
         var off: [Int]?
