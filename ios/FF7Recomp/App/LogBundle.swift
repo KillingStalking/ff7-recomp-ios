@@ -6,13 +6,13 @@ import UIKit
 /// report sent from the app (ReportView, GitHubReporter).
 ///
 /// The logs also sit in the Files app's FF7Recomp folder (On My iPhone > FF7Recomp > Logs),
-/// refreshed at every launch and every share:
+/// refreshed at every launch, after a build on the device and at every share:
 ///   engine.log, engine.prev.log   the engine's output, this session and the one before
 ///                                 (a crash report ends the session it happened in)
 ///   events.log                    leaving the app, calls, pause and resume, the audio session
 ///   FFNx.log                      FFNx's own log (game modes, graphics, music)
 ///   build.log, compile.err        building the game on the device, and the compiler's messages
-///   loader.log                    which game library the app loaded at start
+///   loader.log                    which game library the app loaded, the last starts
 ///   info.txt                      app version, device, iOS, mods in load order
 enum LogBundle {
     static let folderName = "Logs"
@@ -91,6 +91,9 @@ enum LogBundle {
     static func info(paths: AppPaths = .standard) -> String {
         var s = "FF7Recomp \(appVersion)\n"
         s += "Engine: \(EngineBridge.version()), game built \(builtBy)\n"
+        #if FF7_ONDEVICE_BUILDER
+        s += "Signed for: \(OnDeviceBuilder.signedFor)\n"
+        #endif
         s += "Device: \(deviceModel), \(systemVersion)\n"
         s += "Written: \(ISO8601DateFormatter().string(from: Date()))\n"
         s += "Last session crashed: \(lastSessionCrashed(paths: paths) ? "yes" : "no")\n\n"

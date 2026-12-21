@@ -11,8 +11,20 @@ static void note(NSString *s) {
   NSString *dir = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES)[0]
                       stringByAppendingPathComponent:@"FF7Recomp"];
   [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
-  FILE *f = fopen([dir stringByAppendingPathComponent:@"loader.log"].fileSystemRepresentation, "w");
-  if (f) { fprintf(f, "%s\n", s.UTF8String); fclose(f); }
+  // the last starts are kept, not only this one: why a game didn't load is said once, at the
+  // start after the build, and the player may open the app again before sharing the logs
+  NSString *path = [dir stringByAppendingPathComponent:@"loader.log"];
+  NSData *before = [NSData dataWithContentsOfFile:path];
+  const NSUInteger keep = 12000;
+  BOOL trim = before.length > keep;
+  FILE *f = fopen(path.fileSystemRepresentation, trim ? "w" : "a");
+  if (!f) return;
+  if (trim) {
+    NSData *tail = [before subdataWithRange:NSMakeRange(before.length - keep / 2, keep / 2)];
+    fwrite(tail.bytes, 1, tail.length, f);
+  }
+  fprintf(f, "%s %s\n", NSDate.date.description.UTF8String, s.UTF8String);
+  fclose(f);
 }
 
 int main(int argc, char *argv[]) {
@@ -29,12 +41,18 @@ int main(int argc, char *argv[]) {
     if ([NSFileManager.defaultManager fileExistsAtPath:guest] && !(built.length && [built isEqualToString:want])) {
       note([NSString stringWithFormat:@"game: built for another version (%@, this app %@); not loaded", built, want]);
     } else if ([NSFileManager.defaultManager fileExistsAtPath:guest]) {
+      // iOS's reason when it refuses the game, for Game setup (OnDeviceBuilder.refusal)
+      NSString *reason = [guest stringByAppendingString:@".error"];
       if (dlopen(guest.fileSystemRepresentation, RTLD_NOW | RTLD_GLOBAL)) {
+        [NSFileManager.defaultManager removeItemAtPath:reason error:nil];
         note(@"game: the library built on this device");
       } else {
         // a library that no longer loads (a new certificate, a new app version): set aside, so
         // the app starts and the Builder can make it again
-        note([NSString stringWithFormat:@"game: did not load (%s); set aside", dlerror()]);
+        const char *e = dlerror();
+        NSString *why = (e ? [NSString stringWithUTF8String:e] : nil) ?: @"no reason given";
+        [why writeToFile:reason atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        note([NSString stringWithFormat:@"game: did not load (%@); set aside", why]);
         [NSFileManager.defaultManager removeItemAtPath:[guest stringByAppendingString:@".bad"] error:nil];
         [NSFileManager.defaultManager moveItemAtPath:guest toPath:[guest stringByAppendingString:@".bad"] error:nil];
       }

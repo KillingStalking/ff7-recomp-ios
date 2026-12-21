@@ -108,11 +108,11 @@ static bool parseMachO(Bytes &f, MachO &m, std::string &err) {
   return true;
 }
 
-// The signature blob of a signed Mach-O: certificates of its CMS, team ID and identifier of its CD.
-bool signer_read_signature(const char *path, std::vector<Bytes> &certs, std::string &team, std::string &ident, std::string &err) {
+// A signed Mach-O's bytes (the arm64 slice of a fat one) and where its signature SuperBlob starts.
+static bool readSuperBlob(const char *path, Bytes &f, size_t &start, std::string &err) {
   NSData *d = [NSData dataWithContentsOfFile:@(path)];
   if (!d) { err = "cannot read"; return false; }
-  Bytes f((const uint8_t *)d.bytes, (const uint8_t *)d.bytes + d.length);
+  f.assign((const uint8_t *)d.bytes, (const uint8_t *)d.bytes + d.length);
   // fat: take the arm64 slice
   if (f.size() > 8 && get32be(f.data()) == 0xcafebabe) {
     uint32_t n = get32be(f.data() + 4); bool found = false;
@@ -123,8 +123,35 @@ bool signer_read_signature(const char *path, std::vector<Bytes> &certs, std::str
     if (!found) { err = "no arm64 slice"; return false; }
   }
   MachO m; if (!parseMachO(f, m, err)) return false;
-  const uint8_t *sb = f.data() + m.sig->dataoff;
-  if (get32be(sb) != 0xfade0cc0) { err = "no SuperBlob"; return false; }
+  start = m.sig->dataoff;
+  if (start + 12 > f.size() || get32be(f.data() + start) != 0xfade0cc0) { err = "no SuperBlob"; return false; }
+  return true;
+}
+
+NSDictionary *signer_read_entitlements(const char *path) {
+  Bytes f; size_t start = 0; std::string err;
+  if (!readSuperBlob(path, f, start, err)) return nil;
+  const uint8_t *sb = f.data() + start;
+  const size_t room = f.size() - start;
+  uint32_t count = get32be(sb + 8);
+  for (uint32_t i = 0; i < count && 12 + (size_t)i * 8 + 8 <= room; i++) {
+    if (get32be(sb + 12 + i * 8) != 5) continue;             // the entitlements slot
+    size_t off = get32be(sb + 16 + i * 8);
+    if (off + 8 > room || get32be(sb + off) != 0xfade7171) return nil;
+    size_t len = get32be(sb + off + 4);
+    if (len < 8 || off + len > room) return nil;
+    id p = [NSPropertyListSerialization propertyListWithData:[NSData dataWithBytes:sb + off + 8 length:len - 8]
+                                                     options:0 format:nil error:nil];
+    return [p isKindOfClass:NSDictionary.class] ? p : nil;
+  }
+  return nil;
+}
+
+// The signature blob of a signed Mach-O: certificates of its CMS, team ID and identifier of its CD.
+bool signer_read_signature(const char *path, std::vector<Bytes> &certs, std::string &team, std::string &ident, std::string &err) {
+  Bytes f; size_t start = 0;
+  if (!readSuperBlob(path, f, start, err)) return false;
+  const uint8_t *sb = f.data() + start;
   uint32_t count = get32be(sb + 8);
   for (uint32_t i = 0; i < count; i++) {
     uint32_t type = get32be(sb + 12 + i * 8), off = get32be(sb + 16 + i * 8);

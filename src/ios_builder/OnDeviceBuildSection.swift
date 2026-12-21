@@ -1,6 +1,32 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Game setup, at the top, when FF7Recomp is signed with a distribution certificate and has no game
+/// yet: building here can't work, said before the 3 GB download and the build.
+struct DistributionCertificateSection: View {
+    var body: some View {
+        if OnDeviceBuilder.signedForDistribution && !OnDeviceBuilder.gameLoaded {
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label {
+                        Text("Your certificate can't build on this \(Device.name)").font(.headline)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    }
+                    Text("FF7Recomp is signed with a distribution certificate. iOS lets it start a game built here only with a development certificate. To play, do one of these:")
+                    Label("Build on a Mac or Windows PC with FF7Recomp Builder, then install the FF7Recomp.ipa it makes over this app, with the certificate you have.", systemImage: "1.circle.fill")
+                    Label("Or install FF7Recomp again signed with a development certificate, then build here.", systemImage: "2.circle.fill")
+                }
+                .font(.footnote)
+                .padding(.vertical, 4)
+                Link(destination: BuilderUpdate.releasesPage) {
+                    Label("Get FF7Recomp Builder", systemImage: "desktopcomputer")
+                }
+            }
+        }
+    }
+}
+
 /// Game setup › Game build in FF7RecompOnDevice: the signing certificate, Build, its progress,
 /// and closing the app to play once it is built.
 struct OnDeviceBuildSection: View {
@@ -14,6 +40,7 @@ struct OnDeviceBuildSection: View {
         Section {
             if OnDeviceBuilder.gameLoaded {
                 row("checkmark.circle.fill", .green, "Built on this \(Device.name)", nil)
+                if builder.hasCertificate { certificateTest }
             } else {
                 switch builder.state {
                 case .built:
@@ -37,6 +64,18 @@ struct OnDeviceBuildSection: View {
                     if case .failed(let message) = builder.state {
                         row("exclamationmark.triangle.fill", .orange, "The build didn't finish", message)
                         log
+                    } else if let why = builder.refusal {
+                        row("exclamationmark.triangle.fill", .orange, "iOS didn't load the game",
+                            OnDeviceBuilder.signedForDistribution
+                            ? "The build finished, but iOS won't start it with a distribution certificate. Building again won't help; see the top of this screen."
+                            : "The build finished, but iOS refused it when FF7Recomp started. Remove the certificate, add the one your app store installed FF7Recomp with, and build again: it takes only seconds. If it happens again, share the logs below.")
+                        DisclosureGroup("What iOS said") {
+                            Text(why)
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                        }
+                        .font(.footnote)
                     } else if builder.needsRebuild {
                         row("arrow.triangle.2.circlepath", .orange, "Build the game again",
                             "FF7Recomp was updated, and the game you built is for the version before. Build it again to play: about 6 minutes. Your game files, saves and mods stay.")
@@ -51,18 +90,15 @@ struct OnDeviceBuildSection: View {
                         Label("Build the Game on This \(Device.name)", systemImage: "hammer.fill")
                     }
                     .disabled(!filesReady || !builder.hasCertificate)
+                    // on this one row, not on the section: a section gives each of its rows the
+                    // sheet, and opening them all at once shows none (the first tap did nothing)
+                    .sheet(isPresented: $addingCertificate) { CertificateSheet(builder: builder) }
                 }
             }
         } header: {
             Text("Game build")
         } footer: {
-            Text("FF7Recomp turns your own copy of the game into code for this \(Device.name), here on the \(Device.name), as FF7Recomp Builder does on a computer. It's signed with your own certificate, the one your app store installs FF7Recomp with, so iOS lets it run. Build again after an FF7Recomp update that asks for it.")
-        }
-        .sheet(isPresented: $addingCertificate) { CertificateSheet(builder: builder) }
-        .confirmationDialog("Remove the signing certificate?", isPresented: $confirmForget, titleVisibility: .visible) {
-            Button("Remove", role: .destructive) { builder.forgetCertificate() }
-        } message: {
-            Text("The game you built keeps working. Building again needs the certificate.")
+            Text("FF7Recomp turns your own copy of the game into code for this \(Device.name), here on the \(Device.name), as FF7Recomp Builder does on a computer. It's signed with your own certificate, the one your app store installs FF7Recomp with, so iOS lets it run. It has to be a development certificate. Build again after an FF7Recomp update that asks for it.")
         }
     }
 
@@ -73,9 +109,30 @@ struct OnDeviceBuildSection: View {
                 Label("Signing certificate added", systemImage: "checkmark.seal")
                 Spacer()
                 Button("Remove", role: .destructive) { confirmForget = true }.buttonStyle(.borderless)
+                    .confirmationDialog("Remove the signing certificate?", isPresented: $confirmForget, titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) { builder.forgetCertificate() }
+                    } message: {
+                        Text("The game you built keeps working. Building again needs the certificate.")
+                    }
             }
+            certificateTest
         } else {
             Button("Add Signing Certificate…") { addingCertificate = true }
+        }
+    }
+
+    @ViewBuilder
+    private var certificateTest: some View {
+        Button { builder.testCertificate() } label: {
+            Label("Test Certificate", systemImage: "checkmark.shield")
+        }
+        if let t = builder.certificateTest {
+            Label {
+                Text(t.text).font(.footnote).textSelection(.enabled)
+            } icon: {
+                Image(systemName: t.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(t.ok ? .green : .orange)
+            }
         }
     }
 
@@ -144,7 +201,7 @@ private struct CertificateSheet: View {
                         Text(e).font(.footnote).foregroundStyle(.orange)
                     }
                 } footer: {
-                    Text("The certificate your app store (FlareStore, SideStore, …) installs FF7Recomp with, as a .p12 file, and its password. Choose it in Files, or put it in FF7Recomp's folder (Files › On My \(Device.name) › FF7Recomp). FF7Recomp keeps it and its password in this \(Device.name)'s Keychain and uses it only to sign the game it builds.")
+                    Text("The certificate your app store (FlareStore, SideStore, …) installs FF7Recomp with, as a .p12 file, and its password. It has to be a development certificate, not a distribution one. Choose it in Files, or put it in FF7Recomp's folder (Files › On My \(Device.name) › FF7Recomp). FF7Recomp keeps it and its password in this \(Device.name)'s Keychain and uses it only to sign the game it builds.")
                 }
             }
             .navigationTitle("Signing Certificate")

@@ -23,6 +23,10 @@ struct GameSetupView: View {
     var body: some View {
         NavigationStack {
             List {
+                #if FF7_ONDEVICE_BUILDER
+                DistributionCertificateSection()
+                #endif
+
                 Section {
                     filesStatus
                     if model.filesBuiltIn {
@@ -98,6 +102,15 @@ struct GameSetupView: View {
                         Text("You need your own Steam copy of FINAL FANTASY VII. This app ships no game files and is not affiliated with Square Enix.")
                     }
                 }
+
+                // Settings has this too, but it can't be reached until the game is built
+                Section {
+                    LogShareButton()
+                } header: {
+                    Text("Help")
+                } footer: {
+                    Text("If something here doesn't work: packs the logs and this \(Device.name)'s model and iOS version into a zip to attach to a report. Nothing is sent unless you share it. The logs are also in Files › On My \(Device.name) › FF7Recomp › Logs.")
+                }
             }
             .navigationTitle("Game setup")
             .navigationBarTitleDisplayMode(.inline)
@@ -162,19 +175,21 @@ private struct SteamSetupSection: View {
             if let name = steam.accountName {
                 LabeledContent("Signed in as", value: name)
                 Button("Sign Out of Steam", role: .destructive) { confirmSignOut = true }
+                    .confirmationDialog("Sign out of Steam?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+                        Button("Sign out", role: .destructive) { steam.signOut() }
+                    } message: {
+                        Text("Downloading from Steam and Steam achievements need you to sign in again.")
+                    }
             } else {
                 Button("Sign In to Steam…") { signingIn = true }
             }
         } header: {
             Text("Steam")
         } footer: {
+            // the sheet is on this one view, not on the section: a section gives each of its rows
+            // the sheet, and opening them all at once shows none (the first tap did nothing)
             Text("Download from Steam and Steam achievements use this account.")
-        }
-        .sheet(isPresented: $signingIn) { SteamSignInSheet(steam: steam) }
-        .confirmationDialog("Sign out of Steam?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button("Sign out", role: .destructive) { steam.signOut() }
-        } message: {
-            Text("Downloading from Steam and Steam achievements need you to sign in again.")
+                .sheet(isPresented: $signingIn) { SteamSignInSheet(steam: steam) }
         }
     }
 }

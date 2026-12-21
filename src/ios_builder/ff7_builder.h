@@ -32,6 +32,18 @@ int ff7_ob_sign(const char *in, const char *out, const char *identifier, const v
 /// certificate; -1 when it can't be opened (`err` says why).
 int ff7_ob_check_p12(const void *p12, size_t p12len, const char *password, char *err, size_t errlen);
 
+/// Whether this app is signed so that iOS lets it load a library it built itself: 1 with
+/// get-task-allow in its entitlements (a development certificate), 0 without (a distribution
+/// one), -1 when its signature doesn't say.
+int ff7_ob_signed_for_development(void);
+
+/// Asks iOS: signs a copy of a small library the app carries with the .p12, puts it in `work`
+/// and loads it, as the loader does with the game. 0: it loaded. 1: iOS refused it (`err` is
+/// iOS's reason). -1: it couldn't be tried, or it failed for a reason that isn't its signature
+/// or place (`err` says why): no verdict.
+int ff7_ob_test_load(const char *work, const void *p12, size_t p12len, const char *password,
+                     char *err, size_t errlen);
+
 /// Memory iOS still lets this app use (os_proc_available_memory).
 uint64_t ff7_ob_available_memory(void);
 

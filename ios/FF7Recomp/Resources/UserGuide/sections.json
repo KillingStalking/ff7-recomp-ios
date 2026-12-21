@@ -96,7 +96,15 @@
   "level": 3,
   "chapter": "Build the game on your device",
   "words": [],
-  "text": "Your Steam account: With FINAL FANTASY VII in its library. Your signing certificate: The .p12 file your app store signs FF7Recomp with, and its password. With FlareStore it's the certificate you imported into FlareStore; with SideStore, export it from SideStore. It has to be the same certificate that installed FF7Recomp. About 5 GB free: 3.3 GB of game files, plus room to build. Wi-Fi and 10 minutes: About 3 minutes to download, about 6 to build on a recent iPhone."
+  "text": "Your Steam account: With FINAL FANTASY VII in its library. Your signing certificate: The .p12 file your app store signs FF7Recomp with, and its password. With FlareStore it's the certificate you imported into FlareStore; with SideStore, export it from SideStore. It has to be the same certificate that installed FF7Recomp, and a development certificate: see below. About 5 GB free: 3.3 GB of game files, plus room to build. Wi-Fi and 10 minutes: About 3 minutes to download, about 6 to build on a recent iPhone."
+ },
+ {
+  "id": "development-or-distribution-certificate",
+  "title": "Development or distribution certificate?",
+  "level": 3,
+  "chapter": "Build the game on your device",
+  "words": [],
+  "text": "iOS lets FF7Recomp start a game built on the device only when FF7Recomp is signed with a development certificate. Some certificates from stores are distribution ones: apps install and open with them, but iOS refuses the game you build. FF7Recomp tells you. With a distribution certificate, Game setup says at the top Your certificate can't build on this iPhone (or iPad). Look there before you download the game. To check it yourself, ask your store, or open the .mobileprovision file that came with the certificate as text and find get-task-allow: true means development; false, or no such line, means distribution. With a distribution certificate, build the game on a Mac or Windows PC with FF7Recomp Builder, then sign and install the FF7Recomp.ipa it makes over the app you have. The game is then part of the app, so this limit doesn't apply. Or sign FF7Recomp with a development certificate and build on the device."
  },
  {
   "id": "1-download-your-game-from-steam",
@@ -117,7 +125,7 @@
    "Certificate",
    "P12 file"
   ],
-  "text": "In the Game build section, tap Add Signing Certificate…. Tap Choose the .p12 File… and pick it in Files. Or first put it in FF7Recomp's own folder (Files › On My iPhone › FF7Recomp): it then shows in the list, ready to tap. Type the certificate's password and tap Add. FF7Recomp checks that it's the certificate it was installed with, then keeps it and its password in your device's Keychain. It uses them only to sign the game it builds. Remove takes them away again; the game you built keeps working."
+  "text": "In the Game build section, tap Add Signing Certificate…. Tap Choose the .p12 File… and pick it in Files. Or first put it in FF7Recomp's own folder (Files › On My iPhone › FF7Recomp): it then shows in the list, ready to tap. Type the certificate's password and tap Add. FF7Recomp checks that it's the certificate it was installed with, then keeps it and its password in your device's Keychain. It uses them only to sign the game it builds. Remove takes them away again; the game you built keeps working. Test Certificate checks in a second, without building, that iOS loads what the certificate signs."
  },
  {
   "id": "3-build",
@@ -125,7 +133,7 @@
   "level": 3,
   "chapter": "Build the game on your device",
   "words": [],
-  "text": "Tap Build the Game on This iPhone. Keep FF7Recomp on screen until it says Built. The screen stays on by itself. The device gets warm; plugging it in is a good idea. The bar shows each step: turning the game program into C (about a minute), compiling it (about 5 minutes, with a count of files), then linking and signing (seconds). iOS pauses FF7Recomp while it's in the background, and the build with it. Stay in FF7Recomp until it says Built."
+  "text": "Tap Build the Game on This iPhone. Keep FF7Recomp on screen until it says Built. The screen stays on by itself. The device gets warm; plugging it in is a good idea. First FF7Recomp checks that iOS loads what your certificate signs; if iOS refuses, the build stops there and says why. The bar then shows each step: turning the game program into C (about a minute), compiling it (about 5 minutes, with a count of files), then linking and signing (seconds). iOS pauses FF7Recomp while it's in the background, and the build with it. Stay in FF7Recomp until it says Built."
  },
  {
   "id": "4-close-ff7recomp-and-open-it-again",
@@ -141,7 +149,7 @@
   "level": 3,
   "chapter": "Build the game on your device",
   "words": [],
-  "text": "It closed, or you left it: Open FF7Recomp and tap Build again. It goes on where it stopped: what was done is kept. \"The build seems stuck\": No file has finished for 6 minutes. Close FF7Recomp, open it again and tap Build: it goes on where it stopped. \"The lift stopped\": The first step can run once each time FF7Recomp starts. Close it, open it again and tap Build. \"This certificate isn't the one FF7Recomp was installed with\": Add the certificate your app store installed FF7Recomp with. Or install FF7Recomp again with this one. \"The password doesn't open this certificate\": Check the password: it's the one you set when the .p12 was made or exported. The build log is in Share logs (Settings › Help) if you report a problem."
+  "text": "It closed, or you left it: Open FF7Recomp and tap Build again. It goes on where it stopped: what was done is kept. \"The build seems stuck\": No file has finished for 6 minutes. Close FF7Recomp, open it again and tap Build: it goes on where it stopped. \"The lift stopped\": The first step can run once each time FF7Recomp starts. Close it, open it again and tap Build. \"This certificate isn't the one FF7Recomp was installed with\": Add the certificate your app store installed FF7Recomp with. Or install FF7Recomp again with this one. \"Your certificate can't build on this iPhone\": FF7Recomp is signed with a distribution certificate. Use the Builder on a computer, or a development certificate: see Development or distribution certificate? \"iOS won't load what this certificate signs\" or \"iOS didn't load the game\": iOS refused your certificate's signature. Tap Remove next to the certificate, add the one your app store installed FF7Recomp with, and build again. What iOS said has the reason. \"The password doesn't open this certificate\": Check the password: it's the one you set when the .p12 was made or exported. If you report a problem, send the logs too: Share logs at the bottom of Game setup, or in Settings › Help. They're also in Files › On My iPhone › FF7Recomp › Logs."
  },
  {
   "id": "build-again-after-an-update",

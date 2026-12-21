@@ -6,6 +6,8 @@ import UIKit
 /// Builds the game on the device (FF7RecompOnDevice): the same steps as FF7Recomp Builder on a
 /// Mac (mac/builder/build_ipa.py), with the compiler, linker and Python built into the app
 /// (ff7_builder.h):
+///   0. test     signs a tiny library with the certificate and loads it: if iOS refuses that, it
+///               would refuse the game too, and the build stops here instead of after 6 minutes
 ///   1. lift     the player's ff7_en into C (the kit's lifter, ~1 min)
 ///   2. compile  the C, the big files first, 1 to 3 at once as memory allows (~5 min)
 ///   3. link     the game's library against this app (FF7RecompKit.dylib)
@@ -26,6 +28,9 @@ final class OnDeviceBuilder: ObservableObject {
     @Published private(set) var state: State = .idle
     @Published private(set) var hasCertificate = false
     @Published var certificateError: String?
+    /// What Test Certificate found: whether iOS loads what the kept certificate signs, and a line
+    /// for the screen. Nil until it's tapped.
+    @Published private(set) var certificateTest: (ok: Bool, text: String)?
     /// The last lines of the build log, for the screen.
     @Published private(set) var recent: [String] = []
 
@@ -39,6 +44,24 @@ final class OnDeviceBuilder: ObservableObject {
     nonisolated static var ondevice: URL? { Bundle.main.url(forResource: "ondevice", withExtension: nil) }
     /// The game's library this app runs is a built game (not the stand-in).
     nonisolated static var gameLoaded: Bool { ff7_ob_game_built() != 0 }
+
+    /// FF7Recomp is signed with a distribution certificate: iOS won't let it load a game it built
+    /// (only an app signed for development may load a library from its own folder). False when
+    /// it's a development one, or the signature doesn't say.
+    nonisolated static var signedForDistribution: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-FF7DistributionCert") { return true }
+        #endif
+        return ff7_ob_signed_for_development() == 0
+    }
+    /// Which certificate the app is signed with, for the logs.
+    nonisolated static var signedFor: String {
+        switch ff7_ob_signed_for_development() {
+        case 1: return "development"
+        case 0: return "distribution (no get-task-allow)"
+        default: return "unknown"
+        }
+    }
 
     var work: URL { paths.root.appendingPathComponent("build", isDirectory: true) }
     var library: URL { work.appendingPathComponent("libff7_guest.dylib") }
@@ -81,6 +104,21 @@ final class OnDeviceBuilder: ObservableObject {
             && (fm.fileExists(atPath: lib) || fm.fileExists(atPath: lib + ".bad"))
     }
 
+    /// Why iOS refused the game built here for this version of FF7Recomp, when it did: the loader
+    /// tried it at this start or an earlier one, and set it aside. Building it again with the
+    /// same certificate ends the same way.
+    var refusal: String? {
+        guard !Self.gameLoaded, let od = Self.ondevice else { return nil }
+        let lib = library.path
+        func text(_ path: String) -> String? {
+            (try? String(contentsOfFile: path, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        guard FileManager.default.fileExists(atPath: lib + ".bad"), !FileManager.default.fileExists(atPath: lib),
+              let built = text(lib + ".version"), built == text(od.appendingPathComponent("VERSION").path)
+        else { return nil }
+        return LogBundle.scrub(text(lib + ".error") ?? "No reason given.")
+    }
+
     /// A line in the build log (the steps write their own; this is for how a build ended).
     private func note(_ text: String) {
         let line = Data("\(Date()) \(text)\n".utf8)
@@ -111,6 +149,7 @@ final class OnDeviceBuilder: ObservableObject {
         case 0:
             if certificates.save(p12: data, password: password) {
                 hasCertificate = true
+                certificateTest = nil
             } else {
                 certificateError = "The \(Device.name)'s Keychain didn't keep the certificate. Try again."
             }
@@ -124,6 +163,26 @@ final class OnDeviceBuilder: ObservableObject {
     func forgetCertificate() {
         certificates.clear()
         hasCertificate = false
+        certificateTest = nil
+    }
+
+    /// The build's first step on its own (ff7_ob_test_load), so a certificate can be checked
+    /// without building: also with a game already built, before an update that needs a build.
+    func testCertificate() {
+        guard !running, let cert = certificates.load() else { return }
+        try? fm.createDirectory(at: work, withIntermediateDirectories: true)
+        var why = [CChar](repeating: 0, count: 4096)
+        let verdict = cert.p12.withUnsafeBytes {
+            ff7_ob_test_load(work.path, $0.baseAddress, cert.p12.count, cert.password, &why, why.count)
+        }
+        let reason = LogBundle.scrub(String(cString: why))
+        switch verdict {
+        case 0: certificateTest = (true, "It works: iOS loads what this certificate signs.")
+        case 1: certificateTest = (false, "iOS refuses what this certificate signs, so a game built here wouldn't start. iOS says: \(reason)")
+        default: certificateTest = (false, "The test couldn't tell: \(reason)")
+        }
+        note("certificate test: signed for \(Self.signedFor), result \(verdict) \(reason)")
+        LogBundle.refreshFolder(paths: paths)
     }
 
     // MARK: building
@@ -141,7 +200,8 @@ final class OnDeviceBuilder: ObservableObject {
         state = .running("Getting ready…", 0)
         UIApplication.shared.isIdleTimerDisabled = true
         let job = BuildJob(ondevice: od, exe: exe, work: work, p12: cert.p12, password: cert.password,
-                           kitDylib: Bundle.main.privateFrameworksURL!.appendingPathComponent("FF7RecompKit.dylib"))
+                           kitDylib: Bundle.main.privateFrameworksURL!.appendingPathComponent("FF7RecompKit.dylib"),
+                           deviceName: Device.name)
         Task.detached(priority: .userInitiated) { [weak self] in
             let result: Result<Void, Error>
             do {
@@ -168,6 +228,7 @@ final class OnDeviceBuilder: ObservableObject {
                 case .failure(let e): self.state = .failed(e.localizedDescription)
                 }
                 if case .failed(let why) = self.state { self.note("== stopped: \(why)") }
+                LogBundle.refreshFolder(paths: self.paths)     // Files › FF7Recomp › Logs has this build
             }
         }
     }
@@ -180,6 +241,7 @@ private struct BuildJob: Sendable {
     let ondevice: URL, exe: URL, work: URL
     let p12: Data, password: String
     let kitDylib: URL
+    let deviceName: String
 
     var gen: URL { work.appendingPathComponent("gen", isDirectory: true) }
     var obj: URL { work.appendingPathComponent("obj", isDirectory: true) }
@@ -212,6 +274,21 @@ private struct BuildJob: Sendable {
         let cc1Globals = try read(ondevice.appendingPathComponent("cc1-globals.args")).split(separator: "\n").map(String.init)
         let exeSHA = try GameFiles.sha1(of: exe)
         log("== build: kit \(version), lift \(liftVersion), LLVM \(String(cString: ff7_tc_version())), \(ProcessInfo.processInfo.activeProcessorCount) cores, \(ff7_ob_available_memory() / 1_048_576) MB free")
+
+        // 0. would iOS load what this certificate signs, from this folder?
+        progress("Checking your certificate…", 0)
+        log("signed for: \(OnDeviceBuilder.signedFor)")
+        var why = [CChar](repeating: 0, count: 4096)
+        let verdict = p12.withUnsafeBytes { ff7_ob_test_load(work.path, $0.baseAddress, p12.count, password, &why, why.count) }
+        switch verdict {
+        case 0: log("load test: iOS loads what this certificate signs")
+        case 1:
+            log("load test: iOS refused it: \(String(cString: why))")
+            throw Failure(message: OnDeviceBuilder.signedForDistribution
+                ? "iOS won't load a game built on this \(deviceName), because FF7Recomp is signed with a distribution certificate. See above for how to play."
+                : "iOS won't load what this certificate signs, so the game wouldn't start. Remove the certificate and add the one your app store installed FF7Recomp with. iOS says: \(LogBundle.scrub(String(cString: why)))")
+        default: log("load test: no verdict (\(String(cString: why))); building anyway")
+        }
 
         // 1. the lift, unless this kit already lifted this exe and the files are compiled or here
         let liftStamp = "\(liftVersion) \(exeSHA)"
@@ -379,6 +456,7 @@ private struct BuildJob: Sendable {
         let lib = work.appendingPathComponent("libff7_guest.dylib")
         try? fm.removeItem(at: lib)
         try? fm.removeItem(at: work.appendingPathComponent("libff7_guest.dylib.bad"))
+        try? fm.removeItem(at: work.appendingPathComponent("libff7_guest.dylib.error"))
         try fm.moveItem(at: signed, to: lib)
         try version.write(to: work.appendingPathComponent("libff7_guest.dylib.version"), atomically: true, encoding: .utf8)
         progress("Built", 1)

@@ -2,6 +2,7 @@
 #import <Foundation/Foundation.h>
 #import <Security/Security.h>
 #include <Python/Python.h>
+#include <dlfcn.h>
 #include <os/proc.h>
 #include <pthread.h>
 #include <string.h>
@@ -180,6 +181,39 @@ extern "C" int ff7_ob_check_p12(const void *p12, size_t p12len, const char *pass
   }
   CFRelease(items);
   return result;
+}
+
+// ---------------------------------------------------------------- will iOS load it?
+
+extern "C" int ff7_ob_signed_for_development(void) {
+  static int answer = [] {
+    NSDictionary *e = signer_read_entitlements(NSBundle.mainBundle.executablePath.fileSystemRepresentation);
+    if (!e) return -1;
+    id v = e[@"get-task-allow"];
+    return [v isKindOfClass:NSNumber.class] && [v boolValue] ? 1 : 0;
+  }();
+  return answer;
+}
+
+extern "C" int ff7_ob_test_load(const char *work, const void *p12, size_t p12len, const char *password,
+                                char *err, size_t errlen) {
+  // one of Python's small modules: it needs only Python and libSystem, both loaded already
+  NSString *src = [NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@"_bisect.framework/_bisect"];
+  // a new name each time: iOS remembers a file's signature, and dyld a library's path
+  NSString *out = [@(work) stringByAppendingPathComponent:[NSString stringWithFormat:@"loadtest-%@.dylib", NSUUID.UUID.UUIDString]];
+  if (ff7_ob_sign(src.fileSystemRepresentation, out.fileSystemRepresentation, "com.ff7recomp.loadtest",
+                  p12, p12len, password, err, errlen) != 0) return -1;
+  void *h = dlopen(out.fileSystemRepresentation, RTLD_NOW | RTLD_LOCAL);
+  std::string why;
+  if (!h) { const char *e = dlerror(); why = e ? e : "no reason given"; }
+  if (h) dlclose(h);
+  [NSFileManager.defaultManager removeItemAtPath:out error:nil];
+  if (h) return 0;
+  put(err, errlen, why);
+  // not about the signature or the place: says nothing about the game's library
+  for (const char *other : {"Symbol not found", "symbol not found", "Library not loaded", "incompatible"})
+    if (why.find(other) != std::string::npos) return -1;
+  return 1;
 }
 
 // ---------------------------------------------------------------- the device

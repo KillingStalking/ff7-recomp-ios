@@ -23,6 +23,9 @@ struct LauncherRootView: View {
         }
         .animation(.default, value: model.route)
         .preferredColorScheme(appearance.colorScheme)
+        // at every start, whichever screen it opens on: a player stuck in Game setup never gets
+        // to the main menu, and needs the logs most
+        .onAppear { LogBundle.refreshFolder() }
     }
 }
 
