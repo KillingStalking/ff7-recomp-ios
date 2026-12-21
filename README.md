@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="#on-your-iphone-or-ipad"><img src="https://img.shields.io/badge/Quick%20start-Build%20it%20on%20your%20iPhone%20or%20iPad-2ea44f?style=for-the-badge" alt="Quick start: build it on your iPhone or iPad"></a>
+  <a href="#get-started"><img src="https://img.shields.io/badge/Quick%20start-Pick%20your%20route%20by%20certificate-2ea44f?style=for-the-badge" alt="Quick start: pick your route by certificate"></a>
   <a href="https://github.com/eepykith/ff7-recomp-ios/releases/latest"><img src="https://img.shields.io/github/v/release/eepykith/ff7-recomp-ios?style=for-the-badge&label=Download%20latest%20release&color=2ea44f" alt="Download the latest release"></a>
 </p>
 
@@ -362,25 +362,39 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 | You need | Details |
 | --- | --- |
-| **An iPhone or iPad that builds it, or a computer** | **On the device:** about **5 GB free** and your signing certificate (`.p12`); see [On your iPhone or iPad](#on-your-iphone-or-ipad). **Or a computer.** **Mac:** Apple silicon or Intel, macOS 14 or later, about **8 GB free** (game download, build and IPA). **No Xcode**: the Builder carries its own compiler. **Windows:** Windows 10 or 11, 64-bit, about **5 GB free** besides the game; nothing else to install. |
+| **An iPhone or iPad that builds it, or a computer** | **On the device:** about **5 GB free** and your **development** signing certificate (`.p12`; a distribution one doesn't work); see [On your iPhone or iPad](#on-your-iphone-or-ipad). **Or a computer.** **Mac:** Apple silicon or Intel, macOS 14 or later, about **8 GB free** (game download, build and IPA). **No Xcode**: the Builder carries its own compiler. **Windows:** Windows 10 or 11, 64-bit, about **5 GB free** besides the game; nothing else to install. |
 | **FINAL FANTASY VII on Steam** | The **2026 re-release**, as Steam sells it today. The 2013 Steam version, patched or modded installs are not supported. |
 | **An iPhone or iPad** | iOS / iPadOS 17 or later. Played and tested on the iPhone Duo; see [Known gaps](#known-gaps). |
-| **A way to sideload** | [FlareStore](#flarestore), [SideStore](https://sidestore.io/), [AltStore](https://altstore.io/), [Sideloadly](https://sideloadly.io/), a development profile, or similar. To build on the device, one that signs with a certificate you can export as a `.p12`. |
+| **A way to sideload** | [FlareStore](#flarestore), [SideStore](https://sidestore.io/), [AltStore](https://altstore.io/), [Sideloadly](https://sideloadly.io/), a development profile, or similar. To build on the device, one that signs with a **development** certificate you can export as a `.p12`. With a distribution certificate, build with a computer. |
 
 ---
 
 ## Get started
 
-There are two ways to make the game from your copy. Both end with the same FF7Recomp on your device.
+How you install depends on the certificate your signing tool uses. There are two kinds, and iOS
+treats a game built on the device differently with each.
+
+| Your certificate | Your route |
+| --- | --- |
+| **Development** | [Build on your iPhone or iPad](#on-your-iphone-or-ipad): no computer needed. A computer works too |
+| **Distribution** | [Build with a computer](#with-a-computer). iOS won't start a game built on the device |
+
+**Not sure which you have?** **FlareStore tells you your certificate's type.** With other tools, ask
+where you got it, or open the `.mobileprovision` file that came with it as text and find `get-task-allow`: `true` means development; `false`, or no such line, means
+distribution.
+[More in the user guide →](docs/GUIDE.md#development-or-distribution-certificate)
 
 | | On your iPhone or iPad | With a computer |
 | --- | --- | --- |
+| **Certificate** | Development only | Development or distribution |
 | **You install** | `FF7Recomp-1.1.1.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
 | **It builds** | On the device, in about 6 minutes | On the Mac or PC, in a few minutes |
 | **Updates** | From your app store's repo; sometimes it builds again | Builder › Update and Restart, build, install |
 | **You need** | Your signing certificate (`.p12`) and its password | A Mac or a Windows PC |
 
-### On your iPhone or iPad
+<a id="on-your-iphone-or-ipad"></a>
+
+### Development certificate: build on your iPhone or iPad
 
 1. **Install FF7Recomp.** Download `FF7Recomp-1.1.1.ipa` from
    [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest) and install it with your
@@ -403,9 +417,16 @@ build stops.
 > `FF7Recomp-1.1.1.ipa` over it: your saves, mods and settings stay, and it downloads your game files
 > and builds the game again.
 
-### With a computer
+<a id="with-a-computer"></a>
 
-### 1. Download the Builder
+### Distribution certificate, or you'd rather use a computer
+
+The Builder on a Mac or Windows PC makes an IPA with the game already inside, so nothing has to be
+built on the device. Sign that IPA with your certificate, as you would any app. An IPA from the
+Builder hasn't been confirmed yet with a distribution certificate:
+[tell us how it goes](https://github.com/eepykith/ff7-recomp-ios/issues).
+
+#### 1. Download the Builder
 
 From [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest):
 
@@ -427,7 +448,7 @@ From [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest):
 > **Open**, or go to System Settings → Privacy & Security → **Open Anyway**. **Windows:** if
 > SmartScreen says "Windows protected your PC", choose **More info** → **Run anyway**.
 
-### 2. Get your game files
+#### 2. Get your game files
 
 - **Download from Steam…** — sign in once by scanning a QR code with the Steam app on your phone
   (Steam Guard › Scan a QR code). You never type your Steam password into the Builder. It downloads
@@ -449,13 +470,13 @@ The Builder checks that your copy is the game as Steam sells it today, with no p
 > versions ask only when you download from Steam or get the code for your device. **Deny** only
 > means you sign in to Steam again. (On Mac only: the Windows Builder keeps its Steam sign-in for your Windows user, for the achievements code.)
 
-### 3. Build your IPA
+#### 3. Build your IPA
 
 Click **Build FF7Recomp.ipa…**. The Builder translates the game to C, compiles it for iOS/iPadOS
 with its own compiler, and packs it with your game files. On Windows you pick where to save it. The first
 build takes a few minutes; the IPA is about **3 GB**.
 
-### 4. Install and play
+#### 4. Install and play
 
 [Sideload the IPA](#install-on-iphone-or-ipad), open **FF7Recomp**, confirm your game files, and
 tap **Play**.
@@ -504,7 +525,11 @@ FF7Recomp's developer.
    Or import `FF7Recomp-1.1.1.ipa` (or the IPA you built) from Files.
 2. Install FF7Recomp from the repo. Later versions show there too; install them over the one you
    have.
-3. To build on the device, FF7Recomp needs the `.p12` certificate you signed in FlareStore with, and
+3. To build on the device, it has to be a **development** certificate: iOS won't start a game built
+   there with a distribution one. FlareStore tells you which type yours is
+   ([more](docs/GUIDE.md#development-or-distribution-certificate)).
+   With a distribution certificate, [build with a computer](#with-a-computer) and install that IPA.
+4. To build on the device, FF7Recomp needs the `.p12` certificate you signed in FlareStore with, and
    its password: put the file in Files and add it in Game setup.
 
 </details>
