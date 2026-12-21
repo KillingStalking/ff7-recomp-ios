@@ -15,6 +15,22 @@ enum WhatsNew {
     }
 
     static let notes: [String: [Point]] = [
+        "1.2": [
+            Point(symbol: "sparkles", tint: .green, title: "Enemy Skill alerts",
+                  detail: "With E.Skill materia in your party, a note says when an enemy has a skill you don't know yet, and the status panel marks it. Extras › Enemy Skills lists all 24."),
+            Point(symbol: "map.fill", tint: .blue, title: "More on the area map",
+                  detail: "Floors above and below show faint, with ladders marked. Hidden finds glow gold, and what you've taken leaves the map."),
+            Point(symbol: "gamecontroller.fill", tint: .indigo, title: "Controller hotkeys",
+                  detail: "Settings › Controls › Controller hotkeys gives a button to speed, random battles, Battle+, save states and the side tray."),
+            Point(symbol: "dpad.fill", tint: .orange, title: "D-pad styles",
+                  detail: "Settings › Controls › D-pad style draws the on-screen D-pad as a ring, a cross or four buttons."),
+            Point(symbol: "arrow.uturn.backward.circle.fill", tint: .teal, title: "A cleaner way back in",
+                  detail: "After Continue where you left off, one screen covers the logos and the load until you're back."),
+            Point(symbol: "forward.fill", tint: .pink, title: "3× on or off",
+                  detail: "Settings › Game boosters › Speed button can now switch straight between normal speed and 3×."),
+            Point(symbol: "wrench.and.screwdriver.fill", tint: .gray, title: "Fixes",
+                  detail: "Battle gauges that stayed frozen, music after loading a save state taken in battle, New Threat 1.5 at the Yuffie fight, and more."),
+        ],
         "1.1.1": [
             Point(symbol: "wrench.and.screwdriver.fill", tint: .green, title: "TV mode and battle music fixes",
                   detail: "The TV no longer stays black, and picking up where you left off in a battle now brings the battle music back."),
