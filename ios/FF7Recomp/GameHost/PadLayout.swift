@@ -78,6 +78,21 @@ struct PadAdjust: Codable, Equatable {
     static let none = PadAdjust()
 }
 
+/// Settings > Controls > D-pad style: what the d-pad looks like. It is pressed the same way in
+/// each, diagonals too (PadTouchView).
+enum DpadStyle: String, CaseIterable, Identifiable {
+    case ring, cross, buttons
+    static let key = "ff7.dpadStyle"
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .ring: return "Ring"
+        case .cross: return "Cross"
+        case .buttons: return "Four buttons"
+        }
+    }
+}
+
 /// Settings > Controls: which buttons show, and the player's layout. A layout is kept per
 /// screen size, so the iPhone Duo's outer screen, open in landscape, and upright each have
 /// their own.
@@ -233,6 +248,7 @@ struct PadItemView: View {
     let held: UInt16
     /// false: sized but not placed (the layout editor places it, with its drag).
     var placed = true
+    var dpadStyle = DpadStyle.ring
 
     private static let line = Color.white.opacity(0.6)
     private static let fill = Color.white.opacity(0.08)
@@ -280,18 +296,64 @@ struct PadItemView: View {
         let left = UInt16(FF7_PAD_DPAD_LEFT), right = UInt16(FF7_PAD_DPAD_RIGHT)
         let arrows: [(Angle, UInt16)] = [(.degrees(0), up), (.degrees(90), right),
                                          (.degrees(180), down), (.degrees(270), left)]
+        // the arrows smaller, and in the middle of their arm or button, off the ring
+        let ring = dpadStyle == .ring
+        let arrow = ring ? CGSize(width: d * 0.2, height: d * 0.16) : CGSize(width: d * 0.155, height: d * 0.125)
         return ZStack {
-            Circle().fill(Self.fill)
-            Circle().strokeBorder(Self.line, lineWidth: 1.5)
+            switch dpadStyle {
+            case .ring:
+                Circle().fill(Self.fill)
+                Circle().strokeBorder(Self.line, lineWidth: 1.5)
+            case .cross:
+                CrossShape().fill(Self.fill)
+                ZStack {
+                    ForEach(arrows, id: \.1) { angle, bit in
+                        if (held & bit) != 0 {
+                            Rectangle().fill(Self.lit)
+                                .frame(width: d * CrossShape.arm, height: d * (1 - CrossShape.arm) / 2)
+                                .offset(y: -d * (1 + CrossShape.arm) / 4)
+                                .rotationEffect(angle)
+                        }
+                    }
+                }
+                .frame(width: d, height: d)
+                .clipShape(CrossShape())
+                CrossShape().stroke(Self.line, lineWidth: 1.5)
+                Circle().stroke(Self.line, lineWidth: 1.5).frame(width: d * 0.17, height: d * 0.17)
+            case .buttons:
+                ForEach(arrows, id: \.1) { angle, bit in
+                    let shape = RoundedRectangle(cornerRadius: d * 0.06, style: .continuous)
+                    ZStack {
+                        shape.fill((held & bit) != 0 ? Self.lit : Self.fill)
+                        shape.strokeBorder(Self.line, lineWidth: 1.5)
+                    }
+                    .frame(width: d * 0.32, height: d * 0.32)
+                    .offset(y: -d * 0.33)
+                    .rotationEffect(angle)
+                }
+            }
             ForEach(arrows, id: \.1) { angle, bit in
                 Triangle()
                     .fill(.white.opacity((held & bit) != 0 ? 0.95 : 0.6))
-                    .frame(width: d * 0.2, height: d * 0.16)
-                    .offset(y: -d * 0.3)
+                    .frame(width: arrow.width, height: arrow.height)
+                    .offset(y: -d * (ring ? 0.3 : 0.33))
                     .rotationEffect(angle)
                     .shadow(color: .white.opacity((held & bit) != 0 ? 0.6 : 0), radius: 6)
             }
         }
+    }
+}
+
+/// The d-pad as a cross: one outline, just inside its frame.
+private struct CrossShape: Shape {
+    /// An arm's width, of the whole.
+    static let arm: CGFloat = 0.34
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: 0.75, dy: 0.75), across = r.width * (1 - Self.arm) / 2
+        let corner = CGSize(width: r.width * 0.07, height: r.width * 0.07)
+        return Path(roundedRect: r.insetBy(dx: across, dy: 0), cornerSize: corner, style: .continuous)
+            .union(Path(roundedRect: r.insetBy(dx: 0, dy: across), cornerSize: corner, style: .continuous))
     }
 }
 

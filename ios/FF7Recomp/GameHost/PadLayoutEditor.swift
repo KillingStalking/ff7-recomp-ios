@@ -11,7 +11,10 @@ struct PadLayoutEditor: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(PadSettings.shownKey) private var hiddenList = ""
     @AppStorage(PadSettings.layoutKey) private var layoutJSON = ""
+    @AppStorage(DpadStyle.key) private var savedDpadStyle = DpadStyle.ring
 
+    /// As `working`: kept with Done.
+    @State private var dpadStyle = DpadStyle.ring
     @State private var working: PadSettings.Layouts = [:]
     @State private var loaded = false
     @State private var selected: PadElement?
@@ -57,7 +60,7 @@ struct PadLayoutEditor: View {
 
                     // the buttons above the card, so one dragged under it can be picked up again
                     ForEach(items) { item in
-                        PadItemView(item: item, held: 0, placed: false)
+                        PadItemView(item: item, held: 0, placed: false, dpadStyle: dpadStyle)
                             .overlay {
                                 if selected == item.element {
                                     RoundedRectangle(cornerRadius: item.element.isRound ? item.size.height / 2 : item.size.height * 0.3)
@@ -86,6 +89,7 @@ struct PadLayoutEditor: View {
         .onAppear {
             guard !loaded else { return }
             working = PadSettings.layouts(layoutJSON)
+            dpadStyle = savedDpadStyle
             onTV = TVScreen.shared.connected
             loaded = true
         }
@@ -179,6 +183,15 @@ struct PadLayoutEditor: View {
                 Slider(value: scaleBinding(key: key, items: items), in: 0.6...1.6)
                 Image(systemName: "plus.magnifyingglass").foregroundStyle(.secondary)
             }
+            if items.contains(where: { $0.element == .dpad }) {
+                HStack(spacing: 10) {
+                    Text("D-pad").font(.subheadline).foregroundStyle(.secondary)
+                    Picker("D-pad style", selection: $dpadStyle) {
+                        ForEach(DpadStyle.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+            }
             if onTV {
                 Text("With a TV connected, the game plays on the TV and this screen shows the status panel with the pad beside it.")
                     .font(.footnote).foregroundStyle(.secondary)
@@ -197,6 +210,7 @@ struct PadLayoutEditor: View {
                 Button("Cancel") { dismiss() }
                 Button("Done") {
                     layoutJSON = PadSettings.json(working)
+                    savedDpadStyle = dpadStyle
                     dismiss()
                 }
                 .bold()

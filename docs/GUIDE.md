@@ -47,9 +47,11 @@ everyday words for things, such as "fast forward" and "cheats".
     - [The touch buttons](#the-touch-buttons)
     - [Button combinations](#button-combinations)
     - [Move and resize the buttons](#move-and-resize-the-buttons)
+    - [D-pad style](#d-pad-style)
     - [Choose which buttons show](#choose-which-buttons-show)
     - [Show or hide the whole touch pad](#show-or-hide-the-whole-touch-pad)
     - [Game controllers](#game-controllers)
+    - [Controller hotkeys](#controller-hotkeys)
     - [Always run](#always-run)
     - [Hold OK to repeat in battles](#hold-ok-to-repeat-in-battles)
     - [Rumble](#rumble)
@@ -503,6 +505,23 @@ the other one.
 
 <p align="center"><img src="screenshots/pad-layout.jpg" alt="Size and layout: the touch pad over a stand-in for the game, with one button picked and a slider to resize it" width="480"></p>
 
+### D-pad style
+
+- **Where:** Settings › Controls › **D-pad style**, or the row of three in **Size and layout…**
+- **Starts as:** Ring
+
+| Style | What it looks like |
+| --- | --- |
+| **Ring** | Four arrows in a circle |
+| **Cross** | One cross with four arms, like the D-pad of a controller |
+| **Four buttons** | A separate button for each direction |
+
+Only the look changes. All three take up the same space and work the same way: slide your thumb to
+change direction, and touch between two directions to go diagonally. The direction you press lights up.
+
+In Size and layout you see the style on the pad as you pick it. There, **Done** keeps it and **Cancel**
+leaves it as it was. **Reset all** puts the buttons back in place but doesn't change the style.
+
 ### Choose which buttons show
 
 - **Where:** Settings › Controls › **Buttons shown…**
@@ -552,6 +571,53 @@ Sticks and triggers are passed to the game as well. What changes with a controll
 - The [battle tray](#battle-tray) doesn't come up. [Enemy HP](#enemy-hp) can still show, with
   **Always show** on.
 - The status panel takes the whole width when the device is upright.
+
+You can also give speed, save states and a few more a button of their own: see
+[Controller hotkeys](#controller-hotkeys).
+
+### Controller hotkeys
+
+One button of your controller for each of these, without reaching for the screen:
+
+| Action | What a press does |
+| --- | --- |
+| **Speed up** | The next speed, as the [Speed button](#the-seven-buttons) does. You can [choose the steps](#speed). |
+| **Slow motion** | Half speed, then quarter speed, then off |
+| **Random battles on/off** | Turns random battles off, and on again |
+| **Battle+ on/off** | Turns [Battle+](#battle) on, and off again |
+| **Save state** | Makes a [save state](#save-states) in the slot you're on |
+| **Load state** | Loads the save state in that slot |
+| **Open or close the side tray** | Brings out the [side tray](#side-tray), and puts it away again |
+
+- **Where:** Settings › Controls › **Controller hotkeys**
+- **Starts as:** None, for all seven
+- **Works on:** any device with a game controller. The side tray's hotkey does something only where
+  there is a side tray: the device held sideways, with the game on the whole screen and Side tray on.
+
+To set one:
+
+1. Connect the controller.
+2. Go to Controller hotkeys and tap an action.
+3. Press the button to use for it. Its name now shows beside the action.
+
+To take one away, tap the action, then **Remove**. **Remove all** clears all seven.
+
+Good to know:
+
+- **The game no longer gets a button you use here.** If L1 is a hotkey, it doesn't page through menus any
+  more, and combinations that need it (such as [Select + L1](#button-combinations), or L1 and R1 to run
+  away) don't work on the controller. The touch pad's L1 still does what it always did.
+- **L3 and R3** (pressing a stick in) do nothing else in the game, so they're the best ones to start with.
+  Extra buttons that iOS passes on to apps, such as paddles on the back or a Share button, are good
+  choices too. A Share button used as a hotkey doesn't take a screenshot while you play.
+- **Each button does one thing.** Give it to another action and the first one is left without a button.
+- **Some buttons can't be hotkeys:** the D-pad, OK, Back, Start, Select and the Home button. The game or
+  iOS needs them.
+- **One press, one action.** Holding the button doesn't repeat it.
+- **Hotkeys wait while the game is paused,** such as with the full-screen guide open, and until the game
+  has started.
+- The small text at the bottom left of the game shows the new speed, whether battles are on, or that the
+  state was saved.
 
 ### Always run
 
@@ -852,6 +918,8 @@ one. It starts as Off.
 | **Open it** | Swipe in from the screen's edge, or tap or pull the small handle halfway down it |
 | **Close it** | Swipe it back, tap or push its handle, tap its arrow (**‹** or **›**), or tap the game beside it |
 
+A controller button can do both: see [Controller hotkeys](#controller-hotkeys).
+
 What's in it:
 
 | When | What you see |
@@ -994,6 +1062,8 @@ Press **OK** to stop each reel, then **OK** once more to go on.
 | **Save** | 💾 **Save** on the status panel, or at the bottom of the side tray | **Select + L1** |
 | **Load** | 📂 **Load** in the same places | **Select + R1** |
 
+On a controller, you can also [give each a button of its own](#controller-hotkeys).
+
 A short message says what happened.
 
 #### Ten slots
@@ -1090,7 +1160,8 @@ All are off until you choose them.
 | **While you play** | [The seven buttons](#the-seven-buttons), or the Extras tab | Speed, Slow, No battles, Battle+ |
 | **Every time the game starts** | Settings › **Game boosters** | The same except Slow, plus EXP, AP, Gil and Save anywhere |
 
-What you set in Settings is how each game **starts**. You can still switch it while you play.
+What you set in Settings is how each game **starts**. You can still switch it while you play. With a
+controller, [a button of your choice](#controller-hotkeys) can do it too.
 
 ### Speed
 
@@ -1725,6 +1796,7 @@ but you can't play until the files are back, which means installing your IPA aga
 | **The touch buttons are gone** | A controller is connected, or On-screen pad is set to Never show. |
 | **One touch button is missing** | Settings › Controls › Buttons shown… › **Show all** |
 | **OK and Back are swapped on my controller** | They go by place: OK is on the right, Back at the bottom. See [Game controllers](#game-controllers). |
+| **A controller button does nothing in the game** | It may be a hotkey: Settings › Controls › [Controller hotkeys](#controller-hotkeys). |
 | **The status panel isn't there** | Hold an iPhone Duo or iPad upright, or turn on [Side by side](#side-by-side). |
 | **The battle tray doesn't come up** | Hold the device sideways, with Side by side off, Battle tray on and no controller connected. If you put it away, it's back next turn. |
 | **Single Screen Mode isn't in Settings** | Side by side is on. Turn it off. |
@@ -1808,6 +1880,8 @@ In the order of the Settings page. The middle column links to the details.
 | **Controls** | [On-screen pad](#show-or-hide-the-whole-touch-pad) | Hide with a controller |
 | | [Buttons shown…](#choose-which-buttons-show) | All |
 | | [Size and layout…](#move-and-resize-the-buttons) | |
+| | [D-pad style](#d-pad-style) | Ring |
+| | [Controller hotkeys](#controller-hotkeys) | None |
 | | [Always run](#always-run) | Off |
 | | [Hold OK to repeat in battles](#hold-ok-to-repeat-in-battles) | Off |
 | | [Rumble](#rumble) | Off |
@@ -1834,22 +1908,22 @@ In the order of the Settings page. The middle column links to the details.
 | --- | --- |
 | **A** | Absorb: [Enemy Info tab](#enemy-info-tab)<br>Accounts: [Achievements](#achievements)<br>Airship: [Map tab](#map-tab)<br>Area map: [Area map](#area-map)<br>Always run: [Always run](#always-run)<br>Android: [Steam Cloud saves](#steam-cloud-saves)<br>AP multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>ATB gauge: [What the colours mean](#what-the-colours-mean)<br>Auto-repeat: [Hold OK to repeat](#hold-ok-to-repeat-in-battles) |
 | **B** | Backup: [Back up or move](#back-up-or-move-to-another-device)<br>Battery: [Save battery and heat](#save-battery-and-heat)<br>Black bars: [Stretch to fill](#stretch-to-fill), [Screen glow](#screen-glow)<br>Bluetooth: [Game controllers](#game-controllers)<br>Boosters: [Game boosters](#game-boosters)<br>Brightness: [HDR highlights](#hdr-highlights)<br>Build on the device: [Build the game on your device](#build-the-game-on-your-device)<br>Button layout: [Move and resize the buttons](#move-and-resize-the-buttons) |
-| **C** | Calls: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>Certificate: [Add your signing certificate](#2-add-your-signing-certificate)<br>Cheats: [Game boosters](#game-boosters)<br>Cloud: [Steam Cloud saves](#steam-cloud-saves)<br>Conflicts: [Warnings between mods](#warnings-between-mods)<br>Controller: [Game controllers](#game-controllers)<br>Countdown: [Extras tab](#extras-tab)<br>Crash: [Report a problem](#report-a-problem)<br>CRT: [Screen filter](#screen-filter), [RetroArch shaders](#retroarch-shaders) |
-| **D** | Dark mode: [Light or dark app](#light-or-dark-app)<br>Dating: [Date points](#date-points)<br>Drawer: [Side tray](#side-tray)<br>Drops: [Enemy Info tab](#enemy-info-tab) |
+| **C** | Calls: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>Certificate: [Add your signing certificate](#2-add-your-signing-certificate)<br>Cheats: [Game boosters](#game-boosters)<br>Cloud: [Steam Cloud saves](#steam-cloud-saves)<br>Conflicts: [Warnings between mods](#warnings-between-mods)<br>Controller: [Game controllers](#game-controllers)<br>Countdown: [Extras tab](#extras-tab)<br>Crash: [Report a problem](#report-a-problem)<br>Cross: [D-pad style](#d-pad-style)<br>CRT: [Screen filter](#screen-filter), [RetroArch shaders](#retroarch-shaders) |
+| **D** | Dark mode: [Light or dark app](#light-or-dark-app)<br>Dating: [Date points](#date-points)<br>D-pad: [D-pad style](#d-pad-style)<br>Drawer: [Side tray](#side-tray)<br>Drops: [Enemy Info tab](#enemy-info-tab) |
 | **E** | Elements: [Weakness badges](#weakness-badges)<br>Enemy health: [Enemy HP](#enemy-hp)<br>Encounters: [No random battles](#no-random-battles)<br>Escape: [Button combinations](#button-combinations)<br>EXP multiplier: [EXP, AP and Gil](#exp-ap-and-gil) |
 | **F** | Fast forward: [Speed](#speed)<br>Files app: [Your files](#your-files)<br>FlareStore: [From your app store](#from-your-app-store)<br>Fold: [What each device shows](#what-each-device-shows)<br>FPS: [Frame rate](#frame-rate)<br>French: [Language](#language)<br>Full screen: [Single Screen Mode](#single-screen-mode) |
 | **G** | GameFAQs: [Add a guide](#add-a-guide)<br>Gamepad: [Game controllers](#game-controllers)<br>German: [Language](#language)<br>Gil multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>God mode: [Battle+](#battle)<br>Graphics: [Picture and screen effects](#picture-and-screen-effects) |
-| **H** | Haptics: [Rumble](#rumble)<br>HDR: [HDR highlights](#hdr-highlights)<br>Heat: [Save battery and heat](#save-battery-and-heat)<br>Hide buttons: [Choose which buttons show](#choose-which-buttons-show)<br>HP bars: [Enemy HP](#enemy-hp) |
+| **H** | Haptics: [Rumble](#rumble)<br>HDR: [HDR highlights](#hdr-highlights)<br>Heat: [Save battery and heat](#save-battery-and-heat)<br>Hide buttons: [Choose which buttons show](#choose-which-buttons-show)<br>Hotkeys: [Controller hotkeys](#controller-hotkeys)<br>HP bars: [Enemy HP](#enemy-hp) |
 | **I** | Immunities: [Enemy Info tab](#enemy-info-tab)<br>Import: [Add your own mods](#add-your-own-mods)<br>Inventory: [Items tab](#items-tab)<br>IRO files: [Add your own mods](#add-your-own-mods) |
 | **K** | Key items: [Key Items tab](#key-items-tab) |
-| **L** | Landscape: [What each device shows](#what-each-device-shows)<br>LCD: [Screen filter](#screen-filter)<br>Lighting: [Advanced lighting](#advanced-lighting)<br>Limit Breaks: [What the colours mean](#what-the-colours-mean)<br>Load order: [Switch on and put in order](#switch-on-and-put-in-order)<br>Logs: [Report a problem](#report-a-problem) |
+| **L** | L3 and R3: [Controller hotkeys](#controller-hotkeys)<br>Landscape: [What each device shows](#what-each-device-shows)<br>LCD: [Screen filter](#screen-filter)<br>Lighting: [Advanced lighting](#advanced-lighting)<br>Limit Breaks: [What the colours mean](#what-the-colours-mean)<br>Load order: [Switch on and put in order](#switch-on-and-put-in-order)<br>Logs: [Report a problem](#report-a-problem) |
 | **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
 | **N** | New version: [Updates](#updates)<br>No sound: [Silent mode](#silent-mode) |
 | **O** | Offline: [Achievements](#achievements), [Guide reader](#guide-reader)<br>Options: [A mod's options](#a-mods-options) |
-| **P** | P12 file: [Add your signing certificate](#2-add-your-signing-certificate)<br>Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |
+| **P** | P12 file: [Add your signing certificate](#2-add-your-signing-certificate)<br>Paddles: [Controller hotkeys](#controller-hotkeys)<br>Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |
 | **Q** | Quick save: [Save states](#save-states)<br>Quit: [Quit the game](#quit-the-game) |
 | **R** | Random battles: [No random battles](#no-random-battles)<br>Rebuild: [Build again after an update](#build-again-after-an-update)<br>Reflection: [Screen reflection](#screen-reflection)<br>Remaster: [Ready-made setups](#ready-made-setups)<br>Repo: [From your app store](#from-your-app-store)<br>Rotate: [What each device shows](#what-each-device-shows)<br>Row: [Choose an action](#choose-an-action)<br>Run: [Always run](#always-run) |
-| **S** | Scanlines: [Screen filter](#screen-filter)<br>Second screen: [Status panel](#status-panel)<br>Sense: [Enemy Info tab](#enemy-info-tab)<br>Shaders: [RetroArch shaders](#retroarch-shaders)<br>Shadows: [Advanced lighting](#advanced-lighting)<br>Sharpen: [Sharpen](#sharpen)<br>SideStore: [From your app store](#from-your-app-store)<br>Slot reels: [What still needs the buttons](#what-still-needs-the-buttons)<br>Slots: [Ten slots](#ten-slots)<br>Slow motion: [The seven buttons](#the-seven-buttons)<br>Spanish: [Language](#language)<br>Steal: [Enemy Info tab](#enemy-info-tab)<br>Steam download: [Download your game from Steam](#1-download-your-game-from-steam)<br>Storage: [Storage, trim and delete](#storage-trim-and-delete), [Free up space](#free-up-space)<br>Sync: [Steam Cloud saves](#steam-cloud-saves) |
+| **S** | Scanlines: [Screen filter](#screen-filter)<br>Second screen: [Status panel](#status-panel)<br>Sense: [Enemy Info tab](#enemy-info-tab)<br>Shaders: [RetroArch shaders](#retroarch-shaders)<br>Shadows: [Advanced lighting](#advanced-lighting)<br>Shortcuts: [Controller hotkeys](#controller-hotkeys)<br>Sharpen: [Sharpen](#sharpen)<br>SideStore: [From your app store](#from-your-app-store)<br>Slot reels: [What still needs the buttons](#what-still-needs-the-buttons)<br>Slots: [Ten slots](#ten-slots)<br>Slow motion: [The seven buttons](#the-seven-buttons)<br>Spanish: [Language](#language)<br>Steal: [Enemy Info tab](#enemy-info-tab)<br>Steam download: [Download your game from Steam](#1-download-your-game-from-steam)<br>Storage: [Storage, trim and delete](#storage-trim-and-delete), [Free up space](#free-up-space)<br>Sync: [Steam Cloud saves](#steam-cloud-saves) |
 | **T** | Targets: [Pick a target](#pick-a-target)<br>Textures: [Mods](#mods)<br>Timer: [Extras tab](#extras-tab)<br>Touch controls: [The touch buttons](#the-touch-buttons)<br>Trophies: [Achievements](#achievements) |
 | **U** | Update: [Updates](#updates) |
 | **V** | Vehicles: [Map tab](#map-tab)<br>Vibration: [Rumble](#rumble)<br>Voice acting: [Ready-made setups](#ready-made-setups)<br>Volume: [Music and sound effect volume](#music-and-sound-effect-volume) |

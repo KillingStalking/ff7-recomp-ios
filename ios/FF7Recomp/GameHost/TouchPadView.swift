@@ -322,6 +322,7 @@ struct TouchPadView: View {
     @State private var held: UInt16 = 0
     @AppStorage(PadSettings.shownKey) private var hiddenList = ""
     @AppStorage(PadSettings.layoutKey) private var layoutJSON = ""
+    @AppStorage(DpadStyle.key) private var dpadStyle = DpadStyle.ring
 
     var body: some View {
         let items = layout.padItems(
@@ -331,7 +332,7 @@ struct TouchPadView: View {
         ZStack(alignment: .topLeading) {
             if !items.isEmpty && !padHidden {
                 ZStack(alignment: .topLeading) {
-                    ForEach(items) { PadItemView(item: $0, held: held) }
+                    ForEach(items) { PadItemView(item: $0, held: held, dpadStyle: dpadStyle) }
                 }
                 .allowsHitTesting(false)          // PadTouchSurface takes the touches
                 PadTouchSurface(items: items, scale: layout.scale) { bits in

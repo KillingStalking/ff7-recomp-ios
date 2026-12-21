@@ -426,6 +426,10 @@ struct GameHostView: View {
                         try? await Task.sleep(nanoseconds: 500_000_000)
                     }
                 }
+                .onReceive(NotificationCenter.default.publisher(for: Hotkey.sideTrayPressed)) { _ in
+                    guard sideTrayAllowed else { return }
+                    if sideTray { closeSideTray() } else { openSideTray() }
+                }
                 .onAppear {
                     lockOrientation(for: geo.size)
                     PadSettings.rememberInsets(safe, for: geo.size)
@@ -482,6 +486,7 @@ struct GameHostView: View {
             EventLog.write("play view open\(tv.connected ? " (TV mode)" : "") \(EventLog.audioState())")
             PadInput.shared.startControllers()
         }
+        .onChange(of: resumeCover != nil, initial: true) { _, up in PadInput.shared.hotkeysOff = up }
         .task { await bootWhenLandscape() }
         // Paused by another app's audio (a picture-in-picture video, music) while FF7Recomp is in
         // front: iOS sends nothing when that audio stops, so look once a second and take the

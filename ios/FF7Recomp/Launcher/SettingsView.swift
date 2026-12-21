@@ -5,6 +5,8 @@ struct SettingsView: View {
     @State private var confirmRemove = false
     @AppStorage(TouchPadMode.key) private var touchPadMode = TouchPadMode.auto
     @AppStorage(LauncherAppearance.key) private var appearance = LauncherAppearance.system
+    @AppStorage(DpadStyle.key) private var dpadStyle = DpadStyle.ring
+    @AppStorage(HotkeyMap.key) private var hotkeys = ""
     @State private var showButtons = false
     @State private var editLayout = false
     @State private var reporting = false
@@ -216,6 +218,19 @@ struct SettingsView: View {
                     InfoButton(title: "Size and layout", text: "Drag the pad's buttons where you want them and set their size. The layout is kept for each way you hold the \(Device.name), for each side with Side by side, and for playing on a TV.")
                 }
                 .buttonStyle(.borderless)
+                Picker(selection: $dpadStyle) {
+                    ForEach(DpadStyle.allCases) { Text($0.label).tag($0) }
+                } label: {
+                    info("D-pad style", "What the on-screen D-pad looks like: a ring, a cross, or four separate buttons. It works the same in each: slide your thumb to change direction, and between two directions for a diagonal.")
+                }
+                NavigationLink { HotkeysView() } label: {
+                    LabeledContent {
+                        let count = HotkeyMap(json: hotkeys).buttons.count
+                        Text(count == 0 ? "None" : "\(count) set")
+                    } label: {
+                        info("Controller hotkeys", "One button of a game controller each for speed, slow motion, random battles, Battle+, saving and loading a state, and the side tray. The game no longer gets a button used here.")
+                    }
+                }
                 Toggle(isOn: $alwaysRun) {
                     info("Always run", "Moving runs, and holding the run button walks. Applies the next time the game starts.")
                 }
