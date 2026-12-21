@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="#on-your-iphone-or-ipad"><img src="https://img.shields.io/badge/New%20in%201.0-Build%20it%20on%20your%20iPhone%20or%20iPad-2ea44f?style=for-the-badge" alt="New in 1.0: build it on your iPhone or iPad"></a>
+  <a href="#on-your-iphone-or-ipad"><img src="https://img.shields.io/badge/Quick%20start-Build%20it%20on%20your%20iPhone%20or%20iPad-2ea44f?style=for-the-badge" alt="Quick start: build it on your iPhone or iPad"></a>
   <a href="https://github.com/eepykith/ff7-recomp-ios/releases/latest"><img src="https://img.shields.io/github/v/release/eepykith/ff7-recomp-ios?style=for-the-badge&label=Download%20latest%20release&color=2ea44f" alt="Download the latest release"></a>
 </p>
 
@@ -362,7 +362,7 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 | You need | Details |
 | --- | --- |
-| **An iPhone or iPad that builds it, or a computer** | **On the device (new in 1.0):** about **5 GB free** and your signing certificate (`.p12`); see [On your iPhone or iPad](#on-your-iphone-or-ipad). **Or a computer.** **Mac:** Apple silicon or Intel, macOS 14 or later, about **8 GB free** (game download, build and IPA). **No Xcode**: the Builder carries its own compiler. **Windows:** Windows 10 or 11, 64-bit, about **5 GB free** besides the game; nothing else to install. |
+| **An iPhone or iPad that builds it, or a computer** | **On the device:** about **5 GB free** and your signing certificate (`.p12`); see [On your iPhone or iPad](#on-your-iphone-or-ipad). **Or a computer.** **Mac:** Apple silicon or Intel, macOS 14 or later, about **8 GB free** (game download, build and IPA). **No Xcode**: the Builder carries its own compiler. **Windows:** Windows 10 or 11, 64-bit, about **5 GB free** besides the game; nothing else to install. |
 | **FINAL FANTASY VII on Steam** | The **2026 re-release**, as Steam sells it today. The 2013 Steam version, patched or modded installs are not supported. |
 | **An iPhone or iPad** | iOS / iPadOS 17 or later. Played and tested on the iPhone Duo; see [Known gaps](#known-gaps). |
 | **A way to sideload** | [FlareStore](#flarestore), [SideStore](https://sidestore.io/), [AltStore](https://altstore.io/), [Sideloadly](https://sideloadly.io/), a development profile, or similar. To build on the device, one that signs with a certificate you can export as a `.p12`. |
@@ -373,7 +373,7 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 There are two ways to make the game from your copy. Both end with the same FF7Recomp on your device.
 
-| | On your iPhone or iPad (new in 1.0) | With a computer |
+| | On your iPhone or iPad | With a computer |
 | --- | --- | --- |
 | **You install** | `FF7Recomp-1.1.1.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
 | **It builds** | On the device, in about 6 minutes | On the Mac or PC, in a few minutes |
