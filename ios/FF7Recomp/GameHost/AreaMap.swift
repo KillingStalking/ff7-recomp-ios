@@ -12,16 +12,18 @@ import SwiftUI
 /// "lv" gives each shape's level and "levels" the levels' heights [[low, high], ...]: the walkmesh in
 /// pieces that meet only by ladders or jumps. Levels at about the same height make a group; the
 /// panel draws the player's group as before and the others faint (one group: a flat map).
-/// The live part rides the snapshot: "map":{"rev":N,"p":[x,z,deg],"lv":L,"off":[i,...],"open":[i,...],"a":[[x,z],...]}:
+/// The live part rides the snapshot: "map":{"rev":N,"p":[x,z,deg],"lv":L,"off":[i,...],"open":[i,...],"at":[[i,x,z,lv],...],"a":[[x,z],...]}:
 /// lv the player's level, off the shapes not there now (taken, or switched off), open the ones
-/// taken with the model still shown.
+/// taken with the model still shown, at the items that are not where the geometry has them (a body
+/// that fell elsewhere): where they are now, and that place's level.
 /// Map units: x right, z up, turned so up is into the screen as the field's camera sees it.
 final class AreaMapModel: @unchecked Sendable {
     static let shared = AreaMapModel()
 
     struct Mark {
         let kind: Int, sub: Int, index: Int
-        let x: CGFloat, z: CGFloat, w: CGFloat, d: CGFloat
+        var x: CGFloat, z: CGFloat
+        let w: CGFloat, d: CGFloat
         let label: String
         /// its level's group, -1 none
         var group = -1
@@ -61,12 +63,21 @@ final class AreaMapModel: @unchecked Sendable {
     /// The field's last taken/switched-off and opened shapes: the menu's snapshots have no live
     /// map part, and without these everything taken would show again there.
     private(set) var off: Set<Int> = [], open: Set<Int> = []
+    /// Items that have moved from their place in the geometry: [index, x, z, level].
+    private(set) var at: [[Int]] = []
+    /// A mark where it is now.
+    func placed(_ e: Mark) -> Mark {
+        guard let a = at.first(where: { $0.count >= 4 && $0[0] == e.index }) else { return e }
+        var k = e
+        k.x = CGFloat(a[1]); k.z = CGFloat(a[2]); k.group = groupOf(a[3])
+        return k
+    }
 
     /// Every snapshot: a new field's geometry when the revision changed.
     func note(_ s: CompanionSnapshot) {
         if s.mode == "field" || s.mode == "world" { lastPlay = s.mode }
         if let m = s.map, m.rev != rev, m.rev > 0 { load(m.rev) }
-        if let m = s.map, m.rev == rev { off = Set(m.off ?? []); open = Set(m.open ?? []) }
+        if let m = s.map, m.rev == rev { off = Set(m.off ?? []); open = Set(m.open ?? []); at = m.at ?? [] }
         if s.mode == "field" && s.map == nil { problem("no live map part in field \(s.loc)") }
     }
 
@@ -106,7 +117,7 @@ final class AreaMapModel: @unchecked Sendable {
         }
         guard let r = g["rev"] as? Int, r > 0 else { problem("map \(want): geometry without a revision"); return }
         rev = r
-        off = []; open = []
+        off = []; open = []; at = []
         name = g["name"] as? String ?? ""
         EventLog.write("[areamap] map \(r): \(name), \((g["s"] as? [Any])?.count ?? 0) shapes")
         lastProblem = ""
@@ -366,8 +377,9 @@ struct PanelAreaMap: View {
                    with: .color(Color(red: 232 / 255, green: 238 / 255, blue: 1).opacity(0.9 * fa)))
         }
         // items, hidden finds, save points and ladders: marks only, no names; faint on another level
-        for e in m.marks where (5...7).contains(e.kind) || e.kind == 10 || e.kind == 12 {
-            guard !off.contains(e.index) else { continue }
+        for mark in m.marks where (5...7).contains(mark.kind) || mark.kind == 10 || mark.kind == 12 {
+            guard !off.contains(mark.index) else { continue }
+            let e = m.placed(mark)
             let q = pt(e.x, e.z), away = elsewhere(e), fa = away ? fade * 0.4 : fade
             if e.kind == 12 { if !away && m.groups > 1 { drawLadder(&c, q, u, e.sub, fa) } }
             else if e.kind == 7 { drawSave(&c, q, u, T, fa) }

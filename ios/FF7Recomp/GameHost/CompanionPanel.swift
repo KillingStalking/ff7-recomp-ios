@@ -81,6 +81,8 @@ struct CompanionSnapshot: Decodable, Equatable {
         var off: [Int]?
         /// taken with the model still shown: an opened chest, drawn as an outline
         var open: [Int]?
+        /// items that are not where the geometry has them (a body that fell elsewhere): [shape, x, z, level]
+        var at: [[Int]]?
     }
     struct Vehicle: Decodable, Equatable {
         var kind = "", x = 0, z = 0
