@@ -657,47 +657,6 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 ## Status
 
-### Compared with FF7Recomp for Android
-
-Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-android) 2.0.39
-(2026-12-09). Both run the same shared engine core, so most of the game plays the same.
-🟢 ahead &nbsp; ✅ has it &nbsp; ➖ partly &nbsp; ❌ not yet
-
-| | iOS | Android |
-| --- | :---: | :---: |
-| **Engine** | | |
-| Shared fixes and features (crashes, mods, field movies) | ✅ through 2.0.36 | ✅ |
-| Game boosters, rumble, save states | ✅ | ✅ |
-| HDR highlights on HDR screens | 🟢 | ❌ |
-| **Mods** | | |
-| Ready-made setups (Remastered, Lite, Chibi, Original) | ✅ | ✅ |
-| Mod profiles, conflict check, 7th Heaven mod format | ✅ | ✅ |
-| Community setups (sharing mod lists) | ❌ | ✅ |
-| **Status panel** | | |
-| Auto, Commands, Materia and Items tabs; missable warnings | ✅ | ✅ |
-| Map and Extras tabs; date points; Slow booster | ✅ | ✅ |
-| Weakness badges and big buttons on the side being aimed at | ✅ | ✅ |
-| Battle commands in Android 2.0.30's layout and colours | ✅ | ✅ |
-| Enemy details as Sense tells them | ✅ | ✅ |
-| Portraits and "Cloud's turn" header | ✅ | ✅ |
-| HP drops when the damage number shows | ✅ | ✅ |
-| Panel in a language mod's font | ❌ | ✅ |
-| **Battle taps** | | |
-| Target, command and list taps go straight there | 🟢 | ➖ steps the cursor |
-| Tap a ready party member to hand them the menu | 🟢 | ❌ |
-| Gold outline when ready, red when a command is queued | 🟢 | ❌ |
-| Enemies that run away leave the panel | 🟢 | ❌ |
-| Fallen enemies stay through their dissolve; nameless stand-ins skipped | 🟢 | ❌ |
-| **Screen and layout** | | |
-| RetroArch shader presets, and simple screen filters | ✅ | ✅ |
-| Side by side layout | ✅ | ✅ |
-| Battle by touch with the game full screen (battle tray, side tray) | 🟢 | ❌ |
-| Enemy names and HP over the battle | ✅ | ✅ |
-| Swap screens (the game on a second display) | ✅ TV mode | ✅ |
-| **Accounts** | | |
-| Steam achievements and Steam Cloud saves | ✅ | ✅ |
-| RetroAchievements sign-in | ✅ | ✅ |
-
 ### Known gaps
 
 | Area | Status |
@@ -939,8 +898,7 @@ the header instead of making the panel taller.
 status panel now goes straight there instead of stepping the game's cursor one press at a time.
 OK casts on everyone an All spell aims at; tapping one member casts on just them. Party strips have
 a gold outline when a member is ready to choose and a red one once their command is waiting to act.
-Enemies that run away, like the Prowler, leave the panel. How this compares with FF7Recomp for
-Android: [Status › Compared with FF7Recomp for Android](#compared-with-ff7recomp-for-android).
+Enemies that run away, like the Prowler, leave the panel.
 [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1)
 
 </details>
