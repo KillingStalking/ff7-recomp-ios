@@ -265,17 +265,25 @@ struct RestartToPlay: View {
     }
 }
 
-/// Shows the close-and-reopen steps in place of `content` (Continue) once a build is done and
-/// before the app has started again with it.
+/// Shows `content` (Continue) only once the game runs in this app; until then Continue could do
+/// nothing, so its place says what comes next: build, wait for the build, or close and reopen.
 struct RestartGate<Content: View>: View {
     @ObservedObject var builder: OnDeviceBuilder
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        if builder.state == .built && !OnDeviceBuilder.gameLoaded {
-            RestartToPlay()
-        } else {
+        if OnDeviceBuilder.gameLoaded {
             content()
+        } else if builder.state == .built {
+            RestartToPlay()
+        } else if builder.running {
+            next("hourglass", "The game is being built, in Game build above. The next step shows here when it's done.")
+        } else if !OnDeviceBuilder.signedForDistribution {      // else the top of the screen says it
+            next("arrow.up.circle", "Next: build the game, in Game build above.")
         }
+    }
+
+    private func next(_ symbol: String, _ text: String) -> some View {
+        Label(text, systemImage: symbol).font(.footnote.weight(.semibold))
     }
 }
