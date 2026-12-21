@@ -1169,7 +1169,7 @@ controller, [a button of your choice](#controller-hotkeys) can do it too.
 
 | Setting | What it does | Starts as |
 | --- | --- | --- |
-| **Speed button** | What each tap on Speed goes through: 1×, 2×, 3×; or 1×, 1.5×, 2×, 3×; or 1.5× on and off; or 2× on and off | 1×, 2×, 3× |
+| **Speed button** | What each tap on Speed goes through: 1×, 2×, 3×; or 1×, 1.5×, 2×, 3×; or 1.5×, 2× or 3× on and off | 1×, 2×, 3× |
 | **Start at** | The speed the game starts at: 1×, 1.5×, 2× or 3× | 1× |
 | **Draw fewer frames when sped up** | Draws only as many frames as at normal speed, so the device can keep up | On |
 

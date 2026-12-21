@@ -25,6 +25,7 @@ struct GameBoostersView: View {
                     Text("1×, 1.5×, 2×, 3×").tag(1)
                     Text("1.5× on or off").tag(2)
                     Text("2× on or off").tag(3)
+                    Text("3× on or off").tag(4)
                 }
                 Picker("Start at", selection: $startSpeed) {
                     Text("1×").tag(1.0)
