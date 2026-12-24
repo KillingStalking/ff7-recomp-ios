@@ -34,7 +34,7 @@
 
 <p align="center">
   <a href="#key-features">Key features</a> ·
-  <a href="#whats-new-in-11">What's new</a> ·
+  <a href="#whats-new-in-12">What's new</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#install-on-iphone-or-ipad">Install</a> ·
   <a href="docs/GUIDE.md">User guide</a> ·
@@ -51,7 +51,7 @@
 > FF7Recomp Builder on a Mac or Windows PC, as before.
 
 > [!NOTE]
-> **[v1.1.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.1.1).** Played on an iPhone Duo
+> **[v1.2](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.2).** Played on an iPhone Duo
 > through Midgar and out onto the world map; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
@@ -193,57 +193,63 @@ panel and the touch pad. Connect or disconnect any time; the game keeps going.
 </tr>
 </table>
 
-**Also:** a touch pad you can rearrange, or any Bluetooth controller · a guide reader with
+**Also:** a touch pad you can rearrange, or any Bluetooth controller with your own hotkeys · Enemy Skill
+alerts · a guide reader with
 GameFAQs, beside the game · Save anywhere · a Builder for Mac and Windows that updates itself.
 
 <sub>Taken in 0.5.3 to 1.1, on an iPhone Duo and in the simulator.</sub>
 
 ---
 
-## What's new in 1.1
+## What's new in 1.2
 
-**1.1.1** fixes a TV that could stay black in TV mode, and missing battle music after picking up where you left off ([notes](docs/releases/v1.1.1.md)).
+**This release requires a game rebuild:** about 6 minutes in Game setup, no new download.
 
-### Play on your TV
+### Enemy Skill alerts and tracker
 
-Connect a TV with **Screen Mirroring** (Control Center) or a cable, and the game plays on the TV
-while your device shows the status panel full screen, with the touch pad at its sides. Connect or
-disconnect any time: the game moves over and keeps going. TV mode has its own button layout in
-Settings › Size and layout › **With a TV**.
+When a battle starts, a note says **Enemy Skill to learn** if an enemy has a skill your materia
+doesn't know yet. A green sparkle and an **E.Skill** line mark that enemy on the status panel, and
+**Extras › Enemy Skills** shows all 24 and where to learn them. [More →](docs/GUIDE.md#enemy-skills)
 
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/tv-mode-tv.jpg" alt="On the TV: a battle on the grasslands, Cloud, Aerith and Tifa against a Kalm Fang, with the Attack, Magic, Item window" width="440"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/tv-mode-device.png" alt="On the device at the same time: the status panel on Cloud's turn, with large Attack, Magic, E.Skill and Item buttons and the touch pad at its sides" width="300"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/enemy-skill-alert.gif" alt="Walking into the marsh, the Midgar Zolom attacks, and a note at the top says Enemy Skill to learn: Beta (Midgar Zolom)" width="640"></p>
 
-### Pick up where you left off
+### A cleaner way back in
 
-If iOS closes FF7Recomp while it's in the background, **Play** asks **Continue where you left
-off?** and takes you straight back, with no progress lost since your last save point. Turn it off in
-Settings › **Pick up where you left off**.
+After **Continue where you left off**, a screen says **Picking up where you left off**, with the
+place and your play time, and clears once you're back.
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/resume-prompt.png" alt="After tapping Play: Continue where you left off? Mythril Mine, 6:27 played, with Continue, Start Normally and Cancel" width="420"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/resume-cover.gif" alt="The Picking up where you left off screen, Shinra Bldg. 67F, 4:35 played, fading into the game where it was left" width="640"></p>
 
-### A map of where you are
+### More on the area map
 
-In towns and dungeons the **Auto** and **Map** tabs show the place's own map, with you on it:
-exits and where they lead, items, materia and gil to pick up, and save points. On the world map the
-panel follows the party up close; tap it for the whole world.
+Where floors lie on top of each other, the map draws yours as before and the others faint, marks
+ladders with the way they go, and follows you when you climb. Hidden finds show as gold dots and
+things to look at as pale ones. What you've taken leaves the map, and opened chests become outlines.
+[More →](docs/GUIDE.md#area-map)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/area-map.png" alt="On an iPhone Duo held upright: the Mythril Mine with its own map on the status panel, exits named with where they lead and you marked in red" width="320"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/world-close-up.gif" alt="The world map close-up on the status panel; a tap shows the whole world, and another goes back to the close-up" width="320"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/area-map-levels.png" alt="On an iPhone Duo held upright: Mako Reactor 1, with your level of the map drawn bright, the floors below faint, a ladder marked with an arrow down, and an exit on another level marked ▼" width="320"></p>
 
-### Report a problem in two taps
+### Controller hotkeys
 
-**Settings › Help › Report a Problem**, or ✕ during the game. Sign in to GitHub once, in a card
-over the game; after that, a few words and **Send Report** post it with the version, settings, mods
-and logs, with no user names in them.
+Give a controller button to speed, slow motion, random battles, Battle+, save or load state, or the
+side tray, in Settings › Controls › **Controller hotkeys**. [More →](docs/GUIDE.md#controller-hotkeys)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/report-problem.png" alt="The Report a Problem sheet: a box for what happened, Include logs switched on, and What's sent" width="560"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/controller-hotkeys.png" alt="The Controller hotkeys page in Settings: L3 for Speed up, Y for Random battles, R3 for Save state" width="320"></p>
+
+### D-pad styles
+
+The on-screen D-pad can be a ring (as before), a cross or four buttons. [More →](docs/GUIDE.md#d-pad-style)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/dpad-styles.png" alt="The three D-pad styles side by side: a ring, a cross and four buttons" width="560"></p>
 
 ### Also new
 
-The battle tray stays up all battle · **Sharpen** in Settings › Display · save states that still
-load after an update · Game Mode while you play · RetroAchievements unlocks wait out an expired
-sign-in or a busy server.
+Achievement and Enemy Skill banners on the TV · **3× on or off** for the Speed button · **soundtrack mods now play** · fixes for gift-givers drawn as chests on the area
+map, music after loading a battle save state, frozen battle gauges, New Threat 1.5 at
+the Yuffie fight, Neo Bahamut's ground, enemies with more than 65,535 HP, and field and model
+fixes from FFNx 1.26.
 
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.1)
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.2)
 
 Earlier versions are under [Previous releases](#previous-releases).
 
@@ -381,13 +387,13 @@ treats a game built on the device differently with each.
 
 **Not sure which you have?** **FlareStore tells you your certificate's type.** With other tools, ask
 where you got it, or open the `.mobileprovision` file that came with it as text and find `get-task-allow`: `true` means development; `false`, or no such line, means
-distribution.
+distribution. FF7Recomp also says at the top of Game setup when it's signed with a distribution one.
 [More in the user guide →](docs/GUIDE.md#development-or-distribution-certificate)
 
 | | On your iPhone or iPad | With a computer |
 | --- | --- | --- |
 | **Certificate** | Development only | Development or distribution |
-| **You install** | `FF7Recomp-1.1.1.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
+| **You install** | `FF7Recomp-1.2.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
 | **It builds** | On the device, in about 6 minutes | On the Mac or PC, in a few minutes |
 | **Updates** | From your app store's repo; sometimes it builds again | Builder › Update and Restart, build, install |
 | **You need** | Your signing certificate (`.p12`) and its password | A Mac or a Windows PC |
@@ -396,7 +402,7 @@ distribution.
 
 ### Development certificate: build on your iPhone or iPad
 
-1. **Install FF7Recomp.** Download `FF7Recomp-1.1.1.ipa` from
+1. **Install FF7Recomp.** Download `FF7Recomp-1.2.ipa` from
    [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest) and install it with your
    signing tool ([see Install](#install-on-iphone-or-ipad)). Or add FF7Recomp's repo to your app
    store and install it from there: `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
@@ -414,7 +420,7 @@ build stops.
 
 > [!NOTE]
 > **Have FF7Recomp from the Builder already?** Keep updating it with the Builder, or install
-> `FF7Recomp-1.1.1.ipa` over it: your saves, mods and settings stay, and it downloads your game files
+> `FF7Recomp-1.2.ipa` over it: your saves, mods and settings stay, and it downloads your game files
 > and builds the game again.
 
 <a id="with-a-computer"></a>
@@ -491,7 +497,7 @@ Building the project itself from source (contributors): see [`docs/BUILDING.md`]
 
 ## Install on iPhone or iPad
 
-FF7Recomp is **sideload only** — it isn't on the App Store. You install `FF7Recomp-1.1.1.ipa` from
+FF7Recomp is **sideload only** — it isn't on the App Store. You install `FF7Recomp-1.2.ipa` from
 Releases (it builds the game on the device), or the **IPA you built** with the Builder, with any
 signing tool you already trust; these are the usual ones.
 
@@ -522,7 +528,7 @@ FF7Recomp's developer.
 1. In FlareStore, add FF7Recomp's repo (in FF7Recomp: Settings › Get Updates in Your App Store ›
    **Copy Repo Link for FlareStore**):
    `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
-   Or import `FF7Recomp-1.1.1.ipa` (or the IPA you built) from Files.
+   Or import `FF7Recomp-1.2.ipa` (or the IPA you built) from Files.
 2. Install FF7Recomp from the repo. Later versions show there too; install them over the one you
    have.
 3. To build on the device, it has to be a **development** certificate: iOS won't start a game built
@@ -686,6 +692,8 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 | Area | Status |
 | --- | --- |
+| Controller hotkeys (1.2) | Not tried with a physical controller yet |
+| Distribution certificates (1.2) | Can't build on the device; use the Mac or Windows Builder. An IPA from the Builder hasn't been confirmed with one yet |
 | TV mode (1.1) | Tried on an iPhone Duo only |
 | Pick up where you left off (1.1) | Tried on an iPhone Duo only |
 | Building on the device (1.0) | Built and played on an iPhone Duo only; iPads, and iPhones with less memory, not tried yet (they build fewer files at once, so it takes longer). Once, a build stopped compiling until FF7Recomp was opened again; it then went on where it was |
@@ -708,6 +716,54 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 ## Previous releases
 
 Tap a version to see what it brought.
+
+<details>
+<summary><b>1.1</b>: Play on your TV, pick up where you left off, a map of where you are, report a problem in two taps; 1.1.1 fixes a black TV and missing battle music</summary>
+
+**1.1.1** fixes a TV that could stay black in TV mode, and missing battle music after picking up where you left off ([notes](docs/releases/v1.1.1.md)).
+
+**Play on your TV.**
+
+Connect a TV with **Screen Mirroring** (Control Center) or a cable, and the game plays on the TV
+while your device shows the status panel full screen, with the touch pad at its sides. Connect or
+disconnect any time: the game moves over and keeps going. TV mode has its own button layout in
+Settings › Size and layout › **With a TV**.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/tv-mode-tv.jpg" alt="On the TV: a battle on the grasslands, Cloud, Aerith and Tifa against a Kalm Fang, with the Attack, Magic, Item window" width="440"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/tv-mode-device.png" alt="On the device at the same time: the status panel on Cloud's turn, with large Attack, Magic, E.Skill and Item buttons and the touch pad at its sides" width="300"></p>
+
+**Pick up where you left off.**
+
+If iOS closes FF7Recomp while it's in the background, **Play** asks **Continue where you left
+off?** and takes you straight back, with no progress lost since your last save point. Turn it off in
+Settings › **Pick up where you left off**.
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/resume-prompt.png" alt="After tapping Play: Continue where you left off? Mythril Mine, 6:27 played, with Continue, Start Normally and Cancel" width="420"></p>
+
+**A map of where you are.**
+
+In towns and dungeons the **Auto** and **Map** tabs show the place's own map, with you on it:
+exits and where they lead, items, materia and gil to pick up, and save points. On the world map the
+panel follows the party up close; tap it for the whole world.
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/area-map.png" alt="On an iPhone Duo held upright: the Mythril Mine with its own map on the status panel, exits named with where they lead and you marked in red" width="320"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/world-close-up.gif" alt="The world map close-up on the status panel; a tap shows the whole world, and another goes back to the close-up" width="320"></p>
+
+**Report a problem in two taps.**
+
+**Settings › Help › Report a Problem**, or ✕ during the game. Sign in to GitHub once, in a card
+over the game; after that, a few words and **Send Report** post it with the version, settings, mods
+and logs, with no user names in them.
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/report-problem.png" alt="The Report a Problem sheet: a box for what happened, Include logs switched on, and What's sent" width="560"></p>
+
+**Also new.**
+
+The battle tray stays up all battle · **Sharpen** in Settings › Display · save states that still
+load after an update · Game Mode while you play · RetroAchievements unlocks wait out an expired
+sign-in or a busy server.
+
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.1)
+
+</details>
 
 <details>
 <summary><b>1.0</b>: Build the game on your iPhone or iPad, updates from your app store, Steam sign-in with your password, long lists in the battle tray</summary>
