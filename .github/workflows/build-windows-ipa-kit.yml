@@ -61,12 +61,12 @@ jobs:
 
       - name: Build shared iOS kit
         env:
-          FF7_PYTHON: ${{ env.pythonLocation }}/bin/python3
+          FF7_PYTHON: python3
         run: bash tools/make_builder_kit.sh
 
       - name: Convert kit for Windows
         env:
-          FF7_PYTHON: ${{ env.pythonLocation }}/bin/python3
+          FF7_PYTHON: python3
         run: bash tools/make_windows_kit.sh
 
       - name: Assemble download
