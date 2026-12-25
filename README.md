@@ -427,9 +427,10 @@ build stops.
 
 ### Distribution certificate, or you'd rather use a computer
 
-The Builder on a Mac or Windows PC makes an IPA with the game already inside, so nothing has to be
-built on the device. Sign that IPA with your certificate, as you would any app. An IPA from the
-Builder hasn't been confirmed yet with a distribution certificate:
+The Builder on a Mac or Windows PC makes an IPA with the game code compiled in, but leaves the
+large game data folder out. Import your separate Steam game folder in FF7Recomp after installing.
+Sign that IPA with your certificate, as you would any app. An IPA from the Builder hasn't been
+confirmed yet with a distribution certificate:
 [tell us how it goes](https://github.com/eepykith/ff7-recomp-ios/issues).
 
 #### 1. Download the Builder
@@ -479,17 +480,20 @@ The Builder checks that your copy is the game as Steam sells it today, with no p
 #### 3. Build your IPA
 
 Click **Build FF7Recomp.ipa…**. The Builder translates the game to C, compiles it for iOS/iPadOS
-with its own compiler, and packs it with your game files. On Windows you pick where to save it. The first
-build takes a few minutes; the IPA is about **3 GB**.
+with its own compiler, and packs the app and compiled game code without the large `data/` folder.
+On Windows you pick where to save it. The first build takes a few minutes; the IPA is smaller, and
+you import the game data separately from Files on the device.
 
 #### 4. Install and play
 
-[Sideload the IPA](#install-on-iphone-or-ipad), open **FF7Recomp**, confirm your game files, and
-tap **Play**.
+[Sideload the IPA](#install-on-iphone-or-ipad), open **FF7Recomp**, choose **Find my FF7 folder…**
+and import your separate Steam install when prompted. The app copies the required files into its
+writable Application Support folder, checks them, then lets you tap **Play**.
 
 > [!CAUTION]
-> The IPA contains the game built from **your** copy and **your** game files. It is for **your own
-> devices only — never share it.** The Builder itself contains no game code and no game files.
+> The IPA contains the compiled game code built from **your** copy, but not the original game data.
+> Keep your game data separate and do not redistribute it. The Builder itself contains no game code
+> and no game files.
 
 Building the project itself from source (contributors): see [`docs/BUILDING.md`](docs/BUILDING.md).
 

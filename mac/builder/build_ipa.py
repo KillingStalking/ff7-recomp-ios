@@ -5,8 +5,8 @@ translated and compiled here because iOS cannot compile code on the phone.
 The kit (tools/make_builder_kit.sh) carries no game code: the app already linked for iOS/iPadOS
 (engine and launcher) without the game, and the lifter. This lifts your ff7_en to C, compiles
 it with LLVM clang and links it with lld into the game's library
-(Frameworks/libff7_guest.dylib), and packs the app, that library and your game files (ff7_en.exe
-and data/) into an unsigned IPA. Nothing here needs macOS: the same script runs on Windows with
+(Frameworks/libff7_guest.dylib), and packs the app and that library into an unsigned IPA. Game data is imported separately by the app
+from Files or iCloud Drive, then copied into its writable Application Support folder. Nothing here needs macOS: the same script runs on Windows with
 clang.exe and lld.exe (pack_ipa writes the IPA with Python's zipfile, with Unix file modes).
 
     python3 build_ipa.py --kit KIT --game "/path/FINAL FANTASY VII Steam Edition" --out FF7Recomp.ipa
@@ -16,8 +16,8 @@ FF7Recomp Builder app. Needs no Xcode: clang and ld64.lld come with the Builder 
 on Windows, an LLVM install such as "C:\\Program Files\\LLVM").
 Runs on the Builder's own Python 3.12 (tools/fetch_python.sh), started with -I -B.
 
-The IPA holds the game built from your copy and your game's data: for your own devices only,
-never share it.
+The IPA holds game code built from your copy, but no game data. On first launch, import the
+separate game folder in FF7Recomp. Keep copyrighted game data separate and do not redistribute it.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ STEPS = [
     ("Lifting ff7_en to C", 0.10),
     ("Compiling the game for iOS/iPadOS", 0.55),
     ("Linking the game", 0.07),
-    ("Packing the app and your game files", 0.27),
+    ("Packing the app without game data", 0.27),
 ]
 WHICH = ("Pick the main FINAL FANTASY VII folder as Steam installs it today (\"FINAL FANTASY VII Steam "
          "Edition\", the one with ff7 inside), not ff7/workingdir. No patch or older version is needed; "
@@ -283,10 +283,10 @@ def is_macho(path: Path) -> bool:
         return f.read(4) in MACHO_MAGIC
 
 
-def ipa_entries(kit: Path, guest: Path, install: Path) -> list:
-    """What goes in the IPA, in order, as (name in the zip, file on disk or None for a folder,
-    bytes in place of the file or None). Read straight from the kit and the game folder: no
-    copy of the game's 3.6 GB is made first (a Mac's APFS made that free, Windows' NTFS doesn't)."""
+def ipa_entries(kit: Path, guest: Path) -> list:
+    """The IPA contains the launcher, engine and lifted game-code library only.
+    The player's data/ folder is deliberately omitted: GameFiles.importFolder in the
+    iOS app imports it separately into Application Support/FF7Recomp/game."""
     app = "Payload/FF7RecompBundled.app"
     out = [("Payload", None, None), (app, None, None)]
     kit_app = kit / "app" / "FF7RecompBundled.app"
@@ -302,36 +302,7 @@ def ipa_entries(kit: Path, guest: Path, install: Path) -> list:
     if not (kit_app / "Frameworks").is_dir():
         out.append((f"{app}/Frameworks", None, None))
     out.append((f"{app}/Frameworks/{GUEST_DYLIB}", guest, None))
-    out.append((f"{app}/game", None, None))
-    out.append((f"{app}/game/ff7_en.exe", install / "ff7/resources/ff7_1.02/ff7_en", None))
-    src = install / "ff7/workingdir/data"
-    out.append((f"{app}/game/data", None, None))
-    for entry in sorted(src.iterdir(), key=lambda p: p.name):
-        if entry.name.lower().startswith("lang-") and entry.name[5:].lower() not in LANGS:
-            continue
-        if entry.is_file():
-            out.append((f"{app}/game/data/{entry.name}", entry, None))
-            continue
-        out.append((f"{app}/game/data/{entry.name}", None, None))
-        for root, dirs, files in os.walk(entry):
-            dirs.sort()
-            rel = Path(root).relative_to(src)
-            for d in dirs:
-                out.append((f"{app}/game/data/{(rel / d).as_posix()}", None, None))
-            for f in sorted(files):
-                out.append((f"{app}/game/data/{(rel / f).as_posix()}", Path(root) / f, None))
-    # the dialog font fix, in the IPA only (the game folder is left as it is)
-    fixed = []
-    for i, (name, path, data) in enumerate(out):
-        if path is not None and path.name.lower() == "window.bin" and path.parent.name.lower() == "kernel" \
-                and path.parent.parent.name.lower() in {f"lang-{l}" for l in LANGS}:
-            patched = patch_window_bin(path.read_bytes())
-            if patched:
-                fixed.append((i, (name, path, patched)))
-    for i, e in fixed:
-        out[i] = e
     return out
-
 
 def pack_ipa(entries: list, out: Path, prog: Progress) -> None:
     """The unsigned IPA: a zip of Payload/FF7RecompBundled.app, written by Python on a Mac and on
@@ -347,7 +318,6 @@ def pack_ipa(entries: list, out: Path, prog: Progress) -> None:
     total = sum(len(d) if d is not None else (p.stat().st_size if p is not None else 0) for _, p, d in entries) or 1
     done = 0
     shown = 0
-    game = "Payload/FF7RecompBundled.app/game/"
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1,
                          allowZip64=True, strict_timestamps=False) as z:
         for name, path, data in entries:
@@ -365,7 +335,7 @@ def pack_ipa(entries: list, out: Path, prog: Progress) -> None:
                 info.compress_level = 1
             else:                                    # 3.12, the Builder's
                 info._compresslevel = 1
-            mode = 0o755 if not name.startswith(game) and is_macho(path) else 0o644
+            mode = 0o755 if is_macho(path) else 0o644
             info.external_attr = (0o100000 | mode) << 16
             if data is not None:
                 info.file_size = len(data)
@@ -413,7 +383,7 @@ def build(kit: Path, game: Path, out: Path, work: Path, tools: Path | None = Non
     guest = link_guest(kit, obj, work, xc)
     prog.step(4)
     shutil.rmtree(work / "Payload", ignore_errors=True)    # what Builders before 0.6 copied first
-    pack_ipa(ipa_entries(kit, guest, install), out, prog)
+    pack_ipa(ipa_entries(kit, guest), out, prog)
     prog.part(1)
     log(f"DONE {out}")
     log(f"built in {int(time.time() - started) // 60} min {int(time.time() - started) % 60} s, "
