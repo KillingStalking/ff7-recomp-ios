@@ -7,7 +7,7 @@ It does **not** contain the game, and it does not include the Windows Builder GU
 
 - 64-bit Python 3.12.
 - LLVM 23.1.6 for Windows. Install the official `LLVM-23.1.6-win64.exe` release into
-  `C:\\Program Files\\LLVM`. The script looks there automatically.
+  `C:\Program Files\LLVM`. The script looks there automatically.
 - Your own installed **2026 Steam re-release** of FINAL FANTASY VII.
 
 ## Build
@@ -15,9 +15,9 @@ It does **not** contain the game, and it does not include the Windows Builder GU
 Extract this archive. Open PowerShell in the extracted folder and run:
 
 ```powershell
-py -3.12 -I -B .\\build_ipa.py --kit .\\kit-windows `
-  --game "C:\\Program Files (x86)\\Steam\\steamapps\\common\\FINAL FANTASY VII Steam Edition" `
-  --out .\\FF7Recomp.ipa --work C:\\ff7w
+py -3.12 -I -B .\build_ipa.py --kit .\kit-windows `
+  --game "C:\Program Files (x86)\Steam\steamapps\common\FINAL FANTASY VII Steam Edition" `
+  --out .\FF7Recomp.ipa --work C:\ff7w
 ```
 
 Change `--game` if Steam installed the game elsewhere. Keep `--work` short because Windows
@@ -33,4 +33,4 @@ The IPA is unsigned; install/sign it with your normal iOS sideloading workflow.
 - The kit was built from the `feature/external-game-data` source branch.
 - If the game check fails, verify the Steam game files and confirm that this is the 2026
   Steam re-release, not the 2013 edition.
-- Build output and intermediate files are written under `C:\\ff7w`.
+- Build output and intermediate files are written under `C:\ff7w`.
