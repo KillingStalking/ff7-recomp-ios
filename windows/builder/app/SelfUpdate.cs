@@ -4,16 +4,17 @@ using System.Text.Json;
 
 namespace FF7RecompBuilder;
 
-/// The Builder keeps itself up to date from GitHub, as the Mac one does: at start it asks for the
+/// The Builder keeps itself up to date from this fork's GitHub releases. At start it asks for the
 /// latest release, and when it is newer than this one "Update and restart" downloads its Windows
 /// zip, unpacks it, and hands over to a small script that waits for this window to close, puts the
 /// new files in place (the builder folder replaced whole, the exe and README beside it) and opens
 /// the new Builder. The player's game folder setting, Steam sign-in and work folder live in
-/// %LOCALAPPDATA%\FF7Recomp Builder, so they stay.
+/// %LOCALAPPDATA%\\FF7Recomp Builder, so they stay.
 static class SelfUpdate
 {
-    const string Latest = "https://api.github.com/repos/eepykith/ff7-recomp-ios/releases/latest";
-    public const string ReleasesPage = "https://github.com/eepykith/ff7-recomp-ios/releases/latest";
+    const string Repository = "KillingStalking/ff7-recomp-ios";
+    const string Latest = "https://api.github.com/repos/" + Repository + "/releases/latest";
+    public const string ReleasesPage = "https://github.com/" + Repository + "/releases/latest";
     const string ExeName = "FF7Recomp Builder.exe";
 
     public sealed record Release(string Version, string Page, string Zip, long Size);
@@ -27,7 +28,7 @@ static class SelfUpdate
         return c;
     }
 
-    /// This Builder's release (builder\VERSION, written by tools/package_builder_windows.py).
+    /// This Builder's release (builder\\VERSION, written by tools/package_builder_windows.py).
     public static string Current
     {
         get
