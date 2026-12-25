@@ -19,20 +19,23 @@ your game files: it is for your own devices only. Never share it.
 
 Steam Cloud and achievements: FF7Recomp on your iPhone can sync your saves with Steam Cloud and
 unlock your FF7 achievements on Steam. Click "Steam Cloud Sync and Achievements Login…", sign
-the Builder in once by scanning its QR code in the Steam app on your phone (Steam Guard, Scan a
-QR code), then scan the code it shows from FF7Recomp on the iPhone (Settings, Achievements, Scan
+the Builder in once by scanning its QR code in the Steam app on your phone (Steam Guard, Scan
+a QR code), then scan the code it shows from FF7Recomp on the iPhone (Settings, Achievements, Scan
 the Code from the Builder). The sign-in is kept for your Windows user only, in
-%LOCALAPPDATA%\FF7Recomp Builder\steam-sign-in.dat.
+%LOCALAPPDATA%\\FF7Recomp Builder\\steam-sign-in.dat.
 
-Its working files are in %LOCALAPPDATA%\FF7Recomp Builder\work (kept so the next build is quicker;
+Its working files are in %LOCALAPPDATA%\\FF7Recomp Builder\\work (kept so the next build is quicker;
 safe to delete).
 
 From the command line (the same build, the IPA in this folder):
-    powershell -ExecutionPolicy Bypass -File builder\build.ps1 [-Game <folder>] [-Out <file.ipa>]
+    powershell -ExecutionPolicy Bypass -File builder\\build.ps1 [-Game <folder>] [-Out <file.ipa>]
 
-More: https://github.com/eepykith/ff7-recomp-ios
+Updates are checked against this fork's GitHub Releases. The Windows release asset must be named
+FF7Recomp-Builder-Windows-<version>.zip (for example, FF7Recomp-Builder-Windows-0.5.5.zip).
+
+Releases and source: https://github.com/KillingStalking/ff7-recomp-ios
 
 FF7Recomp for iOS is GPL-3.0. The Builder uses LLVM's clang and lld (Apache 2.0 with LLVM
-exceptions, builder\toolchain\LICENSE.TXT), CPython (PSF licence, builder\python\LICENSE.txt),
+exceptions, builder\\toolchain\\LICENSE.TXT), CPython (PSF licence, builder\\python\\LICENSE.txt),
 Capstone, pefile, SteamKit2 (LGPL-2.1), QRCoder (MIT) and .NET (MIT). Not affiliated with or
 endorsed by Square Enix. FINAL FANTASY is a trademark of Square Enix.
